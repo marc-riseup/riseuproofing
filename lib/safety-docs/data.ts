@@ -24,7 +24,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Core safety management system: management commitment, hazard identification, safety communications, crew training, and incident investigation.',
     descriptionEs: 'Sistema central de seguridad: compromiso administrativo, identificación de peligros, comunicación, capacitación de cuadrillas e investigación de incidentes.',
     filename: 'RU_SAF_00_Injury_and_Illness_Prevention_Program_IIPP.pdf',
-    fileSizeKb: 142,
+    fileSizeKb: 484,
     lastUpdated: 'November 2026',
   },
   {
@@ -37,7 +37,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Emergency response protocols: rooftop evacuation, fire prevention, burn/fall emergencies, severe weather shutdowns, and first-aid dispatch.',
     descriptionEs: 'Protocolos de emergencia: evacuación en techos, prevención de incendios, emergencias por caídas/quemaduras y despacho de primeros auxilios.',
     filename: 'RU_SAF_10_Emergency_Action_and_Fire_Prevention_Plan.pdf',
-    fileSizeKb: 118,
+    fileSizeKb: 112,
     lastUpdated: 'November 2026',
   },
   {
@@ -50,7 +50,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Chemical safety program: chemical inventories, SDS access, container labeling, asphalt/silicone fumes, solvent handling, and required PPE.',
     descriptionEs: 'Seguridad química: inventarios de productos, acceso a SDS, etiquetado de envases, vapores de asfalto/silicona y equipo de protección.',
     filename: 'RU_SAF_11_Hazard_Communication_Program.pdf',
-    fileSizeKb: 124,
+    fileSizeKb: 99,
     lastUpdated: 'November 2026',
   },
   {
@@ -63,7 +63,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Respirable crystalline silica plan: tile cutting wet methods, vacuum shrouds, HEPA filtration, respiratory protection, and exposure monitoring.',
     descriptionEs: 'Plan de sílice cristalina: corte húmedo de tejas, aspiradoras con filtro HEPA, protección respiratoria y monitoreo de exposición.',
     filename: 'RU_SAF_12_Silica_Exposure_Control_Plan.pdf',
-    fileSizeKb: 130,
+    fileSizeKb: 81,
     lastUpdated: 'November 2026',
   },
 
@@ -78,7 +78,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Spanish version: Core safety management system, hazard recognition, crew safety communications, and incident response.',
     descriptionEs: 'Versión en español: Sistema central de gestión de seguridad, reconocimiento de peligros, comunicación en cuadrillas y respuesta a incidentes.',
     filename: 'RU_SAF_00_ES_Programa_de_Prevencion_de_Lesiones_y_Enfermedades.pdf',
-    fileSizeKb: 145,
+    fileSizeKb: 493,
     lastUpdated: 'Noviembre 2026',
   },
   {
@@ -91,7 +91,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Spanish version: Rooftop evacuation procedures, fire prevention, emergency contacts, and jobsite medical response.',
     descriptionEs: 'Versión en español: Procedimientos de evacuación en techos, prevención de incendios, contactos de emergencia y respuesta médica en obra.',
     filename: 'RU_SAF_10_ES_Plan_de_Accion_en_Emergencias_y_Prevencion_de_Incendios.pdf',
-    fileSizeKb: 120,
+    fileSizeKb: 114,
     lastUpdated: 'Noviembre 2026',
   },
   {
@@ -104,7 +104,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Spanish version: Handling chemical hazards, primers, adhesives, safety data sheets, and mandatory respiratory protection.',
     descriptionEs: 'Versión en español: Manejo de químicos, selladores, adhesivos, hojas de datos de seguridad y equipo de protección respiratoria obligatorio.',
     filename: 'RU_SAF_11_ES_Programa_de_Comunicacion_de_Peligros.pdf',
-    fileSizeKb: 126,
+    fileSizeKb: 79,
     lastUpdated: 'Noviembre 2026',
   },
   {
@@ -117,7 +117,7 @@ export const SAFETY_DOCUMENTS: SafetyDocument[] = [
     descriptionEn: 'Spanish version: Methods for concrete/clay roof tile cutting, engineering controls, water delivery systems, and N95/half-mask standards.',
     descriptionEs: 'Versión en español: Métodos de corte de tejas de concreto y barro, controles de ingeniería con agua, y respiradores N95/media cara certificados.',
     filename: 'RU_SAF_12_ES_Plan_de_Control_de_Exposicion_a_la_Silice.pdf',
-    fileSizeKb: 132,
+    fileSizeKb: 82,
     lastUpdated: 'Noviembre 2026',
   },
 ];

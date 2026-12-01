@@ -35,18 +35,19 @@ test('SAFETY_DOCUMENTS has exactly 8 documents matching requirements', () => {
   ]);
 });
 
-test('All 8 safety PDF files exist on disk with valid PDF-1.4 headers', () => {
+test('All 8 safety PDF files exist on disk with valid PDF headers and accurate sizes', () => {
   for (const doc of SAFETY_DOCUMENTS) {
     const filePath = path.join(FILES_DIR, doc.filename);
     assert.ok(fs.existsSync(filePath), `File exists: ${doc.filename}`);
     const stat = fs.statSync(filePath);
     assert.ok(stat.size > 2000, `File ${doc.filename} has size > 2KB`);
+    assert.equal(doc.fileSizeKb, Math.round(stat.size / 1024), `File size matches: ${doc.filename}`);
 
     const header = Buffer.alloc(8);
     const fd = fs.openSync(filePath, 'r');
     fs.readSync(fd, header, 0, 8, 0);
     fs.closeSync(fd);
-    assert.ok(header.toString('utf-8').startsWith('%PDF-1.4'), `File ${doc.filename} is valid PDF-1.4`);
+    assert.match(header.toString('ascii'), /^%PDF-(?:1\.[0-7]|2\.0)$/, `File ${doc.filename} has a valid PDF version`);
   }
 });
 
