@@ -51,12 +51,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'www.riseuprac.com' }],
-        destination: 'https://riseuprac.com/:path*',
-        permanent: true,
-      },
-      {
         source: '/services/repairs',
         destination: '/services/roof-repair',
         permanent: true,
