@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { registerHooks } from 'node:module';
 import { checkZip, zipMessage } from '../zip.ts';
-import { services } from '../data/services.ts';
+import { services, getAllServiceSlugs } from '../data/services.ts';
 import { projects } from '../data/projects.ts';
 import {
+  BALLPARK_SERVICES,
   computeBallparkRange,
   fetchEstimatorConfig,
   formatPhone,
@@ -15,6 +16,7 @@ import {
   submitLead,
   type CrmPricingRule,
 } from '../ballpark.ts';
+import { createInitialTelemetry, recordTrustedInteraction } from '../formTelemetry.ts';
 
 registerHooks({
   resolve(specifier, ctx, next) {
@@ -95,7 +97,7 @@ test('formatPhone, isValidUsPhone, and isValidEmail handle pastes and reject 0xx
   assert.equal(isValidEmail(''), false);
 });
 
-test('getBallpark caches fetchEstimatorConfig and submitLead preserves real formStartedAt', async () => {
+test('getBallpark caches fetchEstimatorConfig and submitLead sends formToken/telemetry without legacy honeypots', async () => {
   const originalFetch = globalThis.fetch;
   let configCalls = 0;
   let capturedBody: Record<string, unknown> | null = null;
@@ -142,22 +144,58 @@ test('getBallpark caches fetchEstimatorConfig and submitLead preserves real form
     assert.equal(r1.monthly, 142);
     assert.deepEqual(r1, r2);
 
-    const fastTimestamp = Date.now() - 400;
+    const telemetry = {
+      trustedPointerEvents: 2,
+      trustedKeyEvents: 5,
+      focusTransitions: 2,
+      pasteCount: 0,
+      viewportWidth: 1280,
+    };
     await submitLead({
       service: 'replacement',
       size: '1500-2500',
       zip: '92054',
       name: 'Alex Rivera',
       phone: '(760) 555-0192',
-      formStartedAt: fastTimestamp,
+      formToken: 'tok_signed_123',
+      telemetry,
     });
 
     assert.ok(capturedBody);
-    assert.equal(capturedBody['formStartedAt'], fastTimestamp);
+    assert.equal(capturedBody['formToken'], 'tok_signed_123');
+    assert.deepEqual(capturedBody['telemetry'], telemetry);
     assert.equal(capturedBody['estimated_value'], 11000);
+    for (const legacyKey of ['business_fax', 'company_website', 'formStartedAt', 'formElapsedMs']) {
+      assert.equal(legacyKey in capturedBody, false, `${legacyKey} must not be sent`);
+    }
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('formTelemetry tracks only isTrusted interactions and captures viewportWidth', () => {
+  let t = createInitialTelemetry(1440);
+  t = recordTrustedInteraction(t, 'pointer', false, 1440);
+  t = recordTrustedInteraction(t, 'key', false, 1440);
+  assert.deepEqual(t, {
+    trustedPointerEvents: 0,
+    trustedKeyEvents: 0,
+    focusTransitions: 0,
+    pasteCount: 0,
+    viewportWidth: 1440,
+  });
+
+  t = recordTrustedInteraction(t, 'pointer', true, 1280);
+  t = recordTrustedInteraction(t, 'focus', true, 1280);
+  t = recordTrustedInteraction(t, 'key', true, 1280);
+  t = recordTrustedInteraction(t, 'paste', true, 1280);
+  assert.deepEqual(t, {
+    trustedPointerEvents: 1,
+    trustedKeyEvents: 1,
+    focusTransitions: 1,
+    pasteCount: 1,
+    viewportWidth: 1280,
+  });
 });
 
 test('serializeJsonLd escapes closing script tags and buildMetadata caps unbranded >55-char titles', () => {
@@ -194,9 +232,9 @@ test('serializeJsonLd escapes closing script tags and buildMetadata caps unbrand
   });
   assert.equal((longMeta.title as { absolute: string }).absolute, longTitle);
 
-  // LocalBusiness schema serves San Diego County + 32 exact cities (no whole-county Riverside claim)
+  // LocalBusiness global schema serves San Diego County + priority core cities (no whole-county Riverside claim)
   const lb = buildLocalBusinessJsonLd();
-  assert.equal(lb.areaServed.length, 33);
+  assert.equal(lb.areaServed.length, 9);
   assert.ok(!lb.areaServed.some((a: { name: string }) => a.name === 'Riverside County'));
   assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'Temecula'));
   assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'Murrieta'));
@@ -221,5 +259,28 @@ test('services, projects, and HOMEPAGE_FAQS enforce 25-year warranty standard wi
       /\b(?:50[-\s]?(?:year|yr)|lifetime)\b/i,
       `${label} must not contain 50-year, 50-yr, or lifetime warranty claims`,
     );
+  }
+});
+
+test('every service slug from getAllServiceSlugs() has a valid SERVICE_TO_BALLPARK mapping', () => {
+  const servicePageSrc = fs.readFileSync(
+    new URL('../../app/(marketing)/services/[slug]/page.tsx', import.meta.url),
+    'utf8',
+  );
+  const blockMatch = /const SERVICE_TO_BALLPARK[^=]*=\s*\{([\s\S]*?)\};/.exec(servicePageSrc);
+  assert.ok(blockMatch, 'SERVICE_TO_BALLPARK definition must exist in services/[slug]/page.tsx');
+
+  const validIds = new Set<string>(BALLPARK_SERVICES.map((s) => s.value));
+  const mapped = new Map<string, string>();
+  for (const entry of blockMatch[1].matchAll(/(?:['"]([^'"]+)['"]|([a-zA-Z0-9_]+))\s*:\s*['"]([^'"]+)['"]/g)) {
+    const key = entry[1] ?? entry[2];
+    const val = entry[3];
+    mapped.set(key, val);
+  }
+
+  for (const slug of getAllServiceSlugs()) {
+    const ballparkId = mapped.get(slug);
+    assert.ok(ballparkId, `Missing SERVICE_TO_BALLPARK entry for service slug "${slug}"`);
+    assert.ok(validIds.has(ballparkId), `Invalid BallparkServiceId "${ballparkId}" for "${slug}"`);
   }
 });

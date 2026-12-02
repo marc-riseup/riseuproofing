@@ -64,7 +64,8 @@ export default function RootLayout({
               window.location.hostname.indexOf('staging') !== -1 ||
               window.location.hostname === 'localhost' ||
               window.location.hostname === '127.0.0.1' ||
-              window.location.pathname.startsWith('/admin')
+              window.location.pathname.startsWith('/admin') ||
+              window.location.pathname.startsWith('/proposal/')
             );
 
             if (isStagingOrDev) {
@@ -88,7 +89,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(rootGraphJsonLd) }}
         />
         {/* Rich analytics tracking — pageviews, clicks, scroll, forms, CTAs, session duration, UTMs */}
-        <Script src="/tracker.js" strategy="lazyOnload" />
+        <Script src="/tracker.js" strategy="afterInteractive" />
         {children}
       </body>
     </html>

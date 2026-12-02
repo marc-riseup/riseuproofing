@@ -76,9 +76,9 @@ export default async function CareerDetailPage({ params }: { params: Promise<{ s
                 {job.description}
               </p>
 
-              <h3 className="text-lg font-bold text-[var(--text-primary)] mb-4">
+              <h2 className="text-lg font-bold text-[var(--text-primary)] mb-4">
                 Key Responsibilities
-              </h3>
+              </h2>
               <ul className="space-y-3 mb-8">
                 {job.responsibilities.map((r) => (
                   <li key={r} className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -88,9 +88,9 @@ export default async function CareerDetailPage({ params }: { params: Promise<{ s
                 ))}
               </ul>
 
-              <h3 className="text-lg font-bold text-[var(--text-primary)] mb-4">
+              <h2 className="text-lg font-bold text-[var(--text-primary)] mb-4">
                 Requirements &amp; Qualifications
-              </h3>
+              </h2>
               <ul className="space-y-3">
                 {job.requirements.map((r) => (
                   <li key={r} className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -100,9 +100,9 @@ export default async function CareerDetailPage({ params }: { params: Promise<{ s
                 ))}
               </ul>
 
-              <h3 className="text-lg font-bold text-[var(--text-primary)] mt-8 mb-4">
+              <h2 className="text-lg font-bold text-[var(--text-primary)] mt-8 mb-4">
                 What We Offer &amp; Why You&apos;ll Thrive Here
-              </h3>
+              </h2>
               <ul className="space-y-3">
                 <li className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
                   <Icon name="check-circle" className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -127,9 +127,9 @@ export default async function CareerDetailPage({ params }: { params: Promise<{ s
           {/* Right — Sticky Application Card */}
           <div>
             <div className="lg:sticky lg:top-28 glass-card-hero rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-lg">
-              <h3 className="text-xl font-extrabold text-[var(--text-primary)] mb-2">
+              <h2 className="text-xl font-extrabold text-[var(--text-primary)] mb-2">
                 Apply for this Position
-              </h3>
+              </h2>
               <p className="text-xs text-[var(--text-secondary)] mb-6 leading-relaxed">
                 Connect directly with our hiring managers. We review all applications within 24–48 hours.
               </p>

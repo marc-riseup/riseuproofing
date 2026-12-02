@@ -73,28 +73,51 @@ export function Turnstile({
       document.head.appendChild(script);
     }
 
+    let settled = false;
+    const cleanupTimers = () => {
+      window.clearInterval(interval);
+      window.clearTimeout(timeout);
+    };
+
     const checkReady = () => {
       if (window.turnstile) {
+        settled = true;
+        cleanupTimers();
         setLoaded(true);
         return true;
       }
       return false;
     };
 
+    const handleLoadError = () => {
+      if (settled || window.turnstile) return;
+      settled = true;
+      cleanupTimers();
+      onErrorRef.current?.('script-load-failed');
+    };
+
     script.addEventListener('load', checkReady);
+    script.addEventListener('error', handleLoadError);
 
     // Fallback poll in case the script load event already fired before listener attached
     const interval = window.setInterval(() => {
-      if (checkReady()) {
-        window.clearInterval(interval);
-      }
+      checkReady();
     }, 100);
 
+    // Unblock forms if Turnstile CDN is blocked by an adblocker or times out
+    const timeout = window.setTimeout(() => {
+      if (!window.turnstile) {
+        handleLoadError();
+      }
+    }, 8000);
+
     return () => {
+      settled = true;
       if (script) {
         script.removeEventListener('load', checkReady);
+        script.removeEventListener('error', handleLoadError);
       }
-      window.clearInterval(interval);
+      cleanupTimers();
     };
   }, []);
 

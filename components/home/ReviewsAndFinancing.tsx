@@ -212,15 +212,6 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
                 <span>CSLB #1096492</span>
                 <Icon name="external-link" className="w-3.5 h-3.5" />
               </a>
-              <a
-                href="https://business.escondidochamber.org/list/member/rise-up-roofing-and-construction-inc-9925"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#0B1B2B] hover:text-[#4A3F31] underline underline-offset-4"
-              >
-                <span>Escondido Chamber #9925</span>
-                <Icon name="external-link" className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
 

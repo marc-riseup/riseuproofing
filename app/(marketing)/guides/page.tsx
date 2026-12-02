@@ -82,7 +82,14 @@ export default function GuidesIndexPage() {
                 <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 text-xs text-slate-400 mb-3">
-                      <span>Updated September 2026</span>
+                      <span>
+                        Updated{' '}
+                        {new Date(guide.updatedAt || guide.publishedAt).toLocaleDateString('en-US', {
+                          month: 'long',
+                          year: 'numeric',
+                          timeZone: 'UTC',
+                        })}
+                      </span>
                       <span>•</span>
                       <span>{guide.author.license}</span>
                     </div>

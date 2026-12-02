@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -6,12 +7,50 @@ import { Icon, type IconName } from '@/components/shared/Icon';
 import { services, getServiceBySlug, getAllServiceSlugs } from '@/lib/data/services';
 import { projects } from '@/lib/data/projects';
 import { buildMetadata, buildServiceJsonLd, buildFAQJsonLd, serializeJsonLd } from '@/lib/seo/metadata';
-import { Section } from '@/components/shared/Container';
+import { Section, Container } from '@/components/shared/Container';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
 import { FAQAccordion } from '@/components/shared/FAQAccordion';
-import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
+import { ClosingLeadForm } from '@/components/home/ClosingLeadForm';
+import type { BallparkServiceId } from '@/lib/ballpark';
+import { LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { getReviewStats } from '@/lib/reviews-server';
+
+const SERVICE_TO_BALLPARK: Record<string, BallparkServiceId> = {
+  residential: 'replacement',
+  'metal-roofing': 'replacement',
+  'tile-roofing': 'tile-relay',
+  'tile-roof-underlayment-replacement': 'tile-relay',
+  'spanish-tile-roofing': 'tile-relay',
+  'roof-repair': 'repair',
+  'emergency-roof-leak-repair': 'repair',
+  'roof-inspection': 'repair',
+  'commercial-roofing': 'flat',
+  'commercial-roof-inspection': 'flat',
+  'roof-coating': 'flat',
+  'flat-roof-repair-replacement': 'flat',
+  'modified-bitumen': 'flat',
+  'industrial-roofing': 'flat',
+  'solar-roofing': 'solar',
+  construction: 'construction',
+  'home-additions': 'construction',
+  'adu-construction': 'construction',
+  siding: 'construction',
+  'deck-builder': 'construction',
+  'gutter-downspout-installation': 'construction',
+};
+
+function renderInlineRouteLinks(text: string) {
+  return text.split(/(\(\/(?:services|guides)\/[a-z0-9-]+\))/g).map((part, idx) => {
+    const match = /^\((\/(?:services|guides)\/[a-z0-9-]+)\)$/.exec(part);
+    if (!match) return part;
+    return (
+      <Fragment key={idx}>
+        (<Link href={match[1]} className="text-brand-blue hover:underline font-medium">{match[1]}</Link>)
+      </Fragment>
+    );
+  });
+}
 
 export async function generateStaticParams() {
   return getAllServiceSlugs().map((slug) => ({ slug }));
@@ -50,6 +89,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   ).slice(0, 3);
   const serviceJsonLd = buildServiceJsonLd(service, stats);
   const faqJsonLd = service.faqs.length > 0 ? buildFAQJsonLd(service.faqs) : null;
+  const mappedService = SERVICE_TO_BALLPARK[service.slug];
 
   return (
     <>
@@ -78,7 +118,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           />
 
           {/* Context-Aware Conversion Banners */}
-          {(service.slug === 'roof-repair' || service.slug === 'roof-inspection') && (
+          {(service.slug === 'roof-repair' || service.slug === 'emergency-roof-leak-repair' || service.slug === 'roof-inspection') && (
             <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-red-950/80 border border-red-500/40 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
               <div className="flex items-center gap-3">
                 <span className="relative flex h-3.5 w-3.5 flex-shrink-0">
@@ -241,7 +281,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             />
             <div className="space-y-4 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-8">
               {service.detailedOverview.paragraphs.map((para, i) => (
-                <p key={i}>{para}</p>
+                <p key={i}>{renderInlineRouteLinks(para)}</p>
               ))}
             </div>
 
@@ -282,7 +322,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 <Icon name="check-circle" className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-[var(--text-primary)] mb-1">{item}</h4>
+                <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1">{item}</h3>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Engineered and inspected according to manufacturer specifications and San Diego coastal building codes.
                 </p>
@@ -310,7 +350,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 <div className="w-10 h-10 rounded-xl bg-brand-blue text-white flex items-center justify-center font-extrabold text-sm mb-4 shadow-md shadow-brand-blue/30">
                   0{index + 1}
                 </div>
-                <h4 className="text-sm font-bold text-[var(--text-primary)] mb-2">{step.title}</h4>
+                <h3 className="text-sm font-bold text-[var(--text-primary)] mb-2">{step.title}</h3>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{step.description}</p>
               </div>
             </div>
@@ -334,7 +374,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 className="glass-card-interactive rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col gap-3"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-extrabold text-[var(--text-primary)] leading-tight">{spec.name}</h4>
+                  <h3 className="text-sm font-extrabold text-[var(--text-primary)] leading-tight">{spec.name}</h3>
                   {spec.highlight && (
                     <span className="shrink-0 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-brand-blue/10 text-brand-blue border border-brand-blue/20">
                       {spec.highlight}
@@ -491,9 +531,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 className="text-sm font-bold text-[var(--text-primary)] mb-1 group-hover:text-brand-blue transition-colors">
+                      <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1 group-hover:text-brand-blue transition-colors">
                         {project.title}
-                      </h4>
+                      </h3>
                       <p className="text-xs text-[var(--text-muted)] mb-3">{project.city}, CA</p>
                     </div>
                     <span className="text-xs font-bold text-brand-blue flex items-center gap-1 group-hover:text-[#1C88DD] transition-colors">
@@ -607,31 +647,53 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </Section>
 
-      <section className="py-16 bg-[#F4F8FD] border-t border-slate-200/80 relative">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <div className="glass-card-hero rounded-3xl p-8 sm:p-10 border border-slate-200/80 shadow-md">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-3">
-              Ready for a Free {service.name} Proposal?
-            </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mb-6 max-w-md mx-auto leading-relaxed">
-              Schedule your 100% free inspection with our licensed San Diego specialists today.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link href="/contact">
-                <span className="inline-flex items-center gap-2 bg-[#2E9BF0] hover:bg-[#1C88DD] text-white font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl shadow-lg shadow-brand-blue/30 transition-all hover:brightness-110">
-                  <Icon name="clipboard-check" className="w-4 h-4" />
-                  <span>Request Free Estimate</span>
-                </span>
-              </Link>
-              <a href={PHONE_HREF}>
-                <span className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 text-[var(--text-primary)] font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-xs">
-                  <Icon name="phone" className="w-4 h-4 text-brand-blue" />
-                  <span>Call {PHONE_NUMBER}</span>
-                </span>
-              </a>
+      <section
+        id="estimate"
+        className="py-16 sm:py-20 bg-[#0B1B2B] text-white border-t border-white/12 scroll-mt-24"
+      >
+        <Container>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-5">
+              <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-[1.08] text-white">
+                Get Your Written {service.name} Estimate
+              </h2>
+              <p className="mt-3.5 text-base text-[#C8DDF0] leading-relaxed">
+                {service.slug === 'roof-inspection'
+                  ? 'Book your $650 certified C-39 + Class B photo-documented inspection (credited 100% toward roof replacement or repair) or request a complimentary ballpark repair quote.'
+                  : 'See your instant San Diego ballpark range or book a free 21-point inspection with a licensed Rise Up estimator.'}
+              </p>
+
+              <div className="mt-7 py-5 border-y border-white/14">
+                <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#C8DDF0]">
+                  Direct Oceanside Dispatch &amp; Estimator Desk
+                </p>
+                <a
+                  href={PHONE_HREF}
+                  className="mt-1.5 inline-flex items-center gap-3 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[#FFC700] hover:text-white transition-colors tabular-nums"
+                >
+                  <Icon name="phone" className="w-6 h-6 shrink-0" />
+                  <span>{PHONE_NUMBER}</span>
+                </a>
+                <p className="mt-1.5 text-xs text-[#C8DDF0] tabular-nums">
+                  CA Lic #{LICENSE_NUMBER} (C-39 &amp; Class B) · 100% In-House W-2 Crews
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <ClosingLeadForm
+                defaultService={mappedService}
+                leadSourceDetail={`Service Page (${service.name})`}
+                eagerTurnstile
+                inspectionLabel={
+                  service.slug === 'roof-inspection'
+                    ? 'Book $650 Certified Inspection'
+                    : undefined
+                }
+              />
             </div>
           </div>
-        </div>
+        </Container>
       </section>
     </>
   );

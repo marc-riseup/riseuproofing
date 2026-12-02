@@ -9,7 +9,6 @@ import {
   YELP_REVIEWS_URL,
 } from '@/lib/utils';
 import { Container } from '@/components/shared/Container';
-import { REGIONAL_SERVICE_AREAS, getServiceAreaBySlug } from '@/lib/data/serviceAreas';
 import type { ReviewStats } from '@/lib/reviews-server';
 
 const ROOFING_SOLAR_SCOPES = [
@@ -48,16 +47,46 @@ const COMPANY_LINKS = [
   { label: 'Contact / Free Estimate', href: '/contact' },
 ];
 
-const MOBILE_ACCORDION_SECTIONS = [
-  { title: 'Roofing & Solar Scopes', links: ROOFING_SOLAR_SCOPES },
-  { title: 'Construction & Homeowner Hub', links: CONSTRUCTION_HUB_LINKS },
-  { title: 'Company', links: COMPANY_LINKS },
+const FOOTER_NAV_SECTIONS = [
+  {
+    id: 'footer-nav-roofing',
+    title: 'Roofing & Solar Scopes',
+    links: ROOFING_SOLAR_SCOPES,
+    colClass: 'md:col-span-4 lg:col-span-3',
+    listClass: 'md:block md:space-y-2',
+  },
+  {
+    id: 'footer-nav-construction',
+    title: 'Construction & Homeowner Hub',
+    links: CONSTRUCTION_HUB_LINKS,
+    colClass: 'md:col-span-3 lg:col-span-3',
+    listClass: 'md:block md:space-y-2',
+  },
+  {
+    id: 'footer-nav-company',
+    title: 'Company',
+    links: COMPANY_LINKS,
+    colClass:
+      'md:col-span-12 lg:col-span-2 md:pt-4 lg:pt-0 md:border-t lg:border-t-0 md:border-white/10',
+    listClass: 'md:flex md:flex-wrap md:gap-x-6 md:gap-y-2 lg:block lg:space-y-2',
+  },
+];
+
+const PRIORITY_SERVICE_AREAS = [
+  { slug: 'oceanside', name: 'Oceanside' },
+  { slug: 'carlsbad', name: 'Carlsbad' },
+  { slug: 'encinitas', name: 'Encinitas' },
+  { slug: 'vista', name: 'Vista' },
+  { slug: 'san-marcos', name: 'San Marcos' },
+  { slug: 'escondido', name: 'Escondido' },
+  { slug: 'san-diego', name: 'San Diego' },
+  { slug: 'rancho-san-diego', name: 'Rancho San Diego' },
+  { slug: 'poway', name: 'Poway' },
+  { slug: 'la-jolla', name: 'La Jolla' },
 ];
 
 const OWENS_CORNING_PROFILE_URL =
   'https://www.owenscorning.com/en-us/roofing/contractors/contractor-profile/247226';
-const ESCONDIDO_CHAMBER_URL =
-  'https://business.escondidochamber.org/list/member/rise-up-roofing-and-construction-inc-9925';
 
 export function Footer({ stats }: { stats?: ReviewStats } = {}) {
   const googleRating = stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0';
@@ -140,12 +169,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
               </div>
             </a>
 
-            <a
-              href={ESCONDIDO_CHAMBER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.06] transition-colors"
-            >
+            <div className="flex items-center gap-3 px-4 py-3">
               <img
                 src="/img/brand/escondido-chamber-84.webp"
                 width={38}
@@ -161,7 +185,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
                 </span>
                 <span className="block text-xs text-[#C8DDF0] tabular-nums">1,000+ SD Roofs</span>
               </div>
-            </a>
+            </div>
           </div>
         </div>
 
@@ -267,155 +291,85 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
             </div>
           </div>
 
-          {/* Col 2: Roofing & Solar Scopes (Desktop md+) */}
-          <div className="hidden md:block md:col-span-4 lg:col-span-3">
-            <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.05em] text-[#FFFFFF]">
-              Roofing &amp; Solar Scopes
-            </p>
-            <ul className="mt-4 space-y-2 tabular-nums">
-              {ROOFING_SOLAR_SCOPES.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    className="text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors inline-block"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 3: Construction & Homeowner Hub (Desktop md+) */}
-          <div className="hidden md:block md:col-span-3 lg:col-span-3">
-            <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.05em] text-[#FFFFFF]">
-              Construction &amp; Homeowner Hub
-            </p>
-            <ul className="mt-4 space-y-2 tabular-nums">
-              {CONSTRUCTION_HUB_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    className="text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors inline-block"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 4: Company (Desktop md+) */}
-          <div className="hidden md:block md:col-span-12 lg:col-span-2 md:pt-4 lg:pt-0 md:border-t lg:border-t-0 border-white/10">
-            <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.05em] text-[#FFFFFF]">
-              Company
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 lg:block lg:space-y-2 tabular-nums">
-              {COMPANY_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    prefetch={false}
-                    className="text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors inline-block"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Mobile Accordions (md:hidden ONLY — visible at 390x844) */}
-          <div className="md:hidden space-y-2">
-            {MOBILE_ACCORDION_SECTIONS.map((section) => (
-              <details
-                key={section.title}
-                className="group border border-white/14 rounded-[10px] bg-[#0B1B2B]"
+          {/* Cols 2-4: Shared Navigation Sections (Mobile Accordions -> Desktop Columns) */}
+          <div className="space-y-2 md:contents">
+            {FOOTER_NAV_SECTIONS.map((section) => (
+              <div
+                key={section.id}
+                className={`border border-white/14 rounded-[10px] bg-[#0B1B2B] md:border-0 md:rounded-none md:bg-transparent ${section.colClass}`}
               >
-                <summary className="list-none [&::-webkit-details-marker]:hidden w-full flex items-center justify-between gap-3 px-4 py-3.5 text-xs font-bold uppercase tracking-[0.05em] text-[#FFFFFF] hover:text-[#2F9FE3] transition-colors cursor-pointer">
+                <input
+                  type="checkbox"
+                  id={section.id}
+                  className="peer sr-only md:hidden"
+                  aria-label={`Toggle ${section.title}`}
+                />
+                <label
+                  htmlFor={section.id}
+                  className="flex md:hidden items-center justify-between gap-3 px-4 py-3.5 text-xs font-bold uppercase tracking-[0.05em] text-[#FFFFFF] hover:text-[#2F9FE3] peer-checked:text-[#2F9FE3] peer-checked:[&_.footer-chevron]:rotate-180 peer-checked:[&_.footer-chevron]:text-[#2F9FE3] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#2F9FE3] transition-colors cursor-pointer select-none"
+                >
                   <span>{section.title}</span>
                   <Icon
                     name="chevron-down"
-                    className="w-4 h-4 text-[#C8DDF0] shrink-0 transition-transform duration-150 group-open:rotate-180 group-open:text-[#2F9FE3]"
+                    className="footer-chevron w-4 h-4 text-[#C8DDF0] shrink-0 transition-transform duration-150"
                   />
-                </summary>
-                <ul className="px-4 pb-3.5 pt-2 space-y-2 border-t border-white/10 tabular-nums">
-                  {section.links.map((link) => (
-                    <li key={link.href}>
+                </label>
+
+                <p className="hidden md:block font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.05em] text-[#FFFFFF]">
+                  {section.title}
+                </p>
+
+                <ul
+                  className={`hidden peer-checked:block px-4 pb-3.5 pt-2 space-y-2 border-t border-white/10 md:px-0 md:pb-0 md:pt-0 md:mt-4 md:border-t-0 tabular-nums ${section.listClass}`}
+                >
+                  {section.links.map((item) => (
+                    <li key={item.href}>
                       <Link
-                        href={link.href}
+                        href={item.href}
                         prefetch={false}
-                        className="text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors block py-1"
+                        className="text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors block py-1 md:inline-block md:py-0"
                       >
-                        {link.label}
+                        {item.label}
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </details>
+              </div>
             ))}
           </div>
         </div>
 
-        {/* Row 3 — Shared Collapsible 32-City Regional Coverage Drawer (All Viewports) */}
+        {/* Row 3 — Compact Priority Service Areas Strip (Top 10 Cities + Hub Link) */}
         <div className="py-5 border-b border-white/12">
-          <details className="group border border-white/14 rounded-[10px] bg-[#0B1B2B]">
-            <summary className="list-none [&::-webkit-details-marker]:hidden flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 cursor-pointer text-xs font-bold text-[#FFFFFF] hover:text-[#2F9FE3] transition-colors tabular-nums">
-              <span className="inline-flex flex-wrap items-center gap-2">
+          <div className="border border-white/14 rounded-[10px] bg-[#0B1B2B] px-4 py-4 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="inline-flex items-center gap-2 text-xs font-bold text-[#FFFFFF] tabular-nums">
                 <Icon name="map-pin" className="w-4 h-4 text-[#2F9FE3] shrink-0" />
-                <span>San Diego County, Temecula &amp; Murrieta Communities Served</span>
-                <span className="rounded-full border border-white/14 bg-white/[0.06] px-2.5 py-0.5 text-xs font-semibold text-[#C8DDF0]">
-                  Browse All 32 Cities
-                </span>
-              </span>
-              <Icon
-                name="chevron-down"
-                className="w-4 h-4 text-[#C8DDF0] shrink-0 transition-transform duration-150 group-open:rotate-180 group-open:text-[#2F9FE3]"
-              />
-            </summary>
-
-            <div className="px-4 pb-5 pt-4 border-t border-white/10 space-y-4">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-                {REGIONAL_SERVICE_AREAS.map((region) => (
-                  <div key={region.id}>
-                    <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#2F9FE3] border-b border-white/10 pb-1.5">
-                      {region.name}
-                    </p>
-                    <ul className="mt-2 space-y-1">
-                      {region.slugs.map((slug) => {
-                        const sa = getServiceAreaBySlug(slug);
-                        if (!sa) return null;
-                        return (
-                          <li key={slug}>
-                            <Link
-                              href={`/service-area/${slug}`}
-                              prefetch={false}
-                              className="text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors block py-0.5 truncate"
-                            >
-                              {sa.name}, CA
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-3 border-t border-white/10">
-                <Link
-                  href="/service-area"
-                  prefetch={false}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F9FE3] hover:text-[#FFFFFF] transition-colors tabular-nums"
-                >
-                  <span>View Interactive Service Area &amp; Coverage Hub</span>
-                  <Icon name="arrow-right" className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+                <span>Priority Service Areas &mdash; San Diego County, Temecula &amp; Murrieta</span>
+              </p>
+              <Link
+                href="/service-area"
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F9FE3] hover:text-[#FFFFFF] transition-colors tabular-nums shrink-0"
+              >
+                <span>View All 32 Service Areas &rarr;</span>
+              </Link>
             </div>
-          </details>
+
+            <ul className="flex flex-wrap gap-x-2.5 gap-y-2 pt-2.5 border-t border-white/10">
+              {PRIORITY_SERVICE_AREAS.map((area) => (
+                <li key={area.slug}>
+                  <Link
+                    href={`/service-area/${area.slug}`}
+                    prefetch={false}
+                    className="inline-flex items-center rounded-[6px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] px-2.5 py-1.5 text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors"
+                  >
+                    {area.name}, CA
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Row 4 — Bottom Legal, License & Attribution Bar */}

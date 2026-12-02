@@ -11,8 +11,6 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [
-      { protocol: 'https', hostname: 'images.unsplash.com' },
-      { protocol: 'https', hostname: 'media.base44.com' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       { protocol: 'https', hostname: 's3-media0.fl.yelpcdn.com' },
       { protocol: 'https', hostname: 's3-media1.fl.yelpcdn.com' },
@@ -38,7 +36,7 @@ const nextConfig: NextConfig = {
               "worker-src 'self' blob:",
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self' data:",
-              "img-src 'self' data: blob: https://images.unsplash.com https://media.base44.com https://lh3.googleusercontent.com https://s3-media0.fl.yelpcdn.com https://s3-media1.fl.yelpcdn.com https://s3-media2.fl.yelpcdn.com https://cdn.weatherapi.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://*.tile.openstreetmap.fr https://server.arcgisonline.com https://services.arcgisonline.com https://*.basemaps.cartocdn.com https://basemaps.cartocdn.com",
+              "img-src 'self' data: blob: https://lh3.googleusercontent.com https://s3-media0.fl.yelpcdn.com https://s3-media1.fl.yelpcdn.com https://s3-media2.fl.yelpcdn.com https://cdn.weatherapi.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://*.tile.openstreetmap.fr https://server.arcgisonline.com https://services.arcgisonline.com https://*.basemaps.cartocdn.com https://basemaps.cartocdn.com",
               "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://server.arcgisonline.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://challenges.cloudflare.com",
               "frame-src 'self' https://challenges.cloudflare.com",
               "frame-ancestors 'none'",
@@ -52,6 +50,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.riseuprac.com' }],
+        destination: 'https://riseuprac.com/:path*',
+        permanent: true,
+      },
       {
         source: '/services/repairs',
         destination: '/services/roof-repair',
@@ -131,6 +135,11 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     const fastApiUrl = process.env.FASTAPI_BACKEND_URL || (process.env.USE_FASTAPI === 'true' ? 'http://127.0.0.1:8000' : null);
+    if (process.env.VERCEL_ENV === 'production' && !fastApiUrl) {
+      throw new Error(
+        'FASTAPI_BACKEND_URL must be configured in Vercel production so /api/contact, /api/estimate, and /api/track do not 404.'
+      );
+    }
     if (!fastApiUrl) {
       return [];
     }

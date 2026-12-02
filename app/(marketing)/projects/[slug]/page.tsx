@@ -16,9 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const project = getProjectBySlug(slug);
   if (!project) return {};
+  const baseTitle = `${project.title} in ${project.city}`;
+  const metaTitle =
+    baseTitle.length <= 49 ? `${baseTitle} | Rise Up Roofing` : baseTitle.length <= 55 ? `${baseTitle} | Rise Up` : baseTitle;
   return buildMetadata({
-    title: `${project.title} in ${project.city} | San Diego Roofing Case Study`,
-    description: `${project.title} in ${project.city}, CA. See before and after photos, scope of work, and materials used.`,
+    title: metaTitle,
+    description: `${project.title} in ${project.city}, CA by Rise Up Roofing (#1096492). View before & after photos, scope, and materials used.`,
     path: `/projects/${project.slug}`,
     ogImage: project.afterImage,
   });

@@ -1,3 +1,44 @@
+import type { FormInteractionTelemetry } from './formTelemetry';
+
+export interface TouchEnvelope {
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  utmContent: string | null;
+  utmTerm: string | null;
+  clickId: string | null;
+  clickIdType: string | null;
+  landingPage: string | null;
+  referrer: string | null;
+  capturedAt: string;
+}
+
+export interface PageAttribution {
+  firstTouch: TouchEnvelope | null;
+  lastTouch: TouchEnvelope | null;
+  visitorId: string | null;
+  sessionId: string | null;
+}
+
+declare global {
+  interface Window {
+    __ruGetAttribution?: () => PageAttribution;
+    __ruTrackConversion?: (
+      eventName: string,
+      params?: Record<string, string | number | boolean | undefined>,
+    ) => void;
+  }
+}
+
+export function getPageAttribution(): PageAttribution | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    return window.__ruGetAttribution?.();
+  } catch {
+    return undefined;
+  }
+}
+
 export const BALLPARK_SERVICES = [
   { value: 'replacement', label: 'Roof Replacement', icon: 'house' },
   { value: 'tile-relay', label: 'Tile Roof Lift & Relay', icon: 'layers' },
@@ -168,9 +209,8 @@ export type LeadInput = {
   leadSource?: string;
   leadSourceDetail?: string;
   notes?: string;
-  honeypotWebsite?: string;
-  honeypotFax?: string;
-  formStartedAt?: number;
+  formToken?: string;
+  telemetry?: FormInteractionTelemetry;
   turnstileToken?: string;
 };
 
@@ -188,10 +228,9 @@ export async function submitLead(input: LeadInput): Promise<{ ok: boolean }> {
 
   const defaultNotes = `Calculated Ballpark: $${low.toLocaleString()} - $${high.toLocaleString()} (${sqft.toLocaleString()} sq ft, ZIP ${input.zip}${input.city ? `, ${input.city}` : ''})`;
 
-  const startedAt = input.formStartedAt || Date.now();
-
   const resolvedAddress =
     input.address?.trim() || (input.city ? `${input.city}, CA ${input.zip}` : input.zip);
+  const attribution = getPageAttribution();
 
   const payload = {
     fullName: input.name.trim(),
@@ -208,10 +247,10 @@ export async function submitLead(input: LeadInput): Promise<{ ok: boolean }> {
     formType: input.formType ?? 'estimator_full',
     leadSource: input.leadSource ?? 'website_estimator',
     leadSourceDetail: input.leadSourceDetail ?? 'Hero Ballpark Estimator',
-    business_fax: input.honeypotFax || '',
-    company_website: input.honeypotWebsite || '',
-    formStartedAt: startedAt,
+    formToken: input.formToken || '',
+    telemetry: input.telemetry,
     turnstileToken: input.turnstileToken || '',
+    ...(attribution ? { attribution } : {}),
   };
 
   const res = await fetch('/api/estimate', {
@@ -229,6 +268,15 @@ export async function submitLead(input: LeadInput): Promise<{ ok: boolean }> {
           ? data.error
           : 'Unable to submit your quote request right now. Please retry or call (760) 622-1230.';
     throw new Error(detail);
+  }
+
+  if (typeof window !== 'undefined') {
+    const utmCampaign =
+      attribution?.lastTouch?.utmCampaign ?? attribution?.firstTouch?.utmCampaign ?? undefined;
+    window.__ruTrackConversion?.('generate_lead', {
+      form_id: 'ballpark_lead',
+      utm_campaign: utmCampaign,
+    });
   }
 
   return { ok: true };

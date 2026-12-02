@@ -235,9 +235,9 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-[var(--text-primary)] mb-1.5 group-hover:text-brand-blue transition-colors">
+                  <h2 className="text-base font-bold text-[var(--text-primary)] mb-1.5 group-hover:text-brand-blue transition-colors">
                     {project.title}
-                  </h3>
+                  </h2>
                   <p className="text-xs text-[var(--text-secondary)] line-clamp-2 mb-4 leading-relaxed">
                     {project.scopeOfWork}
                   </p>

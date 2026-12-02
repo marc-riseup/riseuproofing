@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import { serviceAreas as SERVICE_AREAS } from '@/lib/data/serviceAreas';
-import { services as SERVICES } from '@/lib/data/services';
 import { COMPANY_NAME, BASE_URL, CONTACT_EMAIL, LICENSE_NUMBER } from '@/lib/utils';
 
 interface MetadataOptions {
@@ -137,8 +135,8 @@ function buildAggregateAndReviews(
 export function buildLocalBusinessJsonLd(
   input?: LocalBusinessStatsInput | LocalBusinessJsonLdOptions
 ) {
-  const stats = input && 'totalCount' in input ? input : input?.stats;
-  const reviews = input && !('totalCount' in input) ? input.reviews : undefined;
+  const stats = !input ? undefined : 'totalCount' in input ? input : input.stats;
+  const reviews = !input || 'totalCount' in input ? undefined : input.reviews;
 
   return {
     '@context': 'https://schema.org',
@@ -185,24 +183,15 @@ export function buildLocalBusinessJsonLd(
     ...buildAggregateAndReviews(stats, reviews),
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'San Diego County' },
-      ...SERVICE_AREAS.map((area) => ({
-        '@type': 'City',
-        name: area.name,
-      })),
+      { '@type': 'City', name: 'Oceanside' },
+      { '@type': 'City', name: 'Carlsbad' },
+      { '@type': 'City', name: 'Encinitas' },
+      { '@type': 'City', name: 'Vista' },
+      { '@type': 'City', name: 'Escondido' },
+      { '@type': 'City', name: 'San Diego' },
+      { '@type': 'City', name: 'Temecula' },
+      { '@type': 'City', name: 'Murrieta' },
     ],
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: 'Roofing & Exterior Construction Services',
-      itemListElement: SERVICES.map((s) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: s.name,
-          description: s.shortDescription,
-          url: `${BASE_URL}/services/${s.slug}`,
-        },
-      })),
-    },
     priceRange: '$$',
     openingHours: 'Mo-Su 00:00-24:00',
     sameAs: [
@@ -210,7 +199,6 @@ export function buildLocalBusinessJsonLd(
       'https://www.yelp.com/biz/rise-up-roofing-and-construction-oceanside-2',
       'https://www.instagram.com/riseuproofingandconstruction/',
       'https://www.facebook.com/profile.php?id=61551393216836',
-      'https://business.escondidochamber.org/list/member/rise-up-roofing-and-construction-inc-9925',
       'https://www.owenscorning.com/en-us/roofing/contractors/contractor-profile/247226',
     ],
   };
@@ -235,13 +223,6 @@ export function buildOrganizationRef(
 ) {
   return {
     '@id': ORGANIZATION_ID,
-    '@type': ['RoofingContractor', 'GeneralContractor'],
-    name: COMPANY_NAME,
-    url: BASE_URL,
-    image: `${BASE_URL}/og-image.jpg`,
-    telephone: '+17606221230',
-    priceRange: '$$',
-    address: BUSINESS_ADDRESS,
     ...buildAggregateAndReviews(stats, reviews),
   };
 }
@@ -264,11 +245,14 @@ export function buildHomepageGraphJsonLd({
   reviews?: LocalBusinessReviewInput[];
   faqs: { question: string; answer: string }[];
 }) {
+  const orgRef = buildOrganizationRef(stats, reviews);
+  const hasOrgRatingsOrReviews = 'aggregateRating' in orgRef || 'review' in orgRef;
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      // Merges aggregateRating + review onto #organization defined in RootLayout without duplicating 32-city/16-service blank nodes
-      buildOrganizationRef(stats, reviews),
+      // Merges aggregateRating + review onto #organization defined in RootLayout when present
+      ...(hasOrgRatingsOrReviews ? [orgRef] : []),
       {
         '@type': 'WebPage',
         '@id': `${BASE_URL}/#webpage`,

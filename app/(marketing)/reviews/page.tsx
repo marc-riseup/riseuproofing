@@ -154,9 +154,9 @@ export default async function ReviewsPage() {
             <div className="w-12 h-12 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center mx-auto shadow-2xs">
               <Icon name="award" className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-[var(--text-primary)]">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
               Verified Client Reviews on Google &amp; Yelp
-            </h3>
+            </h2>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-lg mx-auto">
               We collect 100% authentic, verified feedback directly on Google Maps and Yelp. Click below to read live reviews from property owners across San Diego County.
             </p>

@@ -20,6 +20,7 @@ import { Turnstile } from '@/components/shared/Turnstile';
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
+import { TURNSTILE_CONFIGURED, useFormSecurity } from '@/lib/formTelemetry';
 
 type LeadIntent = 'price' | 'inspection';
 
@@ -30,18 +31,31 @@ interface DonePayload {
   city: string | null;
 }
 
-export function ClosingLeadForm() {
+export interface ClosingLeadFormProps {
+  defaultService?: BallparkServiceId;
+  defaultCityLabel?: string;
+  leadSourceDetail?: string;
+  eagerTurnstile?: boolean;
+  inspectionLabel?: string;
+}
+
+export function ClosingLeadForm({
+  defaultService,
+  defaultCityLabel,
+  leadSourceDetail,
+  eagerTurnstile = true,
+  inspectionLabel = 'Book Free 21-Point Inspection',
+}: ClosingLeadFormProps = {}) {
   const id = useId();
   const [intent, setIntent] = useState<LeadIntent>('price');
-  const [service, setService] = useState<BallparkServiceId | ''>('');
+  const [service, setService] = useState<BallparkServiceId | ''>(defaultService ?? '');
   const [size, setSize] = useState<HomeSizeId | ''>('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [zip, setZip] = useState('');
   const [email, setEmail] = useState('');
-  const [honeypotFax, setHoneypotFax] = useState('');
-  const [honeypotWebsite, setHoneypotWebsite] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileErrored, setTurnstileErrored] = useState(false);
   const [turnstileKey, setTurnstileKey] = useState(0);
 
   const [touched, setTouched] = useState(false);
@@ -50,10 +64,11 @@ export function ClosingLeadForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [done, setDone] = useState<DonePayload | null>(null);
 
-  const formStartedAtRef = useRef<number>(0);
   const configLoadedRef = useRef(false);
   const submittingRef = useRef(false);
   const doneRef = useRef<HTMLDivElement>(null);
+  const { ensureFormToken, getSecurityPayload, resetFormToken, securityHandlers } = useFormSecurity('closing-lead-form');
+  const turnstilePending = TURNSTILE_CONFIGURED && !turnstileToken && !turnstileErrored;
 
   const warmEstimatorConfig = () => {
     if (configLoadedRef.current) return;
@@ -62,8 +77,6 @@ export function ClosingLeadForm() {
   };
 
   useEffect(() => {
-    formStartedAtRef.current = Date.now();
-
     const syncFromHash = () => {
       if (window.location.hash === '#inspect') {
         setIntent('inspection');
@@ -126,7 +139,7 @@ export function ClosingLeadForm() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submittingRef.current) return;
+    if (submittingRef.current || turnstilePending) return;
     setTouched(true);
     setSubmitError(null);
 
@@ -143,6 +156,8 @@ export function ClosingLeadForm() {
     try {
       const city = zipCheck.state === 'served' ? zipCheck.city : null;
       const range = await getBallpark({ service, size, zip });
+      const formToken = await ensureFormToken();
+      const { telemetry } = getSecurityPayload();
 
       await submitLead({
         service,
@@ -158,15 +173,16 @@ export function ClosingLeadForm() {
         formType: 'estimate',
         leadSource: intent === 'inspection' ? 'website_inspection' : 'website_estimate',
         leadSourceDetail:
-          intent === 'inspection'
+          leadSourceDetail ??
+          (intent === 'inspection'
             ? '21-Point Roof Inspection Request'
-            : 'Closing Written Estimate & Ballpark Form',
-        honeypotFax,
-        honeypotWebsite,
-        formStartedAt: formStartedAtRef.current,
+            : 'Closing Written Estimate & Ballpark Form'),
+        formToken,
+        telemetry,
         turnstileToken,
       });
 
+      resetFormToken();
       setDone({
         low: range.low,
         high: range.high,
@@ -175,6 +191,7 @@ export function ClosingLeadForm() {
       });
     } catch (err: unknown) {
       setTurnstileToken('');
+      setTurnstileErrored(false);
       setTurnstileKey((k) => k + 1);
       const msg =
         err instanceof Error && err.message
@@ -201,7 +218,7 @@ export function ClosingLeadForm() {
             <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#0B1B2B]">
               {intent === 'inspection'
                 ? 'Inspection Request Confirmed'
-                : 'Your San Diego Ballpark Is Ready'}
+                : `Your ${defaultCityLabel ?? 'San Diego'} Ballpark Is Ready`}
             </p>
             <p className="text-xs sm:text-sm text-[#233B53]">
               A licensed Rise Up estimator will call you within 15 minutes during business hours.
@@ -237,6 +254,7 @@ export function ClosingLeadForm() {
               setTouched(false);
               setSubmitError(null);
               setTurnstileToken('');
+              setTurnstileErrored(false);
               setTurnstileKey((k) => k + 1);
             }}
             className="text-xs font-bold text-[#3E5871] hover:text-[#0B1B2B] underline underline-offset-4 cursor-pointer text-left sm:text-right"
@@ -250,8 +268,12 @@ export function ClosingLeadForm() {
 
   return (
     <div
+      {...securityHandlers}
       onPointerEnter={warmEstimatorConfig}
-      onFocusCapture={warmEstimatorConfig}
+      onFocusCapture={(e) => {
+        warmEstimatorConfig();
+        securityHandlers.onFocusCapture(e);
+      }}
       className="bg-[#FFFFFF] text-[#0B1B2B] p-6 sm:p-8 lg:p-10 border border-white/20 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.45)]"
     >
       {/* 2-Option Segmented Intent Switch */}
@@ -284,7 +306,7 @@ export function ClosingLeadForm() {
               : 'text-[#233B53] hover:text-[#0B1B2B]'
           )}
         >
-          Book Free 21-Point Inspection
+          {inspectionLabel}
         </button>
       </div>
 
@@ -294,7 +316,7 @@ export function ClosingLeadForm() {
         aria-label={
           intent === 'price'
             ? 'Get my written ballpark estimate'
-            : 'Book a free 21-point drone and thermal roof inspection'
+            : inspectionLabel
         }
         className="mt-6 space-y-4"
       >
@@ -320,10 +342,10 @@ export function ClosingLeadForm() {
               </div>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || turnstilePending}
                 className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] px-4 py-2 text-xs font-bold text-white shrink-0 cursor-pointer transition-colors disabled:opacity-60"
               >
-                Retry
+                {submitting ? 'Retrying...' : turnstilePending ? 'Verifying...' : 'Retry'}
               </button>
             </div>
           </div>
@@ -508,60 +530,44 @@ export function ClosingLeadForm() {
         >
           {zipStatusText ||
             (touched && !zipOk
-              ? 'Enter a 5-digit San Diego County, Temecula, or Murrieta ZIP code.'
-              : 'Serving all San Diego County (919xx–921xx), Temecula & Murrieta ZIP codes.')}
+              ? `Enter a 5-digit ${defaultCityLabel ? `${defaultCityLabel} or ` : ''}San Diego County, Temecula, or Murrieta ZIP code.`
+              : defaultCityLabel
+                ? `Enter your ${defaultCityLabel} ZIP code (serving all San Diego County, Temecula & Murrieta).`
+                : 'Serving all San Diego County (919xx–921xx), Temecula & Murrieta ZIP codes.')}
         </p>
 
-        {/* Anti-Spam Honeypots */}
-        <div
-          className="opacity-0 absolute -left-[9999px] h-0 w-0 pointer-events-none overflow-hidden"
-          aria-hidden="true"
-          tabIndex={-1}
-        >
-          <label htmlFor={`${id}-fax`}>Business fax</label>
-          <input
-            id={`${id}-fax`}
-            type="text"
-            name="business_fax"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypotFax}
-            onChange={(e) => setHoneypotFax(e.target.value)}
-          />
-          <label htmlFor={`${id}-web`}>Company website</label>
-          <input
-            id={`${id}-web`}
-            type="text"
-            name="company_website"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypotWebsite}
-            onChange={(e) => setHoneypotWebsite(e.target.value)}
-          />
-        </div>
-
-        {(contactTouched || Boolean(name.trim() || phone.trim() || email.trim())) && (
+        {(eagerTurnstile ||
+          contactTouched ||
+          Boolean(service || size || zip || name.trim() || phone.trim() || email.trim())) && (
           <Turnstile
             key={turnstileKey}
             theme="light"
-            onVerify={setTurnstileToken}
+            onVerify={(t) => {
+              setTurnstileErrored(false);
+              setTurnstileToken(t);
+            }}
             onExpire={() => setTurnstileToken('')}
-            onError={() => setTurnstileToken('')}
+            onError={() => {
+              setTurnstileToken('');
+              setTurnstileErrored(true);
+            }}
             className="my-1"
           />
         )}
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || turnstilePending}
           className="w-full inline-flex min-h-13 items-center justify-center gap-2.5 rounded-lg bg-[#C92D20] hover:bg-[#AD2317] px-6 py-3.5 text-sm sm:text-base font-extrabold text-white tracking-[-0.01em] transition-colors cursor-pointer shadow-[0_12px_28px_-8px_rgba(201,45,32,0.45)] disabled:opacity-65 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1B2B]"
         >
           <span>
             {submitting
               ? 'Calculating & Routing Request...'
-              : intent === 'inspection'
-                ? 'Book My Free 21-Point Inspection'
-                : 'Calculate My Ballpark & Request Written Scope'}
+              : turnstilePending
+                ? 'Verifying...'
+                : intent === 'inspection'
+                  ? 'Book My Free 21-Point Inspection'
+                  : 'Calculate My Ballpark & Request Written Scope'}
           </span>
           <Icon name="arrow-right" className="w-4 h-4 shrink-0" />
         </button>

@@ -346,7 +346,7 @@ export default function RoofFinancingSanDiegoPage() {
                     <Icon name="shield-check" className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900">Zero Obligation & Zero Pressure</h4>
+                    <h3 className="text-sm font-bold text-slate-900">Zero Obligation & Zero Pressure</h3>
                     <p className="text-xs text-slate-500">Quotes are 100% free and valid for 30 days.</p>
                   </div>
                 </div>
@@ -355,7 +355,7 @@ export default function RoofFinancingSanDiegoPage() {
                     <Icon name="clock" className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900">Rapid 24-Hour Scheduling</h4>
+                    <h3 className="text-sm font-bold text-slate-900">Rapid 24-Hour Scheduling</h3>
                     <p className="text-xs text-slate-500">Same-day and next-day inspection slots across San Diego County.</p>
                   </div>
                 </div>

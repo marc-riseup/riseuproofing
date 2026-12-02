@@ -136,6 +136,7 @@ export function Hero({ stats }: { stats?: ReviewStats }) {
                     width={40}
                     height={40}
                     alt=""
+                    aria-hidden="true"
                     fetchPriority="low"
                     decoding="async"
                   />

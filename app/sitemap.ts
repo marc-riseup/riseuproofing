@@ -12,13 +12,25 @@ const STATIC_UPDATE = new Date('2026-10-02T00:00:00Z');
 
 const PRIMARY_CITY_SLUGS = new Set([
   'san-diego',
+  'carmel-valley',
+  'tierrasanta',
+  'mira-mesa',
   'oceanside',
   'carlsbad',
   'encinitas',
+  'leucadia',
   'vista',
   'san-marcos',
   'escondido',
   'poway',
+  'scripps-ranch',
+  '4s-ranch',
+  'la-jolla',
+  'del-mar',
+  'solana-beach',
+  'chula-vista',
+  'santee',
+  'el-cajon',
   'temecula',
   'murrieta',
 ]);
@@ -69,6 +81,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Note: Individual /careers/[slug] subpages carry noIndex: true and are excluded from sitemap
-  // to concentrate crawl budget on the 81 canonical commercial, editorial, and regional landing pages.
+  // to concentrate crawl budget on the 96 canonical commercial, editorial, and regional landing pages.
   return [...staticPages, ...servicePages, ...cityPages, ...guidePages, ...projectPages];
 }
