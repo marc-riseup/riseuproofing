@@ -1,0 +1,498 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { ImagePlus, MessageSquare, Phone, RotateCcw, Send, Trash2, X } from 'lucide-react';
+import { PANTHER_CONFIG } from '@/lib/panther/config';
+import type { PantherTurnResult } from '@/lib/panther/anthropic';
+import type { PantherBallparkCard, PantherLeadPrefill } from '@/lib/panther/tools';
+import {
+  MAX_PANTHER_IMAGES,
+  prepareVisionImage,
+  type PantherVisionAttachment,
+} from '@/lib/panther/vision';
+import { getPageAttribution } from '@/lib/ballpark';
+import { useFormSecurity } from '@/lib/formTelemetry';
+import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
+import { PantherLeadCard } from './PantherLeadCard';
+import { PantherMessageList, type UiPantherMessage } from './PantherMessageList';
+
+declare global {
+  interface Window {
+    __ruTrackEvent?: (
+      eventType: string,
+      details?: Record<string, string | number | boolean | undefined>,
+    ) => void;
+  }
+}
+
+function trackPanther(eventType: string, label: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.__ruTrackEvent?.(eventType, { label, element: 'riseup_panther_v1' });
+  } catch {
+    // Non-blocking telemetry
+  }
+}
+
+export function RiseUpPantherWidget() {
+  const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<UiPantherMessage[]>([]);
+  const [draft, setDraft] = useState('');
+  const [pendingImages, setPendingImages] = useState<PantherVisionAttachment[]>([]);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showLeadCard, setShowLeadCard] = useState(false);
+  const [leadPrefill, setLeadPrefill] = useState<PantherLeadPrefill | null>(null);
+  const [latestBallpark, setLatestBallpark] = useState<PantherBallparkCard | null>(null);
+  const [visionNotes, setVisionNotes] = useState<string[]>([]);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openedTrackedRef = useRef(false);
+  const { ensureFormToken, getSecurityPayload, securityHandlers } =
+    useFormSecurity('panther-chat-turn');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
+  if (process.env.NEXT_PUBLIC_PANTHER_ENABLED === 'false') {
+    return null;
+  }
+
+  if (
+    !mounted ||
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/proposal') ||
+    pathname?.startsWith('/inspection') ||
+    pathname?.startsWith('/warranty') ||
+    pathname?.startsWith('/team')
+  ) {
+    return null;
+  }
+
+  const handleOpen = () => {
+    setIsOpen(true);
+    if (!openedTrackedRef.current) {
+      openedTrackedRef.current = true;
+      trackPanther('ai_chat_open', 'RiseUp Panther Opened');
+    }
+    window.setTimeout(() => inputRef.current?.focus(), 60);
+  };
+
+  const handleReset = () => {
+    setMessages([]);
+    setPendingImages([]);
+    setImageError(null);
+    setShowLeadCard(false);
+    setLeadPrefill(null);
+    setLatestBallpark(null);
+    setVisionNotes([]);
+  };
+
+  const handleFilesSelected = async (files: FileList | File[]) => {
+    const incoming = Array.from(files);
+    if (incoming.length === 0) return;
+    setImageError(null);
+
+    const remainingSlots = MAX_PANTHER_IMAGES - pendingImages.length;
+    if (remainingSlots <= 0) {
+      setImageError(`You can attach up to ${MAX_PANTHER_IMAGES} photos per message.`);
+      return;
+    }
+
+    const added: PantherVisionAttachment[] = [];
+    for (const file of incoming.slice(0, remainingSlots)) {
+      try {
+        const prepared = await prepareVisionImage(file);
+        added.push(prepared);
+      } catch (err) {
+        setImageError(err instanceof Error ? err.message : 'Unable to attach that photo.');
+      }
+    }
+    if (added.length > 0) {
+      setPendingImages((prev) => [...prev, ...added].slice(0, MAX_PANTHER_IMAGES));
+    }
+  };
+
+  const sendMessage = async (textOverride?: string) => {
+    const text = (textOverride ?? draft).trim();
+    if ((!text && pendingImages.length === 0) || isLoading) return;
+
+    const finalPrompt =
+      text || 'Please inspect this roof/ceiling photo and let me know what you see.';
+    const attached = pendingImages;
+    const hadVisionBefore = visionNotes.length > 0;
+
+    const userMsg: UiPantherMessage = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      text: finalPrompt,
+      imagePreviews: attached.map((img) => img.previewDataUrl),
+    };
+
+    const nextMessages = [...messages, userMsg];
+    setMessages(nextMessages);
+    if (!textOverride) setDraft('');
+    setPendingImages([]);
+    setImageError(null);
+    setIsLoading(true);
+
+    trackPanther('ai_chat_message', 'Panther Chat Turn');
+    if (attached.length > 0) {
+      trackPanther('ai_vision_upload', `Roof Photo Analyzed (${attached.length})`);
+    }
+
+    try {
+      const formToken = await ensureFormToken();
+      const security = getSecurityPayload();
+      const res = await fetch('/api/panther/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: nextMessages.map((m) => ({ role: m.role, text: m.text })),
+          images: attached.map((img) => ({
+            mediaType: img.mediaType,
+            base64Data: img.base64Data,
+            name: img.name,
+          })),
+          hasPriorVision: hadVisionBefore,
+          formToken: security.formToken || formToken,
+          telemetry: security.telemetry,
+          attribution: getPageAttribution(),
+        }),
+      });
+
+      if (!res.ok) {
+        const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errPayload.error || 'Unable to reach RiseUp Panther right now.');
+      }
+
+      const data = (await res.json()) as PantherTurnResult;
+      if (data.ballparkCard) {
+        setLatestBallpark(data.ballparkCard);
+        trackPanther('ai_ballpark_quote', data.ballparkCard.serviceLabel);
+      }
+      if (data.visionSummary?.summary) {
+        setVisionNotes((prev) => [...prev, data.visionSummary!.summary]);
+      }
+      if (data.leadPrefill) {
+        setLeadPrefill(data.leadPrefill);
+        setShowLeadCard(true);
+      }
+      if (data.degraded) {
+        setShowLeadCard(true);
+      }
+      if (data.leadCaptured) {
+        trackPanther('ai_lead_captured', 'RiseUp Panther Lead Captured');
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          text: data.reply,
+          ballparkCard: data.ballparkCard,
+          visionSummary: data.visionSummary,
+          leadCaptured: data.leadCaptured,
+        },
+      ]);
+    } catch (err) {
+      const errText =
+        err instanceof Error
+          ? err.message
+          : `Connection snag — you can submit your info below or call ${PHONE_NUMBER}.`;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-err-${Date.now()}`,
+          role: 'assistant',
+          text: errText,
+        },
+      ]);
+      setShowLeadCard(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <>
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={handleOpen}
+          aria-label={`Open ${PANTHER_CONFIG.brandName} chat assistant`}
+          data-testid="panther-launcher"
+          className="fixed bottom-[88px] right-3 z-40 flex min-h-[52px] items-center gap-2.5 rounded-full border border-[#0B1B2B]/18 bg-[#0B1B2B] py-1.5 pl-1.5 pr-4 text-white shadow-[0_14px_34px_-10px_rgba(11,27,43,0.48)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none md:bottom-6 md:right-6"
+        >
+          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#FFC700]/75 bg-[#E8F1F8]">
+            <picture>
+              <source srcSet={PANTHER_CONFIG.avatar.avif128} type="image/avif" />
+              <img
+                src={PANTHER_CONFIG.avatar.webp128}
+                alt={PANTHER_CONFIG.avatar.alt}
+                width={40}
+                height={40}
+                className="h-full w-full object-cover"
+              />
+            </picture>
+            <span
+              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B1B2B] bg-[#10B981]"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="text-left leading-tight">
+            <span className="block font-[family-name:var(--font-display)] text-xs font-extrabold tracking-[0.01em] text-white">
+              Ask RiseUp Panther
+            </span>
+            <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-[#C8DDF0]">
+              <MessageSquare className="h-3 w-3 text-[#FFC700]" aria-hidden="true" />
+              <span>Roof Photos &amp; Quotes</span>
+            </span>
+          </span>
+        </button>
+      )}
+
+      {isOpen && (
+        <section
+          role="dialog"
+          aria-modal="false"
+          aria-label={PANTHER_CONFIG.brandName}
+          data-testid="panther-dialog"
+          {...securityHandlers}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files?.length) {
+              void handleFilesSelected(e.dataTransfer.files);
+            }
+          }}
+          className="fixed inset-x-2 bottom-[84px] z-50 flex h-[min(78vh,620px)] flex-col overflow-hidden rounded-2xl border border-[#0B1B2B]/18 bg-[#F4F9FC] shadow-[0_24px_60px_-14px_rgba(11,27,43,0.42)] sm:inset-x-auto sm:right-6 sm:w-[410px] md:bottom-6"
+        >
+          {/* Coastal Ink Header */}
+          <header className="flex items-center justify-between gap-2 bg-[#0B1B2B] px-3.5 py-3 text-white">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#FFC700]/70 bg-[#E8F1F8]">
+                <picture>
+                  <source srcSet={PANTHER_CONFIG.avatar.avif128} type="image/avif" />
+                  <img
+                    src={PANTHER_CONFIG.avatar.webp128}
+                    alt={PANTHER_CONFIG.avatar.alt}
+                    width={40}
+                    height={40}
+                    className="h-full w-full object-cover"
+                  />
+                </picture>
+                <span
+                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B1B2B] bg-[#10B981]"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="min-w-0">
+                <h2 className="truncate font-[family-name:var(--font-display)] text-sm font-extrabold tracking-[-0.01em] text-white">
+                  {PANTHER_CONFIG.brandName}
+                </h2>
+                <p className="truncate text-xs font-medium text-[#C8DDF0]">
+                  {PANTHER_CONFIG.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              <a
+                href={PHONE_HREF}
+                aria-label={`Call ${PHONE_NUMBER}`}
+                title={`Call ${PHONE_NUMBER}`}
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={handleReset}
+                aria-label="Start new chat"
+                title="Start new chat"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close RiseUp Panther"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+
+          {/* Messages */}
+          <PantherMessageList
+            messages={messages}
+            isLoading={isLoading}
+            onQuickPrompt={(prompt, opensPicker) => {
+              if (opensPicker) {
+                fileInputRef.current?.click();
+                return;
+              }
+              void sendMessage(prompt);
+            }}
+            onOpenLeadForm={(bp) => {
+              if (bp) setLatestBallpark(bp);
+              setShowLeadCard(true);
+            }}
+          />
+
+          {/* Inline Lead Capture Drawer */}
+          {showLeadCard && (
+            <PantherLeadCard
+              prefill={leadPrefill}
+              ballpark={latestBallpark}
+              visionNotes={visionNotes}
+              onClose={() => setShowLeadCard(false)}
+              onSuccess={(captured) => {
+                setShowLeadCard(false);
+                trackPanther('ai_lead_captured', 'RiseUp Panther Lead Captured');
+                setMessages((prev) => [
+                  ...prev,
+                  {
+                    id: `lead-ok-${Date.now()}`,
+                    role: 'assistant',
+                    text: 'Your quote request is locked in!',
+                    leadCaptured: captured,
+                  },
+                ]);
+              }}
+            />
+          )}
+
+          {/* Pending Photo Previews & Errors */}
+          {(pendingImages.length > 0 || imageError) && (
+            <div className="border-t border-[#0B1B2B]/10 bg-white px-3 py-2">
+              {imageError && (
+                <p role="alert" className="mb-1.5 text-xs font-medium text-[#C92D20]">
+                  {imageError}
+                </p>
+              )}
+              {pendingImages.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {pendingImages.map((img) => (
+                    <div key={img.id} className="relative">
+                      <img
+                        src={img.previewDataUrl}
+                        alt={img.name}
+                        className="h-14 w-14 rounded-lg border border-[#0B1B2B]/15 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPendingImages((prev) => prev.filter((item) => item.id !== img.id))
+                        }
+                        aria-label={`Remove ${img.name}`}
+                        className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#0B1B2B] text-white shadow"
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Composer */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendMessage();
+            }}
+            className="flex items-center gap-1.5 border-t border-[#0B1B2B]/12 bg-white px-2.5 py-2"
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              aria-label="Upload roof or leak photo"
+              data-testid="panther-file-input"
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files?.length) {
+                  void handleFilesSelected(e.target.files);
+                }
+                e.target.value = '';
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Attach roof photo"
+              title="Upload roof or leak photo"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#0B1B2B]/16 bg-[#F4F9FC] text-[#0B1B2B] transition-colors hover:border-[#0F5C8C] hover:bg-[#E8F1F8]"
+            >
+              <ImagePlus className="h-4 w-4 text-[#0F5C8C]" aria-hidden="true" />
+            </button>
+
+            <input
+              ref={inputRef}
+              type="text"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onPaste={(e) => {
+                const items = Array.from(e.clipboardData?.files || []).filter((f) =>
+                  f.type.startsWith('image/'),
+                );
+                if (items.length > 0) {
+                  e.preventDefault();
+                  void handleFilesSelected(items);
+                }
+              }}
+              placeholder="Ask about roof quotes, leaks, or upload a photo..."
+              aria-label="Message RiseUp Panther"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-[#0B1B2B]/18 bg-white px-3 text-sm text-[#0B1B2B] placeholder:text-[#3D566E] focus:border-[#0F5C8C] focus:outline-none"
+            />
+
+            <button
+              type="submit"
+              disabled={isLoading || (!draft.trim() && pendingImages.length === 0)}
+              aria-label="Send message"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E5392B] text-white transition-colors hover:bg-[#CC2E23] disabled:opacity-45"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          {/* Footer Chrome with Required Branding & Projekts UTM Link */}
+          <footer className="flex items-center justify-between border-t border-[#0B1B2B]/10 bg-[#F4F9FC] px-3.5 py-2 text-xs text-[#3D566E]">
+            <span className="font-[family-name:var(--font-display)] font-bold text-[#1E3A52]">
+              {PANTHER_CONFIG.brandName}
+            </span>
+            <a
+              href={PANTHER_CONFIG.poweredBy.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#0F5C8C] underline-offset-2 hover:underline"
+            >
+              {PANTHER_CONFIG.poweredBy.label}
+            </a>
+          </footer>
+        </section>
+      )}
+    </>
+  );
+}

@@ -250,6 +250,15 @@
     }
 
     window.__ruGetAttribution = getAttribution;
+    window.__ruTrackEvent = function (eventType, details) {
+      try {
+        if (!eventType || typeof eventType !== 'string') return;
+        var extra = details && typeof details === 'object' ? details : {};
+        send(Object.assign({}, extra, { eventType: eventType.slice(0, 64) }));
+      } catch {
+        /* ignore */
+      }
+    };
     window.__ruTrackConversion = function (eventName, params) {
       try {
         if (typeof window.gtag === 'function' && eventName) {
