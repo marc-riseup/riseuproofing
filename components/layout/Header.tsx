@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { BRAND_ASSETS } from '@/lib/branding';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
@@ -239,13 +240,13 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
             aria-label="Rise Up Roofing & Construction — Home"
           >
             <img
-              src="/logo.svg"
+              src={BRAND_ASSETS.logo}
               alt="Rise Up Roofing & Construction"
-              width={175}
-              height={42}
+              width={217}
+              height={73}
               fetchPriority="low"
               decoding="async"
-              className="h-9 sm:h-10 lg:h-[42px] w-auto object-contain"
+              className="h-11 sm:h-12 lg:h-[50px] w-auto object-contain"
             />
           </Link>
 

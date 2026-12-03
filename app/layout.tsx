@@ -1,3 +1,4 @@
+import { BRAND_ASSETS } from '@/lib/branding';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Archivo, InterLocal } from './fonts';
@@ -39,9 +40,9 @@ export const metadata: Metadata = {
     google: 'google127c05be5b9b38a9',
   },
   icons: {
-    icon: '/favicon.svg',
-    shortcut: '/favicon.svg',
-    apple: '/favicon.svg',
+    icon: BRAND_ASSETS.favicon,
+    shortcut: BRAND_ASSETS.favicon,
+    apple: BRAND_ASSETS.appleIcon,
   },
 };
 

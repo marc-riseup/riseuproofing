@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BRAND_ASSETS, PROJEKTS_CREDITS } from '@/lib/branding';
 import { Icon, GoogleIcon, YelpIcon } from '@/components/shared/Icon';
 import {
   PHONE_HREF,
@@ -105,13 +106,13 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
               aria-label="Rise Up Roofing & Construction — Home"
             >
               <img
-                src="/logo-white.svg"
+                src={BRAND_ASSETS.whiteLogo}
                 alt={COMPANY_NAME}
-                width={183}
-                height={44}
+                width={245}
+                height={73}
                 loading="lazy"
                 decoding="async"
-                className="h-10 sm:h-11 w-auto object-contain"
+                className="h-12 sm:h-14 w-auto object-contain"
               />
             </Link>
             <p className="mt-3 text-xs sm:text-sm text-[#C8DDF0] leading-relaxed max-w-md">
@@ -372,8 +373,8 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
           </div>
         </div>
 
-        {/* Row 4 — Bottom Legal, License & Attribution Bar */}
-        <div className="pt-6 pb-24 md:pb-8 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[#C8DDF0] tabular-nums">
+        {/* Row 4 — Legal and attribution, with clearance for the fixed chat launcher */}
+        <div className="pt-6 pb-44 md:pb-24 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-[#C8DDF0] tabular-nums">
           <p>
             &copy; {new Date().getFullYear()} {COMPANY_NAME} Inc. &middot; CA Lic #{LICENSE_NUMBER}{' '}
             (C-39 &amp; Class B)
@@ -390,7 +391,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
               Contact
             </Link>
             <a
-              href="https://projektsvision.com"
+              href={PROJEKTS_CREDITS.footer}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-[6px] border border-white/14 bg-white/[0.03] hover:bg-white/[0.10] px-2.5 py-1 text-xs font-extrabold text-[#FFFFFF] hover:text-[#2F9FE3] transition-colors"

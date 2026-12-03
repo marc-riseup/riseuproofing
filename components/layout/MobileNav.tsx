@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { BRAND_ASSETS, PROJEKTS_CREDITS } from '@/lib/branding';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
@@ -76,10 +77,10 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
               aria-label="Rise Up Roofing & Construction — Home"
             >
               <img
-                src="/logo-white.svg"
+                src={BRAND_ASSETS.whiteLogo}
                 alt="Rise Up Roofing & Construction"
-                width={150}
-                height={36}
+                width={245}
+                height={73}
                 decoding="async"
                 className="h-9 w-auto object-contain"
               />
@@ -300,7 +301,7 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
             <div className="flex items-center justify-between">
               <span>&copy; {new Date().getFullYear()} Rise Up Roofing</span>
               <a
-                href="https://projektsvision.com"
+                href={PROJEKTS_CREDITS.mobileNavigation}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-bold text-[#FFFFFF] hover:text-[#2F9FE3] transition-colors"

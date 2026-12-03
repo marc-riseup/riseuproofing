@@ -1,3 +1,4 @@
+import { BRAND_ASSETS } from '@/lib/branding';
 import type { Metadata } from 'next';
 import { COMPANY_NAME, BASE_URL, CONTACT_EMAIL, LICENSE_NUMBER } from '@/lib/utils';
 
@@ -146,7 +147,7 @@ export function buildLocalBusinessJsonLd(
     legalName: 'Rise Up Roofing & Construction Inc.',
     url: BASE_URL,
     image: `${BASE_URL}/og-image.jpg`,
-    logo: `${BASE_URL}/logo.svg`,
+    logo: `${BASE_URL}${BRAND_ASSETS.logo}`,
     slogan: `Dual-Licensed San Diego Roofing & General Building Contractor (CSLB #${LICENSE_NUMBER})`,
     description:
       'Dual-licensed San Diego County roofing and Class B general building contractor (CSLB #1096492, Owens Corning Preferred Contractor #247226) providing residential roof replacement, concrete and Spanish clay tile underlayment relays, 24/7 emergency leak repair, solar detach-and-reset, commercial flat roofing, and exterior construction across San Diego County, Temecula, and Murrieta.',
@@ -345,7 +346,7 @@ export function buildJobPostingJsonLd(job: {
       '@type': 'Organization',
       name: COMPANY_NAME,
       sameAs: BASE_URL,
-      logo: `${BASE_URL}/logo.svg`,
+      logo: `${BASE_URL}${BRAND_ASSETS.logo}`,
     },
     jobLocation: {
       '@type': 'Place',
@@ -395,9 +396,9 @@ export function buildTechArticleJsonLd({
       url: BASE_URL,
       logo: {
         '@type': 'ImageObject',
-        url: `${BASE_URL}/logo.svg`,
-        width: 282,
-        height: 74,
+        url: `${BASE_URL}${BRAND_ASSETS.logo}`,
+        width: 217,
+        height: 73,
       },
     },
     keywords: keywords || ['Roof Tear Off Process', 'Roof Removal', 'San Diego Roofing'],
