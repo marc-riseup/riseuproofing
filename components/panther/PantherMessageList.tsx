@@ -178,11 +178,10 @@ export function PantherMessageList({
               <div className="w-full max-w-[92%] rounded-xl border border-[#10B981]/40 bg-emerald-50 p-3 text-xs text-[#0B1B2B]">
                 <div className="flex items-center gap-1.5 font-bold text-emerald-900">
                   <CheckCircle2 className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
-                  <span>Request Received — Edith &amp; Luis&apos;s Team Notified</span>
+                  <span>Request saved — Rise Up will follow up</span>
                 </div>
                 <p className="mt-1 text-[#1E3A52]">
-                  Saved for {msg.leadCaptured.fullName} ({msg.leadCaptured.serviceLabel}
-                  {msg.leadCaptured.city ? ` in ${msg.leadCaptured.city}` : ''}). Need urgent leak
+                  {msg.leadCaptured.fullName === 'Your request' ? 'Your request is recorded in our CRM.' : `Saved for ${msg.leadCaptured.fullName} (${msg.leadCaptured.serviceLabel}${msg.leadCaptured.city ? ` in ${msg.leadCaptured.city}` : ''}).`} Need urgent leak
                   help? Call{' '}
                   <a href={PHONE_HREF} className="font-bold tabular-nums text-[#0F5C8C] underline">
                     {PHONE_NUMBER}

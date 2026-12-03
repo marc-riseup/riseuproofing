@@ -22,6 +22,7 @@ export interface PantherVisionSummary {
 }
 
 export interface PantherTurnResult {
+  captureFailed?: boolean;
   reply: string;
   ballparkCard: PantherBallparkCard | null;
   leadPrefill: PantherLeadPrefill | null;
@@ -229,6 +230,7 @@ export async function runPantherTurn(params: {
   let ballparkCard: PantherBallparkCard | null = null;
   let leadPrefill: PantherLeadPrefill | null = null;
   let leadCaptured: PantherLeadCapturedResult | null = null;
+  let captureFailed = false;
 
   const hasImages = params.images.length > 0;
   try {
@@ -260,6 +262,7 @@ export async function runPantherTurn(params: {
           leadCaptured,
           visionSummary: resolvedVision,
           degraded: false,
+          captureFailed,
         };
       }
 
@@ -278,6 +281,7 @@ export async function runPantherTurn(params: {
         if (out.ballparkCard) ballparkCard = out.ballparkCard;
         if (out.leadPrefill) leadPrefill = out.leadPrefill;
         if (out.leadCaptured) leadCaptured = out.leadCaptured;
+        if (out.captureFailed) captureFailed = true;
         toolResults.push({
           type: 'tool_result',
           tool_use_id: tu.id,
@@ -295,6 +299,7 @@ export async function runPantherTurn(params: {
       leadCaptured,
       visionSummary: null,
       degraded: true,
+      captureFailed,
     };
   }
 

@@ -82,6 +82,7 @@ export interface PantherLeadCapturedResult {
 }
 
 export interface PantherToolContext {
+  pantherConversation?: { id: string; token: string };
   backendUrl: string | null;
   apiKey?: string;
   turnstileToken?: string;
@@ -93,6 +94,7 @@ export interface PantherToolContext {
 }
 
 export interface PantherToolExecutionOutput {
+  captureFailed?: boolean;
   resultJson: string;
   ballparkCard?: PantherBallparkCard;
   leadPrefill?: PantherLeadPrefill;
@@ -504,6 +506,7 @@ export async function executePantherTool(
           estimated_value: midpoint,
           notes,
           formType: 'ai_panther',
+          ...(ctx.pantherConversation ? { pantherConversation: ctx.pantherConversation } : {}),
           leadSource: 'website_ai_panther',
           leadSourceDetail: visionAnalyzed ? '🐾 RiseUp Panther AI (📸 Vision)' : '🐾 RiseUp Panther AI',
           visionAnalyzed,
@@ -555,6 +558,7 @@ export async function executePantherTool(
           'Prepared a pre-filled confirmation card right below this message so the homeowner can tap Send My Request to complete verification.',
       }),
       leadPrefill: prefill,
+      captureFailed: Boolean(ctx.backendUrl),
     };
   }
 

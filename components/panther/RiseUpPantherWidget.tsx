@@ -16,6 +16,8 @@ import { useFormSecurity } from '@/lib/formTelemetry';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { PantherLeadCard } from './PantherLeadCard';
 import { PantherMessageList, type UiPantherMessage } from './PantherMessageList';
+import { usePantherRecording } from './usePantherRecording';
+import { pantherRequest } from '@/lib/panther/recording-client';
 
 declare global {
   interface Window {
@@ -45,7 +47,8 @@ export function RiseUpPantherWidget() {
     () => false,
   );
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<UiPantherMessage[]>([]);
+  const recording = usePantherRecording(isOpen);
+  const { messages, setMessages } = recording;
   const [draft, setDraft] = useState('');
   const [pendingImages, setPendingImages] = useState<PantherVisionAttachment[]>([]);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -54,11 +57,15 @@ export function RiseUpPantherWidget() {
   const [leadPrefill, setLeadPrefill] = useState<PantherLeadPrefill | null>(null);
   const [latestBallpark, setLatestBallpark] = useState<PantherBallparkCard | null>(null);
   const [visionNotes, setVisionNotes] = useState<string[]>([]);
+  const sendingRef = useRef(false);
+  const retryRef = useRef<{ id: string; text: string; images: PantherVisionAttachment[] } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const openedTrackedRef = useRef(false);
-  const { ensureFormToken, getSecurityPayload, securityHandlers } =
+  const recordedBallpark = latestBallpark || messages.findLast(message => message.ballparkCard)?.ballparkCard || null;
+  const recordedVisionNotes = visionNotes.length ? visionNotes : messages.flatMap(message => message.visionSummary?.summary ? [message.visionSummary.summary] : []);
+  const { ensureFormToken, getSecurityPayload, resetFormToken, securityHandlers } =
     useFormSecurity('panther-chat-turn');
 
   useEffect(() => {
@@ -94,7 +101,10 @@ export function RiseUpPantherWidget() {
     window.setTimeout(() => inputRef.current?.focus(), 60);
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
+    if (sendingRef.current || recording.restoring || !(await recording.newChat())) return;
+    retryRef.current = null;
+    resetFormToken();
     setMessages([]);
     setPendingImages([]);
     setImageError(null);
@@ -129,24 +139,37 @@ export function RiseUpPantherWidget() {
     }
   };
 
-  const sendMessage = async (textOverride?: string) => {
-    const text = (textOverride ?? draft).trim();
-    if ((!text && pendingImages.length === 0) || isLoading) return;
+  const sendMessage = async (textOverride?: string, retry = false) => {
+    const recovered = retryRef.current || (recording.unfinished ? { ...recording.unfinished, images: [] } : null);
+    const text = (retry && recovered ? recovered.text : textOverride ?? draft).trim();
+    if ((!text && pendingImages.length === 0) || sendingRef.current || recording.restoring || recording.ended) return;
+    if (recording.unfinished && !retry) return;
+    sendingRef.current = true;
+    recording.setChatError(null);
+    setIsLoading(true);
+    try { await recording.ensureSession(); } catch (error) {
+      recording.setChatError(error instanceof Error ? error.message : 'Unable to start chat recording.');
+      setIsLoading(false);
+      sendingRef.current = false;
+      return;
+    }
 
     const finalPrompt =
       text || 'Please inspect this roof/ceiling photo and let me know what you see.';
-    const attached = pendingImages;
-    const hadVisionBefore = visionNotes.length > 0;
+    const attached = retry && recovered ? recovered.images : pendingImages;
+    const turnId = retry && recovered ? recovered.id : crypto.randomUUID();
+    retryRef.current = { id: turnId, text: finalPrompt, images: attached };
+    const hadVisionBefore = recordedVisionNotes.length > 0;
 
     const userMsg: UiPantherMessage = {
-      id: `u-${Date.now()}`,
+      id: `${turnId}:user`,
       role: 'user',
       text: finalPrompt,
       imagePreviews: attached.map((img) => img.previewDataUrl),
     };
 
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
+    setMessages(prev => prev.some(message => message.id === userMsg.id) ? prev : [...prev, userMsg]);
+    recording.setUnfinished({ id: turnId, text: finalPrompt });
     if (!textOverride) setDraft('');
     setPendingImages([]);
     setImageError(null);
@@ -160,11 +183,8 @@ export function RiseUpPantherWidget() {
     try {
       const formToken = await ensureFormToken();
       const security = getSecurityPayload();
-      const res = await fetch('/api/panther/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: nextMessages.map((m) => ({ role: m.role, text: m.text })),
+      const data = await pantherRequest<PantherTurnResult>('chat', {
+          turnId, text: finalPrompt,
           images: attached.map((img) => ({
             mediaType: img.mediaType,
             base64Data: img.base64Data,
@@ -174,15 +194,10 @@ export function RiseUpPantherWidget() {
           formToken: security.formToken || formToken,
           telemetry: security.telemetry,
           attribution: getPageAttribution(),
-        }),
+
       });
-
-      if (!res.ok) {
-        const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errPayload.error || 'Unable to reach RiseUp Panther right now.');
-      }
-
-      const data = (await res.json()) as PantherTurnResult;
+      retryRef.current = null;
+      recording.setUnfinished(null);
       if (data.ballparkCard) {
         setLatestBallpark(data.ballparkCard);
         trackPanther('ai_ballpark_quote', data.ballparkCard.serviceLabel);
@@ -198,13 +213,14 @@ export function RiseUpPantherWidget() {
         setShowLeadCard(true);
       }
       if (data.leadCaptured) {
+        resetFormToken();
         trackPanther('ai_lead_captured', 'RiseUp Panther Lead Captured');
       }
 
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now()}`,
+          id: `${turnId}:assistant`,
           role: 'assistant',
           text: data.reply,
           ballparkCard: data.ballparkCard,
@@ -217,17 +233,10 @@ export function RiseUpPantherWidget() {
         err instanceof Error
           ? err.message
           : `Connection snag — you can submit your info below or call ${PHONE_NUMBER}.`;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-err-${Date.now()}`,
-          role: 'assistant',
-          text: errText,
-        },
-      ]);
-      setShowLeadCard(true);
+      recording.setChatError(errText);
     } finally {
       setIsLoading(false);
+      sendingRef.current = false;
     }
   };
 
@@ -326,6 +335,7 @@ export function RiseUpPantherWidget() {
               <button
                 type="button"
                 onClick={handleReset}
+                disabled={isLoading || recording.restoring}
                 aria-label="Start new chat"
                 title="Start new chat"
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
@@ -344,9 +354,20 @@ export function RiseUpPantherWidget() {
           </header>
 
           {/* Messages */}
+          <div className="flex items-center justify-between gap-2 bg-[#F4F9FC] px-3.5 py-1.5 text-[11px] text-[#3D566E]">
+            <span>{recording.restoring ? 'Restoring saved conversation…' : recording.ended ? 'Conversation ended' : 'AI chat · recorded for follow-up'}</span>
+            <button type="button" onClick={() => void recording.endChat()} disabled={isLoading || recording.restoring || recording.ended} className="font-semibold underline disabled:opacity-50">End chat</button>
+          </div>
+          {(recording.chatError || recording.unfinished) && !isLoading && (
+            <div role="alert" className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <p>{recording.chatError || 'A reply was interrupted. Retry to recover it without sending a duplicate.'}</p>
+              {recording.unfinished && !recording.ended && <button type="button" className="mt-1 font-bold underline" onClick={() => void sendMessage(undefined, true)}>Retry reply</button>}
+              {!recording.unfinished && <button type="button" className="mt-1 font-bold underline" onClick={() => void recording.refresh().then(() => recording.setChatError(null)).catch(error => recording.setChatError(String(error)))}>Restore chat</button>}
+            </div>
+          )}
           <PantherMessageList
             messages={messages}
-            isLoading={isLoading}
+            isLoading={isLoading || recording.restoring}
             onQuickPrompt={(prompt, opensPicker) => {
               if (opensPicker) {
                 fileInputRef.current?.click();
@@ -361,13 +382,16 @@ export function RiseUpPantherWidget() {
           />
 
           {/* Inline Lead Capture Drawer */}
-          {showLeadCard && (
+          {showLeadCard && !recording.ended && (
             <PantherLeadCard
+              beforeSubmit={recording.ensureSession}
               prefill={leadPrefill}
-              ballpark={latestBallpark}
-              visionNotes={visionNotes}
+              ballpark={recordedBallpark}
+              visionNotes={recordedVisionNotes}
               onClose={() => setShowLeadCard(false)}
               onSuccess={(captured) => {
+                resetFormToken();
+                void recording.refresh().catch(() => undefined);
                 setShowLeadCard(false);
                 trackPanther('ai_lead_captured', 'RiseUp Panther Lead Captured');
                 setMessages((prev) => [
@@ -455,6 +479,7 @@ export function RiseUpPantherWidget() {
                 ref={inputRef}
                 type="text"
                 value={draft}
+                disabled={isLoading || recording.restoring || recording.ended || Boolean(recording.unfinished)}
                 onChange={(e) => setDraft(e.target.value)}
                 onPaste={(e) => {
                   const items = Array.from(e.clipboardData?.files || []).filter((f) =>
@@ -465,14 +490,14 @@ export function RiseUpPantherWidget() {
                     void handleFilesSelected(items);
                   }
                 }}
-                placeholder="Ask a roofing question..."
+                placeholder={recording.ended ? 'Start a new chat to continue' : 'Ask a roofing question...'}
                 aria-label="Message RiseUp Panther"
                 className="panther-composer-input h-9 min-w-0 flex-1 bg-transparent px-1.5 text-sm text-[#0B1B2B] placeholder:text-[#3D566E]"
               />
 
               <button
                 type="submit"
-                disabled={isLoading || (!draft.trim() && pendingImages.length === 0)}
+                disabled={isLoading || recording.restoring || recording.ended || Boolean(recording.unfinished) || (!draft.trim() && pendingImages.length === 0)}
                 aria-label="Send message"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E5392B] text-white transition-colors hover:bg-[#CC2E23] disabled:bg-[#0B1B2B]/10 disabled:text-[#3D566E]"
               >

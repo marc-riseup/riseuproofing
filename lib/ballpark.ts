@@ -214,7 +214,7 @@ export type LeadInput = {
   turnstileToken?: string;
 };
 
-export async function submitLead(input: LeadInput): Promise<{ ok: boolean }> {
+export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): Promise<{ ok: boolean; leadId?: number; merged?: boolean }> {
   const sizeKey = input.size || '1500-2500';
   const sqft = SIZE_SQFT[sizeKey] ?? 2000;
   const serviceLabel = SERVICE_CRM_LABEL[input.service] ?? input.service ?? 'Roof Replacement';
@@ -253,7 +253,7 @@ export async function submitLead(input: LeadInput): Promise<{ ok: boolean }> {
     ...(attribution ? { attribution } : {}),
   };
 
-  const res = await fetch('/api/estimate', {
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -270,7 +270,11 @@ export async function submitLead(input: LeadInput): Promise<{ ok: boolean }> {
     throw new Error(detail);
   }
 
-  if (typeof window !== 'undefined') {
+  const saved = await res.json() as { ok: boolean; leadId?: number; merged?: boolean };
+  if (endpoint === '/api/panther/lead' && (!saved.ok || typeof saved.leadId !== 'number')) {
+    throw new Error('We could not confirm your request was saved. Please retry or call the team.');
+  }
+  if (typeof window !== 'undefined' && (endpoint !== '/api/panther/lead' || saved.leadId)) {
     const utmCampaign =
       attribution?.lastTouch?.utmCampaign ?? attribution?.firstTouch?.utmCampaign ?? undefined;
     window.__ruTrackConversion?.('generate_lead', {
@@ -279,7 +283,7 @@ export async function submitLead(input: LeadInput): Promise<{ ok: boolean }> {
     });
   }
 
-  return { ok: true };
+  return saved;
 }
 
 export function formatPhone(raw: string): string {

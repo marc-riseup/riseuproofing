@@ -22,6 +22,7 @@ import { checkZip } from '@/lib/zip';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 
 interface PantherLeadCardProps {
+  beforeSubmit?: () => Promise<void>;
   prefill: PantherLeadPrefill | null;
   ballpark: PantherBallparkCard | null;
   visionNotes: string[];
@@ -35,6 +36,7 @@ export function PantherLeadCard({
   visionNotes,
   onSuccess,
   onClose,
+  beforeSubmit,
 }: PantherLeadCardProps) {
   const [name, setName] = useState(prefill?.fullName || '');
   const [phone, setPhone] = useState(prefill?.phone || '');
@@ -96,6 +98,7 @@ export function PantherLeadCard({
     setErrorMsg(null);
 
     try {
+      await beforeSubmit?.();
       const freshToken = await ensureFormToken();
       const security = getSecurityPayload();
       const serviceLabel =
@@ -115,7 +118,7 @@ export function PantherLeadCard({
         homeownerGoal: prefill?.homeownerGoal || 'Requested follow-up from RiseUp Panther v1.0',
       });
 
-      await submitLead({
+      const saved = await submitLead({
         service,
         size: prefill?.homeSize || ballpark?.homeSize || '1500-2500',
         zip: cleanZip || '92054',
@@ -135,12 +138,12 @@ export function PantherLeadCard({
         formToken: security.formToken || freshToken,
         telemetry: security.telemetry,
         turnstileToken: turnstileToken || undefined,
-      });
+      }, '/api/panther/lead');
 
       resetFormToken();
       onSuccess({
-        leadId: null,
-        merged: false,
+        leadId: saved.leadId ?? null,
+        merged: saved.merged === true,
         fullName: cleanName,
         serviceLabel,
         city,
