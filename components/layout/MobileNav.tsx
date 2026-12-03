@@ -78,8 +78,8 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
               <img
                 src="/logo-white.svg"
                 alt="Rise Up Roofing & Construction"
-                width={179}
-                height={48}
+                width={150}
+                height={36}
                 decoding="async"
                 className="h-9 w-auto object-contain"
               />

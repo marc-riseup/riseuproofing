@@ -30,6 +30,7 @@ const {
   extractVisionSummaryAndCleanText,
   runPantherTurn,
   sanitizeAssistantContentForEcho,
+  stripChatMarkdown,
 } = await import('../panther/anthropic.ts');
 const {
   computeScaledDimensions,
@@ -37,10 +38,16 @@ const {
   validateRawImageMeta,
 } = await import('../panther/vision.ts');
 
-test('PANTHER_CONFIG includes RiseUp Panther v1.0 and UTM-tagged Projekts link', () => {
+test('PANTHER_CONFIG includes RiseUp Panther v1.0, roofing expert copy, 2 starter chips, and UTM link', () => {
   assert.equal(PANTHER_CONFIG.brandName, 'RiseUp Panther v1.0');
+  assert.equal(PANTHER_CONFIG.subtitle, 'San Diego Roofing Expert');
   assert.equal(PANTHER_CONFIG.modelId, 'claude-sonnet-5-5');
   assert.equal(PANTHER_CONFIG.anthropicVersion, '2026-10-21');
+  assert.equal(PANTHER_CONFIG.starterChips.length, 2);
+  assert.equal(
+    PANTHER_CONFIG.starterChips.every((c) => c.opensFilePicker === false),
+    true,
+  );
   const url = new URL(PANTHER_CONFIG.poweredBy.href);
   assert.equal(url.hostname, 'projektsvision.com');
   assert.equal(url.searchParams.get('utm_source'), 'riseuprac.com');
@@ -222,12 +229,26 @@ test('runPantherTurn omits thinking param and parses vision observation tag clea
   assert.equal('caller' in assistantTurn[1], false);
 });
 
-test('extractVisionSummaryAndCleanText and prompt include RiseUp codes and guardrails', () => {
-  const { cleanText, visionSummary } = extractVisionSummaryAndCleanText('Hello');
-  assert.equal(cleanText, 'Hello');
+test('stripChatMarkdown removes ***, **, headings, bullets while preserving numbers & phone', () => {
+  const dirty =
+    '### Tile Relay\n- ***Urgent check***: Expect **$12,500–$18,000** or call **(760) 622-1230**.\n- *No subcontractors* 🐾';
+  const cleaned = stripChatMarkdown(dirty);
+  assert.equal(cleaned.includes('*'), false);
+  assert.equal(cleaned.includes('#'), false);
+  assert.equal(cleaned.includes('🐾'), false);
+  assert.match(cleaned, /\$12,500/);
+  assert.match(cleaned, /\(760\) 622-1230/);
+});
+
+test('extractVisionSummaryAndCleanText and prompt include RiseUp codes and short plain-text guardrails', () => {
+  const { cleanText, visionSummary } = extractVisionSummaryAndCleanText('**Hello** ***neighbor***!');
+  assert.equal(cleanText, 'Hello neighbor!');
   assert.equal(visionSummary, null);
 
   const prompt = buildPantherSystemPrompt();
+  assert.match(prompt, /1 to 3 short sentences/i);
+  assert.match(prompt, /Do NOT mention, pitch, or ask for photo uploads/i);
+  assert.match(prompt, /PLAIN TEXT ONLY/i);
   assert.match(prompt, /CSLB #1096492/);
   assert.match(prompt, /#247226/);
   assert.match(prompt, /CRC R908/);

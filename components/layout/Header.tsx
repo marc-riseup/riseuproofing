@@ -241,8 +241,8 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
             <img
               src="/logo.svg"
               alt="Rise Up Roofing & Construction"
-              width={191}
-              height={50}
+              width={175}
+              height={42}
               fetchPriority="low"
               decoding="async"
               className="h-9 sm:h-10 lg:h-[42px] w-auto object-contain"

@@ -49,6 +49,25 @@ const MAX_TOOL_STEPS = 3;
 const REQUEST_TIMEOUT_MS = 25000;
 
 /**
+ * Removes raw Markdown markers (**, ***, headings, bullet prefixes, backticks)
+ * so chat bubbles always render clean plain text.
+ */
+export function stripChatMarkdown(text: string): string {
+  return text
+    .replace(/\*\*+([^*\n]*?)\*\*+/g, '$1')
+    .replace(/__+([^_\n]*?)__+/g, '$1')
+    .replace(/(^|\s)\*([^*\n]+?)\*(?=\s|[.,!?;:]|$)/g, '$1$2')
+    .replace(/\*+/g, '')
+    .replace(/`([^`\n]*)`/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*•]\s+/gm, '')
+    .replace(/\u{1F43E}/gu, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
+}
+
+/**
  * Preserves thinking/redacted_thinking blocks (with signature) and strips response-only
  * fields such as `caller` from `tool_use` blocks as required by claude-sonnet-5-5.
  */
@@ -109,9 +128,9 @@ export function extractVisionSummaryAndCleanText(rawText: string): {
 } {
   const match = rawText.match(VISION_TAG_RE);
   if (!match) {
-    return { cleanText: rawText.trim(), visionSummary: null };
+    return { cleanText: stripChatMarkdown(rawText), visionSummary: null };
   }
-  const cleanText = rawText.replace(VISION_TAG_RE, '').trim();
+  const cleanText = stripChatMarkdown(rawText.replace(VISION_TAG_RE, ''));
   try {
     const parsed = JSON.parse(match[1]) as Partial<PantherVisionSummary>;
     const summary = typeof parsed.summary === 'string' ? parsed.summary.trim().slice(0, 220) : '';
@@ -160,6 +179,7 @@ async function callAnthropicMessages(
   apiKey: string,
   messages: Array<{ role: 'user' | 'assistant'; content: string | AnthropicContentBlock[] }>,
   fetcher: typeof fetch,
+  hasImages = false,
 ): Promise<AnthropicMessageResponse> {
   const res = await fetcher('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -170,7 +190,7 @@ async function callAnthropicMessages(
     },
     body: JSON.stringify({
       model: PANTHER_CONFIG.modelId,
-      max_tokens: 1024,
+      max_tokens: hasImages ? 600 : 450,
       system: buildPantherSystemPrompt(),
       tools: PANTHER_TOOL_DEFINITIONS,
       messages,
@@ -210,9 +230,10 @@ export async function runPantherTurn(params: {
   let leadPrefill: PantherLeadPrefill | null = null;
   let leadCaptured: PantherLeadCapturedResult | null = null;
 
+  const hasImages = params.images.length > 0;
   try {
     for (let step = 0; step <= MAX_TOOL_STEPS; step += 1) {
-      const response = await callAnthropicMessages(params.apiKey, messages, fetcher);
+      const response = await callAnthropicMessages(params.apiKey, messages, fetcher, hasImages);
       const blocks = Array.isArray(response.content) ? response.content : [];
       const toolUses = blocks.filter(
         (b): b is Extract<AnthropicContentBlock, { type: 'tool_use' }> => b.type === 'tool_use',
@@ -233,7 +254,7 @@ export async function runPantherTurn(params: {
         return {
           reply:
             cleanText ||
-            'How can I help with your San Diego roof or exterior project today? You can also upload a photo or ask for a ballpark estimate.',
+            'How can I help with your San Diego roof or exterior project today? Tell me what you need or ask for a quick ballpark quote.',
           ballparkCard,
           leadPrefill,
           leadCaptured,

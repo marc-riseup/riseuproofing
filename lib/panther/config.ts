@@ -1,6 +1,6 @@
 export const PANTHER_CONFIG = {
   brandName: 'RiseUp Panther v1.0',
-  subtitle: 'Roofing & Vision Helper',
+  subtitle: 'San Diego Roofing Expert',
   modelId: 'claude-sonnet-5-5',
   anthropicVersion: '2026-10-21',
   avatar: {
@@ -16,27 +16,15 @@ export const PANTHER_CONFIG = {
   },
   starterChips: [
     {
-      id: 'photo',
-      label: 'Upload roof or leak photo',
-      prompt: 'I want to share a roof or ceiling leak photo for a quick visual look.',
-      opensFilePicker: true,
-    },
-    {
       id: 'ballpark',
-      label: '10-sec ballpark price',
-      prompt: 'Can you help me calculate a quick ballpark roof estimate for my ZIP code?',
+      label: 'Get a ballpark quote',
+      prompt: 'Can I get a ballpark roof quote for my ZIP code?',
       opensFilePicker: false,
     },
     {
       id: 'leak',
-      label: 'Active ceiling leak help',
-      prompt: 'I have an active roof or ceiling leak right now. What should I do first?',
-      opensFilePicker: false,
-    },
-    {
-      id: 'tile-relay',
-      label: 'Tile relay vs. full replacement',
-      prompt: 'When does a San Diego tile roof qualify for lift-and-relay instead of full replacement?',
+      label: 'Active roof leak help',
+      prompt: 'I have an active roof leak right now. What should I do?',
       opensFilePicker: false,
     },
   ] as const,

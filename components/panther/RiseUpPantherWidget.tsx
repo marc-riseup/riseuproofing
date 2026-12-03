@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { ImagePlus, MessageSquare, Phone, RotateCcw, Send, Trash2, X } from 'lucide-react';
 import { PANTHER_CONFIG } from '@/lib/panther/config';
@@ -35,9 +35,15 @@ function trackPanther(eventType: string, label: string) {
   }
 }
 
+const emptySubscribe = () => () => {};
+
 export function RiseUpPantherWidget() {
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<UiPantherMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -54,10 +60,6 @@ export function RiseUpPantherWidget() {
   const openedTrackedRef = useRef(false);
   const { ensureFormToken, getSecurityPayload, securityHandlers } =
     useFormSecurity('panther-chat-turn');
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -261,7 +263,7 @@ export function RiseUpPantherWidget() {
             </span>
             <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-[#C8DDF0]">
               <MessageSquare className="h-3 w-3 text-[#FFC700]" aria-hidden="true" />
-              <span>Roof Photos &amp; Quotes</span>
+              <span>Ask a Roofing Expert</span>
             </span>
           </span>
         </button>
@@ -281,19 +283,19 @@ export function RiseUpPantherWidget() {
               void handleFilesSelected(e.dataTransfer.files);
             }
           }}
-          className="fixed inset-x-2 bottom-[84px] z-50 flex h-[min(78vh,620px)] flex-col overflow-hidden rounded-2xl border border-[#0B1B2B]/18 bg-[#F4F9FC] shadow-[0_24px_60px_-14px_rgba(11,27,43,0.42)] sm:inset-x-auto sm:right-6 sm:w-[410px] md:bottom-6"
+          className="fixed inset-x-3 bottom-[84px] z-50 flex h-[min(510px,calc(100dvh-108px))] flex-col overflow-hidden rounded-2xl bg-[#0B1B2B] ring-1 ring-[#0B1B2B]/16 shadow-[0_24px_56px_-14px_rgba(11,27,43,0.40)] sm:inset-x-auto sm:right-6 sm:h-[min(536px,calc(100dvh-48px))] sm:w-[388px] md:bottom-6"
         >
           {/* Coastal Ink Header */}
-          <header className="flex items-center justify-between gap-2 bg-[#0B1B2B] px-3.5 py-3 text-white">
+          <header className="flex shrink-0 items-center justify-between gap-2 bg-[#0B1B2B] px-3.5 py-2.5 text-white">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#FFC700]/70 bg-[#E8F1F8]">
+              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[#FFC700]/70 bg-[#E8F1F8]">
                 <picture>
                   <source srcSet={PANTHER_CONFIG.avatar.avif128} type="image/avif" />
                   <img
                     src={PANTHER_CONFIG.avatar.webp128}
                     alt={PANTHER_CONFIG.avatar.alt}
-                    width={40}
-                    height={40}
+                    width={36}
+                    height={36}
                     className="h-full w-full object-cover"
                   />
                 </picture>
@@ -312,12 +314,12 @@ export function RiseUpPantherWidget() {
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-0.5">
               <a
                 href={PHONE_HREF}
                 aria-label={`Call ${PHONE_NUMBER}`}
                 title={`Call ${PHONE_NUMBER}`}
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -326,7 +328,7 @@ export function RiseUpPantherWidget() {
                 onClick={handleReset}
                 aria-label="Start new chat"
                 title="Start new chat"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -334,7 +336,7 @@ export function RiseUpPantherWidget() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close RiseUp Panther"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#C8DDF0] transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -421,7 +423,7 @@ export function RiseUpPantherWidget() {
               e.preventDefault();
               void sendMessage();
             }}
-            className="flex items-center gap-1.5 border-t border-[#0B1B2B]/12 bg-white px-2.5 py-2"
+            className="shrink-0 border-t border-[#0B1B2B]/10 bg-white px-3 pt-2.5 pb-2"
           >
             <input
               ref={fileInputRef}
@@ -438,47 +440,49 @@ export function RiseUpPantherWidget() {
                 e.target.value = '';
               }}
             />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="Attach roof photo"
-              title="Upload roof or leak photo"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#0B1B2B]/16 bg-[#F4F9FC] text-[#0B1B2B] transition-colors hover:border-[#0F5C8C] hover:bg-[#E8F1F8]"
-            >
-              <ImagePlus className="h-4 w-4 text-[#0F5C8C]" aria-hidden="true" />
-            </button>
+            <div className="panther-composer-bar flex items-center gap-1 rounded-xl border border-[#0B1B2B]/18 bg-[#F4F9FC] p-1 transition-colors focus-within:border-[#0F5C8C] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0F5C8C]/15">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Attach photo"
+                title="Attach photo"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#3D566E] transition-colors hover:bg-[#E8F1F8] hover:text-[#0F5C8C]"
+              >
+                <ImagePlus className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-            <input
-              ref={inputRef}
-              type="text"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onPaste={(e) => {
-                const items = Array.from(e.clipboardData?.files || []).filter((f) =>
-                  f.type.startsWith('image/'),
-                );
-                if (items.length > 0) {
-                  e.preventDefault();
-                  void handleFilesSelected(items);
-                }
-              }}
-              placeholder="Ask about roof quotes, leaks, or upload a photo..."
-              aria-label="Message RiseUp Panther"
-              className="h-11 min-w-0 flex-1 rounded-xl border border-[#0B1B2B]/18 bg-white px-3 text-sm text-[#0B1B2B] placeholder:text-[#3D566E] focus:border-[#0F5C8C] focus:outline-none"
-            />
+              <input
+                ref={inputRef}
+                type="text"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onPaste={(e) => {
+                  const items = Array.from(e.clipboardData?.files || []).filter((f) =>
+                    f.type.startsWith('image/'),
+                  );
+                  if (items.length > 0) {
+                    e.preventDefault();
+                    void handleFilesSelected(items);
+                  }
+                }}
+                placeholder="Ask a roofing question..."
+                aria-label="Message RiseUp Panther"
+                className="panther-composer-input h-9 min-w-0 flex-1 bg-transparent px-1.5 text-sm text-[#0B1B2B] placeholder:text-[#3D566E]"
+              />
 
-            <button
-              type="submit"
-              disabled={isLoading || (!draft.trim() && pendingImages.length === 0)}
-              aria-label="Send message"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E5392B] text-white transition-colors hover:bg-[#CC2E23] disabled:opacity-45"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-            </button>
+              <button
+                type="submit"
+                disabled={isLoading || (!draft.trim() && pendingImages.length === 0)}
+                aria-label="Send message"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E5392B] text-white transition-colors hover:bg-[#CC2E23] disabled:bg-[#0B1B2B]/10 disabled:text-[#3D566E]"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </form>
 
           {/* Footer Chrome with Required Branding & Projekts UTM Link */}
-          <footer className="flex items-center justify-between border-t border-[#0B1B2B]/10 bg-[#F4F9FC] px-3.5 py-2 text-xs text-[#3D566E]">
+          <footer className="flex shrink-0 items-center justify-between border-t border-[#0B1B2B]/8 bg-[#F4F9FC] px-3.5 py-2 text-xs leading-none text-[#3D566E]">
             <span className="font-[family-name:var(--font-display)] font-bold text-[#1E3A52]">
               {PANTHER_CONFIG.brandName}
             </span>

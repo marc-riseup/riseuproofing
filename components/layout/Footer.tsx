@@ -107,8 +107,8 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
               <img
                 src="/logo-white.svg"
                 alt={COMPANY_NAME}
-                width={198}
-                height={52}
+                width={183}
+                height={44}
                 loading="lazy"
                 decoding="async"
                 className="h-10 sm:h-11 w-auto object-contain"

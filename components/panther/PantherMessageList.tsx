@@ -1,6 +1,8 @@
 'use client';
 
-import { Camera, CheckCircle2, MapPin, Phone, ShieldAlert } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { CheckCircle2, MapPin, Phone, ShieldAlert } from 'lucide-react';
+import { stripChatMarkdown } from '@/lib/panther/anthropic';
 import { PANTHER_CONFIG } from '@/lib/panther/config';
 import type { PantherVisionSummary } from '@/lib/panther/anthropic';
 import type { PantherBallparkCard, PantherLeadCapturedResult } from '@/lib/panther/tools';
@@ -36,37 +38,42 @@ export function PantherMessageList({
   onQuickPrompt,
   onOpenLeadForm,
 }: PantherMessageListProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [messages, isLoading]);
+
   return (
     <div
-      className="flex-1 space-y-3 overflow-y-auto bg-[#F4F9FC] px-3.5 py-3.5"
+      ref={listRef}
+      className="panther-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-[#F4F9FC] px-3.5 py-3"
       aria-live="polite"
       aria-label="Conversation transcript"
     >
       {messages.length === 0 && (
-        <div className="space-y-3">
-          <div className="rounded-xl border border-[#0B1B2B]/12 bg-white p-3.5 shadow-[0_6px_18px_-10px_rgba(11,27,43,0.10)]">
-            <p className="text-sm font-medium leading-relaxed text-[#0B1B2B]">
-              Hey neighbor — I&apos;m RiseUp Panther. Ask me anything about San Diego tile relays,
-              shingle or flat roofs, active leaks, or upload a roof or ceiling photo for a quick
-              preliminary look.
+        <div className="space-y-2.5">
+          <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-[#0B1B2B]/12 bg-white px-3.5 py-2.5 shadow-[0_6px_18px_-10px_rgba(11,27,43,0.08)]">
+            <p className="text-sm leading-relaxed text-[#0B1B2B]">
+              Hi! I&apos;m RiseUp Panther, your San Diego roofing specialist. What can I help you
+              check on your roof today?
             </p>
-            <p className="mt-1.5 text-xs text-[#3D566E]">
-              Licensed C-39 &amp; Class B (CSLB #1096492) · Owens Corning Preferred (#247226)
+            <p className="mt-1 text-xs font-medium tabular-nums text-[#3D566E]">
+              CSLB #1096492 · Free Inspections
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-1.5">
             {PANTHER_CONFIG.starterChips.map((chip) => (
               <button
                 key={chip.id}
                 type="button"
                 onClick={() => onQuickPrompt(chip.prompt, chip.opensFilePicker)}
-                className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-[#0B1B2B]/14 bg-white px-3 py-2 text-left text-xs font-semibold text-[#0B1B2B] transition-colors hover:border-[#0F5C8C] hover:bg-[#E8F1F8]/60"
+                className="inline-flex min-h-[36px] items-center rounded-full border border-[#0B1B2B]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#1E3A52] transition-colors hover:border-[#0F5C8C] hover:bg-[#E8F1F8]/60 hover:text-[#0F5C8C]"
               >
-                <span>{chip.label}</span>
-                {chip.opensFilePicker && (
-                  <Camera className="h-4 w-4 shrink-0 text-[#0F5C8C]" aria-hidden="true" />
-                )}
+                {chip.label}
               </button>
             ))}
           </div>
@@ -99,7 +106,7 @@ export function PantherMessageList({
                   ))}
                 </div>
               )}
-              <div className="whitespace-pre-line">{msg.text}</div>
+              <div className="whitespace-pre-line">{stripChatMarkdown(msg.text)}</div>
             </div>
 
             {msg.visionSummary && (
