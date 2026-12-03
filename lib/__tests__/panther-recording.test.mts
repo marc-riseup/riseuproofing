@@ -76,7 +76,7 @@ test('a completed retry returns the recorded reply without calling AI again', as
   assert.equal(count, 1);
 });
 
-test('inline form never reports success from a silent antispam response without a lead ID', async () => {
+test('inline form never reports success from a silent antispam response without a durable submission receipt', async () => {
   const calls: string[] = [];
   globalThis.fetch = async url => { calls.push(String(url)); return Response.json({ ok: true }); };
   const response = await leadRoute.POST(request('lead', { fullName: 'Test Homeowner' }));
@@ -88,10 +88,10 @@ test('inline capture overrides browser-supplied conversation references and pres
   globalThis.fetch = async (_url, init) => {
     const body = JSON.parse(String(init?.body));
     assert.deepEqual(body.pantherConversation, session);
-    return Response.json({ ok: true, leadId: 47, merged: true });
+    return Response.json({ ok: true, submissionId: session.id, status: 'received' });
   };
   const response = await leadRoute.POST(request('lead', { pantherConversation: { id: 'forged' } }));
-  assert.deepEqual(await response.json(), { ok: true, leadId: 47, merged: true });
+  assert.deepEqual(await response.json(), { ok: true, submissionId: session.id, status: 'received' });
 });
 
 test('reload restores saved history through the visitor capability', async () => {
@@ -101,14 +101,14 @@ test('reload restores saved history through the visitor capability', async () =>
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
-test('AI tool capture forwards the server-owned conversation and returns the confirmed merge receipt', async () => {
+test('AI tool capture forwards the server-owned conversation and returns a neutral durable receipt', async () => {
   let saves = 0;
   globalThis.fetch = async (url, init) => {
     assert(String(url).endsWith('/api/estimate'));
     const body = JSON.parse(String(init?.body));
     assert.deepEqual(body.pantherConversation, session);
     saves++;
-    return Response.json({ ok: true, leadId: 93, merged: true });
+    return Response.json({ ok: true, submissionId: session.id, status: 'received' });
   };
   let turn = 0;
   const model = (async () => Response.json(++turn === 1 ? {
@@ -118,6 +118,6 @@ test('AI tool capture forwards the server-owned conversation and returns the con
   const result = await runPantherTurn({ apiKey: 'model-fixture', history: [{ role: 'user', text: 'Please request an inspection.' }],
     images: [], toolContext: { backendUrl: 'https://backend.example.test', pantherConversation: session, visionUsed: false, lastBallpark: null }, fetcher: model });
   assert.equal(saves, 1);
-  assert.equal(result.leadCaptured?.leadId, 93);
-  assert.equal(result.leadCaptured?.merged, true);
+  assert.equal(result.requestReceived?.submissionId, session.id);
+  assert.equal(result.leadCaptured, null);
 });

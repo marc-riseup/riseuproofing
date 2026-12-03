@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle2, Phone, RotateCw, ShieldCheck, X } from 'lucide-react';
-import { Turnstile } from '@/components/shared/Turnstile';
+
 import {
   BALLPARK_SERVICES,
   formatPhone,
@@ -11,11 +11,11 @@ import {
   submitLead,
   type BallparkServiceId,
 } from '@/lib/ballpark';
-import { TURNSTILE_CONFIGURED, useFormSecurity } from '@/lib/formTelemetry';
+import { useLeadSubmission } from '@/lib/leadSubmission';
 import {
   formatPantherLeadBrief,
   type PantherBallparkCard,
-  type PantherLeadCapturedResult,
+  type PantherRequestReceived,
   type PantherLeadPrefill,
 } from '@/lib/panther/tools';
 import { checkZip } from '@/lib/zip';
@@ -26,7 +26,7 @@ interface PantherLeadCardProps {
   prefill: PantherLeadPrefill | null;
   ballpark: PantherBallparkCard | null;
   visionNotes: string[];
-  onSuccess: (captured: PantherLeadCapturedResult) => void;
+  onSuccess: (captured: PantherRequestReceived) => void;
   onClose: () => void;
 }
 
@@ -45,18 +45,15 @@ export function PantherLeadCard({
   const [service, setService] = useState<BallparkServiceId>(
     prefill?.service || ballpark?.service || 'replacement',
   );
-  const [showTurnstile, setShowTurnstile] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [turnstileErrored, setTurnstileErrored] = useState(false);
-  const [turnstileKey, setTurnstileKey] = useState(0);
+
+
+
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const submittingRef = useRef(false);
-  const { ensureFormToken, getSecurityPayload, resetFormToken, securityHandlers } =
-    useFormSecurity('panther-chat');
-
-  const turnstilePending = TURNSTILE_CONFIGURED && !turnstileToken && !turnstileErrored;
+  const { submissionKey, resetSubmissionKey } = useLeadSubmission();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,20 +84,13 @@ export function PantherLeadCard({
       return;
     }
 
-    if (turnstilePending) {
-      setShowTurnstile(true);
-      setErrorMsg('Please complete the quick security verification below, then tap Send.');
-      return;
-    }
-
     submittingRef.current = true;
     setSubmitting(true);
     setErrorMsg(null);
 
     try {
       await beforeSubmit?.();
-      const freshToken = await ensureFormToken();
-      const security = getSecurityPayload();
+
       const serviceLabel =
         BALLPARK_SERVICES.find((s) => s.value === service)?.label || 'Roof Replacement';
       const visionText = prefill?.visionFindings || visionNotes.join(' · ');
@@ -119,6 +109,7 @@ export function PantherLeadCard({
       });
 
       const saved = await submitLead({
+        submissionKey: submissionKey(),
         service,
         size: prefill?.homeSize || ballpark?.homeSize || '1500-2500',
         zip: cleanZip || '92054',
@@ -135,30 +126,17 @@ export function PantherLeadCard({
           ? '🐾 RiseUp Panther AI (📸 Vision)'
           : '🐾 RiseUp Panther AI',
         notes,
-        formToken: security.formToken || freshToken,
-        telemetry: security.telemetry,
-        turnstileToken: turnstileToken || undefined,
+
       }, '/api/panther/lead');
 
-      resetFormToken();
-      onSuccess({
-        leadId: saved.leadId ?? null,
-        merged: saved.merged === true,
-        fullName: cleanName,
-        serviceLabel,
-        city,
-        zip: cleanZip,
-      });
+      resetSubmissionKey();
+      onSuccess({ submissionId: saved.submissionId });
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
           : `Could not send right now. Please retry or call ${PHONE_NUMBER}.`;
       setErrorMsg(msg);
-      if (TURNSTILE_CONFIGURED) {
-        setTurnstileToken('');
-        setTurnstileKey((k) => k + 1);
-      }
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -168,7 +146,7 @@ export function PantherLeadCard({
   return (
     <form
       onSubmit={handleSubmit}
-      {...securityHandlers}
+
       className="mx-3 mb-2.5 rounded-xl border border-[#0B1B2B]/15 bg-white p-3.5 shadow-[0_8px_24px_-10px_rgba(11,27,43,0.14)]"
     >
       <div className="mb-2.5 flex items-center justify-between gap-2">
@@ -195,7 +173,7 @@ export function PantherLeadCard({
             type="text"
             required
             value={name}
-            onFocus={() => setShowTurnstile(true)}
+
             onChange={(e) => setName(e.target.value)}
             placeholder="Your full name *"
             className="h-11 w-full rounded-lg border border-[#0B1B2B]/22 bg-white px-3 text-sm text-[#0B1B2B] placeholder:text-[#3D566E] focus:border-[#0F5C8C] focus:outline-none"
@@ -207,7 +185,7 @@ export function PantherLeadCard({
             type="tel"
             required
             value={phone}
-            onFocus={() => setShowTurnstile(true)}
+
             onChange={(e) => setPhone(formatPhone(e.target.value))}
             placeholder="(760) 000-0000 *"
             className="h-11 w-full rounded-lg border border-[#0B1B2B]/22 bg-white px-3 text-sm tabular-nums text-[#0B1B2B] placeholder:text-[#3D566E] focus:border-[#0F5C8C] focus:outline-none"
@@ -246,26 +224,12 @@ export function PantherLeadCard({
         <input
           type="email"
           value={email}
-          onFocus={() => setShowTurnstile(true)}
+
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email (optional, for written quote)"
           className="h-11 w-full rounded-lg border border-[#0B1B2B]/22 bg-white px-3 text-sm text-[#0B1B2B] placeholder:text-[#3D566E] focus:border-[#0F5C8C] focus:outline-none"
         />
       </label>
-
-      {TURNSTILE_CONFIGURED && showTurnstile && (
-        <Turnstile
-          key={turnstileKey}
-          theme="light"
-          onVerify={(tok) => {
-            setTurnstileToken(tok);
-            setTurnstileErrored(false);
-          }}
-          onError={() => setTurnstileErrored(true)}
-          onExpire={() => setTurnstileToken('')}
-          className="my-1.5"
-        />
-      )}
 
       {errorMsg && (
         <div

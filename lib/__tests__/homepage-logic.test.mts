@@ -16,7 +16,6 @@ import {
   submitLead,
   type CrmPricingRule,
 } from '../ballpark.ts';
-import { createInitialTelemetry, recordTrustedInteraction } from '../formTelemetry.ts';
 
 registerHooks({
   resolve(specifier, ctx, next) {
@@ -97,7 +96,7 @@ test('formatPhone, isValidUsPhone, and isValidEmail handle pastes and reject 0xx
   assert.equal(isValidEmail(''), false);
 });
 
-test('getBallpark caches fetchEstimatorConfig and submitLead sends formToken/telemetry without legacy honeypots', async () => {
+test('getBallpark caches fetchEstimatorConfig and submitLead sends a retry key without challenges or behavioral fields', async () => {
   const originalFetch = globalThis.fetch;
   let configCalls = 0;
   let capturedBody: Record<string, unknown> | null = null;
@@ -128,7 +127,7 @@ test('getBallpark caches fetchEstimatorConfig and submitLead sends formToken/tel
     }
     if (url === '/api/estimate') {
       capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      return new Response(JSON.stringify({ ok: true, submissionId: 'receipt-test', status: 'received' }), { status: 200 });
     }
     throw new Error(`Unexpected URL: ${url}`);
   }) as typeof fetch;
@@ -157,45 +156,18 @@ test('getBallpark caches fetchEstimatorConfig and submitLead sends formToken/tel
       zip: '92054',
       name: 'Alex Rivera',
       phone: '(760) 555-0192',
-      formToken: 'tok_signed_123',
-      telemetry,
+      submissionKey: '8aa901c6-99bf-48c7-9542-c1e14a3e2ef5',
     });
 
     assert.ok(capturedBody);
-    assert.equal(capturedBody['formToken'], 'tok_signed_123');
-    assert.deepEqual(capturedBody['telemetry'], telemetry);
+    assert.equal(capturedBody['submissionKey'], '8aa901c6-99bf-48c7-9542-c1e14a3e2ef5');
     assert.equal(capturedBody['estimated_value'], 11000);
-    for (const legacyKey of ['business_fax', 'company_website', 'formStartedAt', 'formElapsedMs']) {
+    for (const legacyKey of ['business_fax', 'company_website', 'formStartedAt', 'formElapsedMs', 'formToken', 'telemetry', 'turnstileToken']) {
       assert.equal(legacyKey in capturedBody, false, `${legacyKey} must not be sent`);
     }
   } finally {
     globalThis.fetch = originalFetch;
   }
-});
-
-test('formTelemetry tracks only isTrusted interactions and captures viewportWidth', () => {
-  let t = createInitialTelemetry(1440);
-  t = recordTrustedInteraction(t, 'pointer', false, 1440);
-  t = recordTrustedInteraction(t, 'key', false, 1440);
-  assert.deepEqual(t, {
-    trustedPointerEvents: 0,
-    trustedKeyEvents: 0,
-    focusTransitions: 0,
-    pasteCount: 0,
-    viewportWidth: 1440,
-  });
-
-  t = recordTrustedInteraction(t, 'pointer', true, 1280);
-  t = recordTrustedInteraction(t, 'focus', true, 1280);
-  t = recordTrustedInteraction(t, 'key', true, 1280);
-  t = recordTrustedInteraction(t, 'paste', true, 1280);
-  assert.deepEqual(t, {
-    trustedPointerEvents: 1,
-    trustedKeyEvents: 1,
-    focusTransitions: 1,
-    pasteCount: 1,
-    viewportWidth: 1280,
-  });
 });
 
 test('serializeJsonLd escapes closing script tags and buildMetadata caps unbranded >55-char titles', () => {

@@ -1,4 +1,3 @@
-import type { FormInteractionTelemetry } from './formTelemetry';
 
 export interface TouchEnvelope {
   utmSource: string | null;
@@ -209,12 +208,10 @@ export type LeadInput = {
   leadSource?: string;
   leadSourceDetail?: string;
   notes?: string;
-  formToken?: string;
-  telemetry?: FormInteractionTelemetry;
-  turnstileToken?: string;
+  submissionKey?: string;
 };
 
-export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): Promise<{ ok: boolean; leadId?: number; merged?: boolean }> {
+export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): Promise<{ ok: boolean; submissionId: string; status: string; leadId?: number; merged?: boolean }> {
   const sizeKey = input.size || '1500-2500';
   const sqft = SIZE_SQFT[sizeKey] ?? 2000;
   const serviceLabel = SERVICE_CRM_LABEL[input.service] ?? input.service ?? 'Roof Replacement';
@@ -247,9 +244,7 @@ export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): 
     formType: input.formType ?? 'estimator_full',
     leadSource: input.leadSource ?? 'website_estimator',
     leadSourceDetail: input.leadSourceDetail ?? 'Hero Ballpark Estimator',
-    formToken: input.formToken || '',
-    telemetry: input.telemetry,
-    turnstileToken: input.turnstileToken || '',
+    submissionKey: input.submissionKey || crypto.randomUUID(),
     ...(attribution ? { attribution } : {}),
   };
 
@@ -270,19 +265,11 @@ export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): 
     throw new Error(detail);
   }
 
-  const saved = await res.json() as { ok: boolean; leadId?: number; merged?: boolean };
-  if (endpoint === '/api/panther/lead' && (!saved.ok || typeof saved.leadId !== 'number')) {
-    throw new Error('We could not confirm your request was saved. Please retry or call the team.');
+  const saved = await res.json() as { ok: boolean; submissionId: string; status: string };
+  if (!saved.ok || typeof saved.submissionId !== 'string') {
+    throw new Error('We could not confirm your request was received. Please retry or call the team.');
   }
-  if (typeof window !== 'undefined' && (endpoint !== '/api/panther/lead' || saved.leadId)) {
-    const utmCampaign =
-      attribution?.lastTouch?.utmCampaign ?? attribution?.firstTouch?.utmCampaign ?? undefined;
-    window.__ruTrackConversion?.('generate_lead', {
-      form_id: 'ballpark_lead',
-      utm_campaign: utmCampaign,
-    });
-  }
-
+  if (typeof window !== 'undefined') window.__ruTrackEvent?.('inquiry_received', { form_id: input.formType || 'estimate' });
   return saved;
 }
 
@@ -294,7 +281,7 @@ export function formatPhone(raw: string): string {
 }
 
 export function isValidUsPhone(raw: string): boolean {
-  return /^[2-9]\d{9}$/.test(raw.replace(/\D/g, '').replace(/^1/, ''));
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(raw.replace(/\D/g, '').replace(/^1/, ''));
 }
 
 export function isValidEmail(raw: string): boolean {

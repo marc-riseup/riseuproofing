@@ -107,7 +107,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#07131F] via-[#0B1B2B]/75 to-[#0B1B2B]/40" />
-        
+
         <div className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 pb-12 pt-36">
           <Breadcrumbs
             items={[
@@ -684,7 +684,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               <ClosingLeadForm
                 defaultService={mappedService}
                 leadSourceDetail={`Service Page (${service.name})`}
-                eagerTurnstile
                 inspectionLabel={
                   service.slug === 'roof-inspection'
                     ? 'Book $650 Certified Inspection'

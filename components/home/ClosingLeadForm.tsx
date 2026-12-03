@@ -16,11 +16,11 @@ import {
   usd,
 } from '@/lib/ballpark';
 import { HeroDropdown } from '@/components/home/HeroDropdown';
-import { Turnstile } from '@/components/shared/Turnstile';
+
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
-import { TURNSTILE_CONFIGURED, useFormSecurity } from '@/lib/formTelemetry';
+import { useLeadSubmission } from '@/lib/leadSubmission';
 
 type LeadIntent = 'price' | 'inspection';
 
@@ -35,7 +35,6 @@ export interface ClosingLeadFormProps {
   defaultService?: BallparkServiceId;
   defaultCityLabel?: string;
   leadSourceDetail?: string;
-  eagerTurnstile?: boolean;
   inspectionLabel?: string;
 }
 
@@ -43,7 +42,6 @@ export function ClosingLeadForm({
   defaultService,
   defaultCityLabel,
   leadSourceDetail,
-  eagerTurnstile = true,
   inspectionLabel = 'Book Free 21-Point Inspection',
 }: ClosingLeadFormProps = {}) {
   const id = useId();
@@ -54,9 +52,8 @@ export function ClosingLeadForm({
   const [phone, setPhone] = useState('');
   const [zip, setZip] = useState('');
   const [email, setEmail] = useState('');
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [turnstileErrored, setTurnstileErrored] = useState(false);
-  const [turnstileKey, setTurnstileKey] = useState(0);
+
+
 
   const [touched, setTouched] = useState(false);
   const [contactTouched, setContactTouched] = useState(false);
@@ -67,8 +64,7 @@ export function ClosingLeadForm({
   const configLoadedRef = useRef(false);
   const submittingRef = useRef(false);
   const doneRef = useRef<HTMLDivElement>(null);
-  const { ensureFormToken, getSecurityPayload, resetFormToken, securityHandlers } = useFormSecurity('closing-lead-form');
-  const turnstilePending = TURNSTILE_CONFIGURED && !turnstileToken && !turnstileErrored;
+  const { submissionKey, resetSubmissionKey } = useLeadSubmission();
 
   const warmEstimatorConfig = () => {
     if (configLoadedRef.current) return;
@@ -139,7 +135,7 @@ export function ClosingLeadForm({
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submittingRef.current || turnstilePending) return;
+    if (submittingRef.current) return;
     setTouched(true);
     setSubmitError(null);
 
@@ -156,10 +152,9 @@ export function ClosingLeadForm({
     try {
       const city = zipCheck.state === 'served' ? zipCheck.city : null;
       const range = await getBallpark({ service, size, zip });
-      const formToken = await ensureFormToken();
-      const { telemetry } = getSecurityPayload();
 
       await submitLead({
+        submissionKey: submissionKey(),
         service,
         size,
         zip,
@@ -177,12 +172,10 @@ export function ClosingLeadForm({
           (intent === 'inspection'
             ? '21-Point Roof Inspection Request'
             : 'Closing Written Estimate & Ballpark Form'),
-        formToken,
-        telemetry,
-        turnstileToken,
+
       });
 
-      resetFormToken();
+      resetSubmissionKey();
       setDone({
         low: range.low,
         high: range.high,
@@ -190,9 +183,9 @@ export function ClosingLeadForm({
         city,
       });
     } catch (err: unknown) {
-      setTurnstileToken('');
-      setTurnstileErrored(false);
-      setTurnstileKey((k) => k + 1);
+
+
+
       const msg =
         err instanceof Error && err.message
           ? err.message
@@ -217,11 +210,11 @@ export function ClosingLeadForm({
           <div>
             <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#0B1B2B]">
               {intent === 'inspection'
-                ? 'Inspection Request Confirmed'
+                ? 'Inspection Request Received'
                 : `Your ${defaultCityLabel ?? 'San Diego'} Ballpark Is Ready`}
             </p>
             <p className="text-xs sm:text-sm text-[#233B53]">
-              A licensed Rise Up estimator will call you within 15 minutes during business hours.
+              Your request has been received. Rise Up will review your inquiry and follow up.
             </p>
           </div>
         </div>
@@ -253,9 +246,9 @@ export function ClosingLeadForm({
               setDone(null);
               setTouched(false);
               setSubmitError(null);
-              setTurnstileToken('');
-              setTurnstileErrored(false);
-              setTurnstileKey((k) => k + 1);
+
+
+
             }}
             className="text-xs font-bold text-[#3E5871] hover:text-[#0B1B2B] underline underline-offset-4 cursor-pointer text-left sm:text-right"
           >
@@ -268,11 +261,10 @@ export function ClosingLeadForm({
 
   return (
     <div
-      {...securityHandlers}
+
       onPointerEnter={warmEstimatorConfig}
       onFocusCapture={(e) => {
         warmEstimatorConfig();
-        securityHandlers.onFocusCapture(e);
       }}
       className="bg-[#FFFFFF] text-[#0B1B2B] p-6 sm:p-8 lg:p-10 border border-white/20 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.45)]"
     >
@@ -342,10 +334,10 @@ export function ClosingLeadForm({
               </div>
               <button
                 type="submit"
-                disabled={submitting || turnstilePending}
+                disabled={submitting}
                 className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] px-4 py-2 text-xs font-bold text-white shrink-0 cursor-pointer transition-colors disabled:opacity-60"
               >
-                {submitting ? 'Retrying...' : turnstilePending ? 'Verifying...' : 'Retry'}
+                {submitting ? 'Retrying...' : 'Retry'}
               </button>
             </div>
           </div>
@@ -536,36 +528,15 @@ export function ClosingLeadForm({
                 : 'Serving all San Diego County (919xx–921xx), Temecula & Murrieta ZIP codes.')}
         </p>
 
-        {(eagerTurnstile ||
-          contactTouched ||
-          Boolean(service || size || zip || name.trim() || phone.trim() || email.trim())) && (
-          <Turnstile
-            key={turnstileKey}
-            theme="light"
-            onVerify={(t) => {
-              setTurnstileErrored(false);
-              setTurnstileToken(t);
-            }}
-            onExpire={() => setTurnstileToken('')}
-            onError={() => {
-              setTurnstileToken('');
-              setTurnstileErrored(true);
-            }}
-            className="my-1"
-          />
-        )}
-
         <button
           type="submit"
-          disabled={submitting || turnstilePending}
+          disabled={submitting}
           className="w-full inline-flex min-h-13 items-center justify-center gap-2.5 rounded-lg bg-[#C92D20] hover:bg-[#AD2317] px-6 py-3.5 text-sm sm:text-base font-extrabold text-white tracking-[-0.01em] transition-colors cursor-pointer shadow-[0_12px_28px_-8px_rgba(201,45,32,0.45)] disabled:opacity-65 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1B2B]"
         >
           <span>
             {submitting
-              ? 'Calculating & Routing Request...'
-              : turnstilePending
-                ? 'Verifying...'
-                : intent === 'inspection'
+              ? 'Sending request...'
+              : intent === 'inspection'
                   ? 'Book My Free 21-Point Inspection'
                   : 'Calculate My Ballpark & Request Written Scope'}
           </span>

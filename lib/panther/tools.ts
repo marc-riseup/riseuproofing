@@ -12,30 +12,10 @@ import {
   type HomeSizeId,
 } from '../ballpark';
 
-const TOLL_FREE_AREA_CODES = new Set(['800', '888', '877', '866', '855', '844', '833']);
-const DUMMY_PHONES = new Set([
-  '1234567890',
-  '0123456789',
-  '9876543210',
-  '0000000000',
-  '1111111111',
-  '2222222222',
-  '3333333333',
-  '4444444444',
-  '5555555555',
-  '6666666666',
-  '7777777777',
-  '8888888888',
-  '9999999999',
-]);
-
 export function isStrictNanpPhone(raw: string): boolean {
   let digits = raw.replace(/\D/g, '');
   if (digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1);
   if (digits.length !== 10) return false;
-  if (DUMMY_PHONES.has(digits) || TOLL_FREE_AREA_CODES.has(digits.slice(0, 3))) return false;
-  const line = Number(digits.slice(6));
-  if (digits.slice(3, 6) === '555' && line >= 100 && line <= 199) return false;
   return /^[2-9][0-9]{2}[2-9][0-9]{6}$/.test(digits);
 }
 import { serviceAreas } from '../data/serviceAreas';
@@ -72,6 +52,8 @@ export interface PantherLeadPrefill {
   monthly?: number;
 }
 
+export interface PantherRequestReceived { submissionId: string; }
+
 export interface PantherLeadCapturedResult {
   leadId: number | null;
   merged: boolean;
@@ -85,15 +67,13 @@ export interface PantherToolContext {
   pantherConversation?: { id: string; token: string };
   backendUrl: string | null;
   apiKey?: string;
-  turnstileToken?: string;
-  formToken?: string;
-  telemetry?: unknown;
   attribution?: unknown;
   visionUsed: boolean;
   lastBallpark: PantherBallparkCard | null;
 }
 
 export interface PantherToolExecutionOutput {
+  requestReceived?: PantherRequestReceived;
   captureFailed?: boolean;
   resultJson: string;
   ballparkCard?: PantherBallparkCard;
@@ -510,9 +490,7 @@ export async function executePantherTool(
           leadSource: 'website_ai_panther',
           leadSourceDetail: visionAnalyzed ? '🐾 RiseUp Panther AI (📸 Vision)' : '🐾 RiseUp Panther AI',
           visionAnalyzed,
-          formToken: ctx.formToken || '',
-          telemetry: ctx.telemetry,
-          turnstileToken: ctx.turnstileToken || '',
+          submissionKey: crypto.randomUUID(),
           ...(ctx.attribution ? { attribution: ctx.attribution } : {}),
         };
 
@@ -527,23 +505,14 @@ export async function executePantherTool(
         });
         const data = (await res.json().catch(() => ({}))) as {
           ok?: boolean;
+          submissionId?: string;
           leadId?: number;
           merged?: boolean;
           detail?: string;
         };
-        if (res.ok && data.ok && typeof data.leadId === 'number') {
-          const captured: PantherLeadCapturedResult = {
-            leadId: data.leadId,
-            merged: Boolean(data.merged),
-            fullName,
-            serviceLabel,
-            city: resolvedCity,
-            zip: rawZip,
-          };
-          return {
-            resultJson: JSON.stringify({ ok: true, status: 'saved', ...captured }),
-            leadCaptured: captured,
-          };
+        if (res.ok && data.ok && typeof data.submissionId === 'string') {
+          const received = { submissionId: data.submissionId };
+          return { resultJson: JSON.stringify({ ok: true, status: 'received', message: 'Request received. The team will review and follow up. Do not claim an appointment is booked.', ...received }), requestReceived: received };
         }
       } catch {
         // Fall through to inline confirmation card prefill
@@ -555,7 +524,7 @@ export async function executePantherTool(
         ok: true,
         status: 'confirm_in_card',
         message:
-          'Prepared a pre-filled confirmation card right below this message so the homeowner can tap Send My Request to complete verification.',
+          'Prepared a pre-filled confirmation card right below this message so the homeowner can tap Send My Request to send their request.',
       }),
       leadPrefill: prefill,
       captureFailed: Boolean(ctx.backendUrl),

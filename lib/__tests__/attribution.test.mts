@@ -64,13 +64,13 @@ function withMockBrowser(
   });
 }
 
-test('submitLead forwards attribution and fires __ruTrackConversion only on 2xx', async () => {
+test('submitLead forwards attribution without counting an unclassified receipt as a lead conversion', async () => {
   const originalFetch = globalThis.fetch;
   let capturedBody: Record<string, unknown> | null = null;
 
   globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
     capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-    return new Response(JSON.stringify({ ok: true }), { status: 201 });
+    return new Response(JSON.stringify({ ok: true, submissionId: 'receipt-test', status: 'received' }), { status: 201 });
   }) as typeof fetch;
 
   try {
@@ -83,18 +83,13 @@ test('submitLead forwards attribution and fires __ruTrackConversion only on 2xx'
         phone: '(760) 555-0144',
         low: 12000,
         high: 18000,
-        formToken: 'tok_123',
+        submissionKey: '8aa901c6-99bf-48c7-9542-c1e14a3e2ef5',
       });
 
-      assert.deepEqual(result, { ok: true });
+      assert.deepEqual(result, { ok: true, submissionId: 'receipt-test', status: 'received' });
       assert.ok(capturedBody);
       assert.deepEqual(capturedBody['attribution'], SAMPLE_ATTRIBUTION);
-      assert.equal(conversions.length, 1);
-      assert.equal(conversions[0]?.eventName, 'generate_lead');
-      assert.deepEqual(conversions[0]?.params, {
-        form_id: 'ballpark_lead',
-        utm_campaign: 'sd_roof_replacement_2026',
-      });
+      assert.equal(conversions.length, 0);
     });
   } finally {
     globalThis.fetch = originalFetch;

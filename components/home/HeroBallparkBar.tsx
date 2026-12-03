@@ -19,8 +19,8 @@ import {
   usd,
 } from '@/lib/ballpark';
 import { HeroDropdown } from './HeroDropdown';
-import { Turnstile } from '@/components/shared/Turnstile';
-import { TURNSTILE_CONFIGURED, useFormSecurity } from '@/lib/formTelemetry';
+
+import { useLeadSubmission } from '@/lib/leadSubmission';
 
 const SERVICE_ALIASES: Record<string, BallparkServiceId> = {
   replacement: 'replacement',
@@ -55,9 +55,9 @@ export function HeroBallparkBar() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [turnstileErrored, setTurnstileErrored] = useState(false);
-  const [turnstileKey, setTurnstileKey] = useState(0);
+
+
+
   const [submitState, setSubmitState] = useState<'idle' | 'loading'>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, boolean>>({});
@@ -67,8 +67,7 @@ export function HeroBallparkBar() {
   const nameRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const submittingRef = useRef(false);
-  const { ensureFormToken, getSecurityPayload, resetFormToken, securityHandlers } = useFormSecurity('hero-ballpark-bar');
-  const turnstilePending = TURNSTILE_CONFIGURED && !turnstileToken && !turnstileErrored;
+  const { submissionKey, resetSubmissionKey } = useLeadSubmission();
 
   const warmEstimatorConfig = () => {
     if (configLoadedRef.current) return;
@@ -175,7 +174,7 @@ export function HeroBallparkBar() {
 
   const onLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submittingRef.current || turnstilePending) return;
+    if (submittingRef.current) return;
     setSubmitError(null);
 
     if (!isServed) {
@@ -203,9 +202,9 @@ export function HeroBallparkBar() {
     submittingRef.current = true;
     setSubmitState('loading');
     try {
-      const formToken = await ensureFormToken();
-      const { telemetry } = getSecurityPayload();
+
       await submitLead({
+        submissionKey: submissionKey(),
         service: svc,
         size: sz,
         zip,
@@ -219,17 +218,15 @@ export function HeroBallparkBar() {
         formType: 'estimator_full',
         leadSource: 'website_estimator',
         leadSourceDetail: 'Hero Ballpark Estimator',
-        formToken,
-        telemetry,
-        turnstileToken,
+
       });
-      resetFormToken();
+      resetSubmissionKey();
       setStep('done');
       window.setTimeout(() => doneRef.current?.focus(), 40);
     } catch (err: unknown) {
-      setTurnstileToken('');
-      setTurnstileErrored(false);
-      setTurnstileKey((k) => k + 1);
+
+
+
       setSubmitError(
         err instanceof Error && err.message
           ? err.message
@@ -269,8 +266,7 @@ export function HeroBallparkBar() {
               {svcLabel} · {szLabel} · ZIP {zip} · Est. {usd(low)} to {usd(high)}
             </p>
             <p className="est__talk">
-              Edith, Luis, or our Oceanside estimator will text or call within 15 minutes during
-              business hours. Need immediate dispatch? Call{' '}
+              Your request has been received. Rise Up will review your inquiry and follow up. Need immediate dispatch? Call{' '}
               <a className="est__tel-link" href={PHONE_HREF}>
                 {PHONE_NUMBER}
               </a>
@@ -281,9 +277,9 @@ export function HeroBallparkBar() {
               className="est__reset-btn"
               onClick={() => {
                 setSubmitError(null);
-                setTurnstileToken('');
-                setTurnstileErrored(false);
-                setTurnstileKey((k) => k + 1);
+
+
+
                 setStep('open');
               }}
             >
@@ -302,7 +298,7 @@ export function HeroBallparkBar() {
       onPointerEnter={warmEstimatorConfig}
       onFocusCapture={warmEstimatorConfig}
     >
-      <div id="ballpark" className="bbar est" data-state={step === 'open' ? 'expanded' : 'bar'} {...securityHandlers}>
+      <div id="ballpark" className="bbar est" data-state={step === 'open' ? 'expanded' : 'bar'} >
         <span className="est__bg hero-glass" aria-hidden="true" />
 
         <div className="est__head">
@@ -491,14 +487,12 @@ export function HeroBallparkBar() {
                     </div>
                     <button
                       type="submit"
-                      disabled={submitState === 'loading' || turnstilePending}
+                      disabled={submitState === 'loading'}
                       className="est__retry-btn"
                     >
                       {submitState === 'loading'
                         ? 'Retrying...'
-                        : turnstilePending
-                          ? 'Verifying...'
-                          : 'Retry'}
+                        : 'Retry'}
                     </button>
                   </div>
                 )}
@@ -574,14 +568,12 @@ export function HeroBallparkBar() {
                     className="hero-btn hero-btn--primary est__send"
                     data-state={submitState}
                     aria-busy={submitState === 'loading'}
-                    disabled={submitState === 'loading' || turnstilePending}
+                    disabled={submitState === 'loading'}
                   >
                     <span className="hero-btn__label">
                       {submitState === 'loading'
                         ? 'Sending...'
-                        : turnstilePending
-                          ? 'Verifying...'
-                          : 'Send My Quote'}
+                        : 'Send My Quote'}
                     </span>
                     {submitState === 'loading' && (
                       <span className="hero-btn__spin" aria-hidden="true" />
@@ -589,22 +581,6 @@ export function HeroBallparkBar() {
                   </button>
                 </div>
 
-                {step === 'open' && (
-                  <Turnstile
-                    key={turnstileKey}
-                    onVerify={(t) => {
-                      setTurnstileErrored(false);
-                      setTurnstileToken(t);
-                    }}
-                    onExpire={() => setTurnstileToken('')}
-                    onError={() => {
-                      setTurnstileToken('');
-                      setTurnstileErrored(true);
-                    }}
-                    theme="light"
-                    className="est__turnstile"
-                  />
-                )}
               </form>
             </div>
             )}

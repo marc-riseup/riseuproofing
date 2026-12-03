@@ -32,9 +32,7 @@ export async function POST(req: NextRequest) {
       apiKey: process.env.ANTHROPIC_API_KEY || '', history: started.history, images: started.images,
       toolContext: { backendUrl: backendUrl(), apiKey: process.env.RISEUP_API_KEY,
         pantherConversation: session,
-        formToken: typeof body.formToken === 'string' ? body.formToken : undefined,
-        turnstileToken: typeof body.turnstileToken === 'string' ? body.turnstileToken : undefined,
-        telemetry: body.telemetry, attribution: body.attribution,
+        attribution: body.attribution,
         visionUsed: started.images.length > 0 || started.hasPriorVision, lastBallpark: null },
     });
     if (result.captureFailed && !result.leadCaptured) await recordingRequest(session, '/capture-failed', {});

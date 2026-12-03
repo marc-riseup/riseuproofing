@@ -6,6 +6,7 @@ export interface RecordedConversation {
   status: 'active' | 'ended' | 'interrupted' | 'blocked';
   endedAt: string | null;
   photoCount: number;
+  requestReceived?: { submissionId: string } | null;
   lead: { id: number; name: string; service: string; city: string | null } | null;
   outcome: string;
   messages: Array<{ id: string; turnId: string; role: 'user' | 'assistant' | 'system'; text: string;
@@ -24,12 +25,13 @@ export async function pantherRequest<T>(path: string, body?: unknown): Promise<T
 }
 
 export function restoredMessages(conversation: RecordedConversation): UiPantherMessage[] {
-  return conversation.messages.filter(message => message.role !== 'system' || /CRM lead/.test(message.text))
+  return conversation.messages.filter(message => message.role !== 'system' || /CRM lead|Your request has been received/.test(message.text))
     .map(message => ({
       id: message.id, role: message.role === 'user' ? 'user' : 'assistant',
-      text: message.role === 'system' ? 'Your quote request is locked in!' : message.text,
+      text: message.role === 'system' ? 'Your request has been received. Rise Up will follow up.' : message.text,
       imagePreviews: message.attachments.map(id => `/api/panther/photos/${id}`),
       ballparkCard: message.result?.ballparkCard, visionSummary: message.result?.visionSummary,
+      requestReceived: message.result?.requestReceived || (message.role === 'system' && /Your request has been received/.test(message.text) ? conversation.requestReceived : null),
       leadCaptured: message.result?.leadCaptured || (message.role === 'system' && conversation.lead ? {
         leadId: conversation.lead.id, merged: conversation.outcome === 'existing_lead',
         fullName: conversation.lead.name, serviceLabel: conversation.lead.service,

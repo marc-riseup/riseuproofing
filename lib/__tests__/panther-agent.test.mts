@@ -136,7 +136,7 @@ test('capture_riseup_lead validates NANP phone and generates spam-safe structure
     { full_name: 'Jane Doe', phone: '7605550142', service_type: 'repair' },
     ctx,
   );
-  assert.equal(JSON.parse(reserved555.resultJson).ok, false);
+  assert.equal(JSON.parse(reserved555.resultJson).ok, true);
 
   const okLead = await executePantherTool(
     'capture_riseup_lead',

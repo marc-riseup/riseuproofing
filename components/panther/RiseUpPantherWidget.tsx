@@ -12,7 +12,6 @@ import {
   type PantherVisionAttachment,
 } from '@/lib/panther/vision';
 import { getPageAttribution } from '@/lib/ballpark';
-import { useFormSecurity } from '@/lib/formTelemetry';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { PantherLeadCard } from './PantherLeadCard';
 import { PantherMessageList, type UiPantherMessage } from './PantherMessageList';
@@ -65,8 +64,6 @@ export function RiseUpPantherWidget() {
   const openedTrackedRef = useRef(false);
   const recordedBallpark = latestBallpark || messages.findLast(message => message.ballparkCard)?.ballparkCard || null;
   const recordedVisionNotes = visionNotes.length ? visionNotes : messages.flatMap(message => message.visionSummary?.summary ? [message.visionSummary.summary] : []);
-  const { ensureFormToken, getSecurityPayload, resetFormToken, securityHandlers } =
-    useFormSecurity('panther-chat-turn');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -104,7 +101,6 @@ export function RiseUpPantherWidget() {
   const handleReset = async () => {
     if (sendingRef.current || recording.restoring || !(await recording.newChat())) return;
     retryRef.current = null;
-    resetFormToken();
     setMessages([]);
     setPendingImages([]);
     setImageError(null);
@@ -181,8 +177,8 @@ export function RiseUpPantherWidget() {
     }
 
     try {
-      const formToken = await ensureFormToken();
-      const security = getSecurityPayload();
+
+
       const data = await pantherRequest<PantherTurnResult>('chat', {
           turnId, text: finalPrompt,
           images: attached.map((img) => ({
@@ -191,8 +187,8 @@ export function RiseUpPantherWidget() {
             name: img.name,
           })),
           hasPriorVision: hadVisionBefore,
-          formToken: security.formToken || formToken,
-          telemetry: security.telemetry,
+
+
           attribution: getPageAttribution(),
 
       });
@@ -212,9 +208,8 @@ export function RiseUpPantherWidget() {
       if (data.degraded) {
         setShowLeadCard(true);
       }
-      if (data.leadCaptured) {
-        resetFormToken();
-        trackPanther('ai_lead_captured', 'RiseUp Panther Lead Captured');
+      if (data.requestReceived) {
+        trackPanther('inquiry_received', 'RiseUp Panther Request Received');
       }
 
       setMessages((prev) => [
@@ -226,6 +221,7 @@ export function RiseUpPantherWidget() {
           ballparkCard: data.ballparkCard,
           visionSummary: data.visionSummary,
           leadCaptured: data.leadCaptured,
+          requestReceived: data.requestReceived,
         },
       ]);
     } catch (err) {
@@ -284,7 +280,7 @@ export function RiseUpPantherWidget() {
           aria-modal="false"
           aria-label={PANTHER_CONFIG.brandName}
           data-testid="panther-dialog"
-          {...securityHandlers}
+
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -390,17 +386,16 @@ export function RiseUpPantherWidget() {
               visionNotes={recordedVisionNotes}
               onClose={() => setShowLeadCard(false)}
               onSuccess={(captured) => {
-                resetFormToken();
                 void recording.refresh().catch(() => undefined);
                 setShowLeadCard(false);
-                trackPanther('ai_lead_captured', 'RiseUp Panther Lead Captured');
+                trackPanther('inquiry_received', 'RiseUp Panther Request Received');
                 setMessages((prev) => [
                   ...prev,
                   {
                     id: `lead-ok-${Date.now()}`,
                     role: 'assistant',
-                    text: 'Your quote request is locked in!',
-                    leadCaptured: captured,
+                    text: 'Your request has been received. Rise Up will follow up.',
+                    requestReceived: captured,
                   },
                 ]);
               }}

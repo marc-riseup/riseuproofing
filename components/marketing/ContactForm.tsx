@@ -4,9 +4,8 @@ import { useState } from 'react';
 import { Icon } from '@/components/shared/Icon';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { formatPhone, getPageAttribution, isValidUsPhone } from '@/lib/ballpark';
-import { TURNSTILE_CONFIGURED, useFormSecurity } from '@/lib/formTelemetry';
+import { useLeadSubmission } from '@/lib/leadSubmission';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { Turnstile } from '@/components/shared/Turnstile';
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -14,15 +13,14 @@ export function ContactForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
   const [serviceType, setServiceType] = useState('residential');
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [turnstileErrored, setTurnstileErrored] = useState(false);
-  const [turnstileKey, setTurnstileKey] = useState(0);
-  const { ensureFormToken, getSecurityPayload, resetFormToken, securityHandlers } = useFormSecurity('contact-form');
-  const turnstilePending = TURNSTILE_CONFIGURED && !turnstileToken && !turnstileErrored;
+
+
+
+  const { submissionKey, resetSubmissionKey } = useLeadSubmission();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (submitting || turnstilePending) return;
+    if (submitting) return;
     if (!isValidUsPhone(phone)) {
       setErrorMessage('Please enter a valid 10-digit US phone number.');
       return;
@@ -31,19 +29,17 @@ export function ContactForm() {
     setErrorMessage(null);
     try {
       const fd = new FormData(e.currentTarget);
-      const formToken = await ensureFormToken();
-      const { telemetry } = getSecurityPayload();
+
       const attribution = getPageAttribution();
       const body = {
+        submissionKey: submissionKey(),
         fullName: fd.get('fullName'),
         phone,
         email: fd.get('email'),
         serviceType: fd.get('serviceType'),
         address: fd.get('address'),
         message: fd.get('message'),
-        formToken,
-        telemetry,
-        turnstileToken,
+
         ...(attribution ? { attribution } : {}),
       };
       const res = await fetch('/api/contact', {
@@ -57,18 +53,15 @@ export function ContactForm() {
           errData.detail || errData.error || 'Unable to submit your request right now. Please try again.'
         );
       }
-      const utmCampaign =
-        attribution?.lastTouch?.utmCampaign ?? attribution?.firstTouch?.utmCampaign ?? undefined;
-      window.__ruTrackConversion?.('generate_lead', {
-        form_id: 'contact_form',
-        utm_campaign: utmCampaign,
-      });
-      resetFormToken();
+      const receipt = await res.json() as { ok?: boolean; submissionId?: string };
+      if (!receipt.ok || !receipt.submissionId) throw new Error('We could not confirm your request was received. Please retry.');
+      window.__ruTrackEvent?.('inquiry_received', { form_id: 'contact_form' });
+      resetSubmissionKey();
       setSubmitted(true);
     } catch (err: unknown) {
-      setTurnstileToken('');
-      setTurnstileErrored(false);
-      setTurnstileKey((k) => k + 1);
+
+
+
       const msg =
         err instanceof Error && err.message
           ? err.message
@@ -87,10 +80,10 @@ export function ContactForm() {
             <Icon name="check-circle" className="w-9 h-9" />
           </div>
           <h2 className="text-2xl font-extrabold text-[var(--text-primary)] mb-2">
-            Request Confirmed!
+            Request Received!
           </h2>
           <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto mb-6 leading-relaxed">
-            Thank you! Your inspection request has been routed to our San Diego project team. A licensed specialist will contact you shortly.
+            Thank you! Your request has been received. Rise Up will review your inquiry and follow up.
           </p>
           <div className="glass-chip rounded-2xl p-4 mb-6 text-left max-w-md mx-auto">
             <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">
@@ -110,9 +103,9 @@ export function ContactForm() {
               setSubmitted(false);
               setErrorMessage(null);
               setPhone('');
-              setTurnstileToken('');
-              setTurnstileErrored(false);
-              setTurnstileKey((k) => k + 1);
+
+
+
             }}
             className="text-xs text-[var(--text-muted)] hover:text-brand-blue underline cursor-pointer"
           >
@@ -120,7 +113,7 @@ export function ContactForm() {
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} {...securityHandlers} className="space-y-4 sm:space-y-5">
+        <form onSubmit={handleSubmit}  className="space-y-4 sm:space-y-5">
           {errorMessage && (
             <div
               role="alert"
@@ -132,10 +125,10 @@ export function ContactForm() {
               </div>
               <button
                 type="submit"
-                disabled={submitting || turnstilePending}
+                disabled={submitting}
                 className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shrink-0 cursor-pointer transition-colors disabled:opacity-60"
               >
-                {submitting ? 'Retrying...' : turnstilePending ? 'Verifying...' : 'Retry'}
+                {submitting ? 'Retrying...' : 'Retry'}
               </button>
             </div>
           )}
@@ -237,31 +230,16 @@ export function ContactForm() {
             />
           </div>
 
-          {/* Cloudflare Turnstile (Managed/Invisible) */}
-          <Turnstile
-            key={turnstileKey}
-            onVerify={(token) => {
-              setTurnstileErrored(false);
-              setTurnstileToken(token);
-            }}
-            onExpire={() => setTurnstileToken('')}
-            onError={() => {
-              setTurnstileToken('');
-              setTurnstileErrored(true);
-            }}
-          />
 
           <button
             type="submit"
-            disabled={submitting || turnstilePending}
+            disabled={submitting}
             className="w-full bg-[#2E9BF0] hover:bg-[#1C88DD] text-white font-bold text-xs uppercase tracking-wider py-4 px-8 rounded-xl shadow-xl shadow-brand-blue/30 transition-all flex items-center justify-center gap-2 cursor-pointer hover:brightness-110 disabled:opacity-75"
           >
             <span>
               {submitting
                 ? 'Submitting Request...'
-                : turnstilePending
-                  ? 'Verifying...'
-                  : 'Send Free Estimate Request'}
+                : 'Send Free Estimate Request'}
             </span>
             <Icon name="arrow-right" className="w-4 h-4" />
           </button>

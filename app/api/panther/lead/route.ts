@@ -14,8 +14,8 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({ ...body, formType: 'ai_panther', leadSource: 'website_ai_panther',
         pantherConversation: session }), signal: AbortSignal.timeout(25000),
     });
-    const data = await res.json().catch(() => ({})) as { ok?: boolean; leadId?: number; merged?: boolean; detail?: string };
-    if (!res.ok || !data.ok || typeof data.leadId !== 'number') {
+    const data = await res.json().catch(() => ({})) as { ok?: boolean; submissionId?: string; leadId?: number; merged?: boolean; detail?: string };
+    if (!res.ok || !data.ok || typeof data.submissionId !== 'string') {
       throw new RecordingError(res.ok ? 422 : res.status, data.detail || 'We could not confirm your request was saved. Please retry or call the team.');
     }
     return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
