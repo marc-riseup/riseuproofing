@@ -13,6 +13,7 @@ export function usePantherRecording(isOpen: boolean) {
   const [unfinished, setUnfinished] = useState<{ id: string; text: string } | null>(null);
   const conversationRef = useRef<RecordedConversation | null>(null);
   const loadedRef = useRef(false);
+  const loadingRef = useRef(false);
   const restore = useCallback((conversation: RecordedConversation | null) => {
     conversationRef.current = conversation;
     setMessages(conversation ? restoredMessages(conversation) : []);
@@ -27,20 +28,23 @@ export function usePantherRecording(isOpen: boolean) {
     return data.conversation;
   }, [restore]);
   useEffect(() => {
-    if (!isOpen || loadedRef.current) return;
-    let active = true;
+    if (!isOpen || loadedRef.current || loadingRef.current) return;
+    loadingRef.current = true;
     setRestoring(true);
     refresh().then(() => { loadedRef.current = true; }).catch(error => {
-      if (active) setChatError(error instanceof Error ? error.message : 'Unable to restore chat.');
-    }).finally(() => { if (active) setRestoring(false); });
-    return () => { active = false; };
+      setChatError(error instanceof Error ? error.message : 'Unable to restore chat.');
+    }).finally(() => { loadingRef.current = false; setRestoring(false); });
   }, [isOpen, refresh]);
-  const ensureSession = async () => {
-    if (conversationRef.current) return;
+  const ensureSession = async (retry = false) => {
+    // A retry must keep its original conversation and turn ID for deduplication.
+    if (retry && conversationRef.current) return false;
     const data = await pantherRequest<{ conversation: RecordedConversation }>('session', {
-      entryPage: window.location.pathname, attribution: getPageAttribution(),
+      ensureOpen: true, entryPage: window.location.pathname, attribution: getPageAttribution(),
     });
+    const changed = conversationRef.current?.id !== data.conversation.id;
+    if (changed) restore(data.conversation);
     conversationRef.current = data.conversation;
+    return changed;
   };
   const newChat = async () => {
     setRestoring(true);
@@ -58,7 +62,7 @@ export function usePantherRecording(isOpen: boolean) {
   };
   const endChat = async () => {
     try {
-      await ensureSession();
+      if (!conversationRef.current) await ensureSession();
       await pantherRequest('end', {});
       setEnded(true);
       setChatError(null);

@@ -101,6 +101,71 @@ test('reload restores saved history through the visitor capability', async () =>
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
+test('starting a message reuses an active recorded conversation', async () => {
+  const calls: string[] = [];
+  globalThis.fetch = async url => {
+    calls.push(String(url));
+    return Response.json({ id: session.id, status: 'active', endedAt: null, messages: [] });
+  };
+  const response = await sessionRoute.POST(request('session', { ensureOpen: true }));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).conversation.id, session.id);
+  assert.equal(calls.length, 1);
+  assert.equal(response.headers.get('set-cookie'), null);
+});
+
+test('sending after a chat ends creates a fresh session and retains the original recording', async () => {
+  const calls: Array<{ url: string; method: string }> = [];
+  let created: { id: string; token: string } | undefined;
+  globalThis.fetch = async (url, init) => {
+    const path = String(url), method = init?.method || 'GET';
+    calls.push({ url: path, method });
+    if (path.endsWith('/conversations') && method === 'POST') {
+      created = JSON.parse(String(init?.body));
+      return Response.json({ ok: true });
+    }
+    if (path.endsWith('/end')) return Response.json({ ok: true });
+    return Response.json({ id: created?.id || session.id,
+      status: created ? 'active' : 'ended', endedAt: created ? null : '2026-12-03T10:00:00Z', messages: [] });
+  };
+  const response = await sessionRoute.POST(request('session', { ensureOpen: true, entryPage: '/' }));
+  assert.equal(response.status, 200);
+  assert(created);
+  assert.notEqual(created.id, session.id);
+  assert.equal((await response.json()).conversation.id, created.id);
+  assert(response.headers.get('set-cookie')?.includes(created.id));
+  assert(calls[1].url.endsWith(session.id + '/end'));
+  assert.deepEqual(calls.map(call => call.method), ['GET', 'POST', 'POST', 'GET']);
+  assert(!calls.some(call => call.method === 'DELETE'));
+});
+
+test('a stale missing conversation cookie can be replaced with a new chat', async () => {
+  const calls: string[] = [];
+  let createdId = '';
+  globalThis.fetch = async (url, init) => {
+    const path = String(url);calls.push(path);
+    if (path.endsWith('/conversations')) {
+      createdId = JSON.parse(String(init?.body)).id;
+      return Response.json({ ok: true });
+    }
+    if (path.includes(session.id)) return Response.json({ detail: 'Not found' }, { status: 404 });
+    return Response.json({ id: createdId, status: 'active', endedAt: null, messages: [] });
+  };
+  const response = await sessionRoute.POST(request('session', { newChat: true }));
+  assert.equal(response.status, 200);
+  assert.notEqual(createdId, session.id);
+  assert(!calls.some(path => path.endsWith('/end')));
+});
+
+test('a recording outage does not replace the saved conversation or lose its cookie', async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++;return Response.json({ detail: 'Temporarily unavailable' }, { status: 503 }); };
+  const response = await sessionRoute.POST(request('session', { ensureOpen: true }));
+  assert.equal(response.status, 503);
+  assert.equal(calls, 1);
+  assert.equal(response.headers.get('set-cookie'), null);
+});
+
 test('AI tool capture forwards the server-owned conversation and returns a neutral durable receipt', async () => {
   let saves = 0;
   globalThis.fetch = async (url, init) => {

@@ -16,6 +16,7 @@ export interface RecordedConversation {
 export async function pantherRequest<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(`/api/panther/${path}`, {
     method: body === undefined ? 'GET' : 'POST', cache: 'no-store',
+    signal: AbortSignal.timeout(path === 'chat' ? 130000 : 20000),
     headers: { 'Content-Type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });

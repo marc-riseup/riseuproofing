@@ -23,10 +23,20 @@ export async function POST(req: NextRequest) {
   try {
     const body = await readBody(req);
     const previous = readSession(req);
-    if (previous && body.newChat !== true) {
-      return NextResponse.json({ conversation: await recordingRequest(previous) });
+    let previousExists = Boolean(previous);
+    if (previous) {
+      try {
+        const conversation = await recordingRequest<{ status: string; endedAt: string | null }>(previous);
+        if (body.newChat !== true && (body.ensureOpen !== true ||
+            (!conversation.endedAt && conversation.status !== 'ended' && conversation.status !== 'blocked'))) {
+          return NextResponse.json({ conversation }, { headers: { 'Cache-Control': 'no-store' } });
+        }
+      } catch (error) {
+        if (!(error instanceof RecordingError) || error.status !== 404) throw error;
+        previousExists = false;
+      }
     }
-    if (previous) await recordingRequest(previous, '/end', {});
+    if (previous && previousExists) await recordingRequest(previous, '/end', {});
     const session = newSession();
     await createRecordedSession(session, body);
     return setSession(NextResponse.json({ conversation: await recordingRequest(session) }), session);
