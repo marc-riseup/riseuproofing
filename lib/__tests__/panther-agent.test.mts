@@ -38,16 +38,15 @@ const {
   validateRawImageMeta,
 } = await import('../panther/vision.ts');
 
-test('PANTHER_CONFIG includes RiseUp Panther v1.0, roofing expert copy, 2 starter chips, and UTM link', () => {
+test('PANTHER_CONFIG offers quote, leak and photo entry points with a branded avatar and UTM credit', () => {
   assert.equal(PANTHER_CONFIG.brandName, 'RiseUp Panther v1.0');
   assert.equal(PANTHER_CONFIG.subtitle, 'San Diego Roofing Expert');
   assert.equal(PANTHER_CONFIG.modelId, 'claude-sonnet-5-5');
   assert.equal(PANTHER_CONFIG.anthropicVersion, '2026-10-21');
-  assert.equal(PANTHER_CONFIG.starterChips.length, 2);
-  assert.equal(
-    PANTHER_CONFIG.starterChips.every((c) => c.opensFilePicker === false),
-    true,
-  );
+  assert.deepEqual(PANTHER_CONFIG.starterChips.map(c => c.id), ['ballpark', 'leak', 'photo']);
+  assert.equal(PANTHER_CONFIG.starterChips.filter(c => c.opensFilePicker).length, 1);
+  assert(PANTHER_CONFIG.starterChips.find(c => c.id === 'photo')?.opensFilePicker);
+  assert(PANTHER_CONFIG.avatar.webp128.includes('professional'));
   const url = new URL(PANTHER_CONFIG.poweredBy.href);
   assert.equal(url.hostname, 'projektsvision.com');
   assert.equal(url.searchParams.get('utm_source'), 'riseuprac.com');

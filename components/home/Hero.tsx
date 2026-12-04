@@ -2,6 +2,7 @@ import { preload } from 'react-dom';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import type { ReviewStats } from '@/lib/reviews-server';
 import { HeroBallparkBar } from './HeroBallparkBar';
+import { PantherChatEntry } from '@/components/panther/PantherChatEntry';
 
 const HERO_AVIF_SRCSET =
   '/img/hero/skyline-640.avif 640w, /img/hero/skyline-960.avif 960w, /img/hero/skyline-1280.avif 1280w, /img/hero/skyline-1920.avif 1920w';
@@ -221,6 +222,7 @@ export function Hero({ stats }: { stats?: ReviewStats }) {
 
       {/* Horizontal Glass Ballpark Instrument Bar + Inline Expandable Drawer */}
       <div className="hero__bar-wrap hero-wrap">
+        <div className="text-center"><PantherChatEntry /></div>
         <HeroBallparkBar />
       </div>
     </section>

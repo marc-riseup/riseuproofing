@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import { ImagePlus, MessageSquare, Phone, RotateCcw, Send, Trash2, X } from 'lucide-react';
+import { ImagePlus, Phone, RotateCcw, Send, Trash2, X } from 'lucide-react';
 import { PANTHER_CONFIG } from '@/lib/panther/config';
 import type { PantherTurnResult } from '@/lib/panther/anthropic';
 import type { PantherBallparkCard, PantherLeadPrefill } from '@/lib/panther/tools';
@@ -17,6 +17,7 @@ import { PantherLeadCard } from './PantherLeadCard';
 import { PantherMessageList, type UiPantherMessage } from './PantherMessageList';
 import { usePantherRecording } from './usePantherRecording';
 import { pantherRequest } from '@/lib/panther/recording-client';
+import { PantherLauncher, markPantherEngaged } from './PantherLauncher';
 
 declare global {
   interface Window {
@@ -29,11 +30,13 @@ declare global {
 
 function trackPanther(eventType: string, label: string) {
   if (typeof window === 'undefined') return;
-  try {
-    window.__ruTrackEvent?.(eventType, { label, element: 'riseup_panther_v1' });
-  } catch {
-    // Non-blocking telemetry
-  }
+  const emit = (attempts: number) => {
+    try {
+      if (window.__ruTrackEvent) window.__ruTrackEvent(eventType, { label, element: 'riseup_panther_v1' });
+      else if (attempts > 0) window.setTimeout(() => emit(attempts - 1), 250);
+    } catch { /* Non-blocking telemetry. */ }
+  };
+  emit(12);
 }
 
 const emptySubscribe = () => () => {};
@@ -65,6 +68,27 @@ export function RiseUpPantherWidget() {
   const recordedBallpark = latestBallpark || messages.findLast(message => message.ballparkCard)?.ballparkCard || null;
   const recordedVisionNotes = visionNotes.length ? visionNotes : messages.flatMap(message => message.visionSummary?.summary ? [message.visionSummary.summary] : []);
 
+  const handleOpen = useCallback((source = 'floating-launcher', prompt?: string) => {
+    markPantherEngaged();
+    setIsOpen(true);
+    if (prompt) setDraft(prompt);
+    if (!openedTrackedRef.current) {
+      openedTrackedRef.current = true;
+      trackPanther('ai_chat_open', source);
+    }
+    window.setTimeout(() => inputRef.current?.focus(), 60);
+  }, []);
+
+  useEffect(() => {
+    const open = (event: Event) => {
+      const source = (event as CustomEvent<{ source?: string }>).detail?.source || 'inline-entry';
+      trackPanther('ai_chat_entry_click', source);
+      handleOpen(source);
+    };
+    window.addEventListener('riseup:open-panther', open);
+    return () => window.removeEventListener('riseup:open-panther', open);
+  }, [handleOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -94,15 +118,6 @@ export function RiseUpPantherWidget() {
   ) {
     return null;
   }
-
-  const handleOpen = () => {
-    setIsOpen(true);
-    if (!openedTrackedRef.current) {
-      openedTrackedRef.current = true;
-      trackPanther('ai_chat_open', 'RiseUp Panther Opened');
-    }
-    window.setTimeout(() => inputRef.current?.focus(), 60);
-  };
 
   const handleReset = async () => {
     if (sendingRef.current || recording.restoring || !(await recording.newChat())) return;
@@ -255,41 +270,7 @@ export function RiseUpPantherWidget() {
 
   return (
     <>
-      {!isOpen && (
-        <button
-          type="button"
-          onClick={handleOpen}
-          aria-label={`Open ${PANTHER_CONFIG.brandName} chat assistant`}
-          data-testid="panther-launcher"
-          className="fixed bottom-[88px] right-3 z-40 flex min-h-[52px] items-center gap-2.5 rounded-full border border-[#0B1B2B]/18 bg-[#0B1B2B] py-1.5 pl-1.5 pr-4 text-white shadow-[0_14px_34px_-10px_rgba(11,27,43,0.48)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none md:bottom-6 md:right-6"
-        >
-          <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#FFC700]/75 bg-[#E8F1F8]">
-            <picture>
-              <source srcSet={PANTHER_CONFIG.avatar.avif128} type="image/avif" />
-              <img
-                src={PANTHER_CONFIG.avatar.webp128}
-                alt={PANTHER_CONFIG.avatar.alt}
-                width={40}
-                height={40}
-                className="h-full w-full object-cover"
-              />
-            </picture>
-            <span
-              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B1B2B] bg-[#10B981]"
-              aria-hidden="true"
-            />
-          </span>
-          <span className="text-left leading-tight">
-            <span className="block font-[family-name:var(--font-display)] text-xs font-extrabold tracking-[0.01em] text-white">
-              Ask RiseUp Panther
-            </span>
-            <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-[#C8DDF0]">
-              <MessageSquare className="h-3 w-3 text-[#FFC700]" aria-hidden="true" />
-              <span>Ask a Roofing Expert</span>
-            </span>
-          </span>
-        </button>
-      )}
+      {!isOpen && <PantherLauncher pathname={pathname || '/'} onOpen={handleOpen} onTrack={trackPanther} />}
 
       {isOpen && (
         <section
