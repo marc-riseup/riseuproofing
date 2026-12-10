@@ -13,7 +13,7 @@ import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
 import { FAQAccordion } from '@/components/shared/FAQAccordion';
 import { ClosingLeadForm } from '@/components/home/ClosingLeadForm';
 import type { BallparkServiceId } from '@/lib/ballpark';
-import { LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
+import { COMPANY_ADDRESS, LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { getReviewStats } from '@/lib/reviews-server';
 
 const SERVICE_TO_BALLPARK: Record<string, BallparkServiceId> = {
@@ -675,6 +675,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                   <span>{PHONE_NUMBER}</span>
                 </a>
                 <p className="mt-1.5 text-xs text-[#C8DDF0] tabular-nums">
+                  {COMPANY_ADDRESS}
+                </p>
+                <p className="mt-1 text-xs text-[#C8DDF0] tabular-nums">
                   CA Lic #{LICENSE_NUMBER} (C-39 &amp; Class B) · 100% In-House W-2 Crews
                 </p>
               </div>

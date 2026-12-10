@@ -3,7 +3,7 @@ import { Section } from '@/components/shared/Container';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
 import { buildMetadata } from '@/lib/seo/metadata';
-import { COMPANY_NAME, LICENSE_NUMBER, PHONE_NUMBER, PHONE_HREF } from '@/lib/utils';
+import { COMPANY_NAME, COMPANY_ADDRESS, LICENSE_NUMBER, PHONE_NUMBER, PHONE_HREF } from '@/lib/utils';
 import Link from 'next/link';
 import { Icon } from '@/components/shared/Icon';
 
@@ -113,8 +113,7 @@ export default function TermsPage() {
           <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
               <p className="font-bold text-slate-900">{COMPANY_NAME}</p>
-              <p className="text-slate-600">2182 S El Camino Real</p>
-              <p className="text-slate-600">Oceanside, CA 92054</p>
+              <p className="text-slate-600">{COMPANY_ADDRESS}</p>
               <p className="text-slate-500 mt-1">CSLB Lic #{LICENSE_NUMBER}</p>
             </div>
             <div className="space-y-1">

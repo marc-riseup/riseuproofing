@@ -6,7 +6,7 @@ import { getJobBySlug, getAllJobSlugs } from '@/lib/data/careers';
 import { buildMetadata, buildJobPostingJsonLd, serializeJsonLd } from '@/lib/seo/metadata';
 import { Section } from '@/components/shared/Container';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
-import { PHONE_NUMBER, PHONE_HREF } from '@/lib/utils';
+import { PHONE_NUMBER, PHONE_HREF, COMPANY_ADDRESS } from '@/lib/utils';
 
 export async function generateStaticParams() {
   return getAllJobSlugs().map((slug) => ({ slug }));
@@ -65,7 +65,7 @@ export default async function CareerDetailPage({ params }: { params: Promise<{ s
                 </span>
                 <span className="glass-chip px-3 py-1 rounded-full text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
                   <Icon name="map-pin" className="w-3.5 h-3.5 text-brand-blue" />
-                  San Diego County, CA
+                  {job.department === 'Office' ? 'Oceanside, CA' : 'Oceanside & San Diego County, CA'}
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200">
                   {job.employmentType.replace('-', ' ')}
@@ -153,6 +153,9 @@ export default async function CareerDetailPage({ params }: { params: Promise<{ s
               </div>
 
               <div className="pt-4 border-t border-slate-100 text-[11px] text-[var(--text-muted)] leading-relaxed">
+                <p className="font-semibold text-[var(--text-secondary)] mb-1.5">
+                  Oceanside Office: {COMPANY_ADDRESS}
+                </p>
                 Rise Up Roofing &amp; Construction is an Equal Opportunity Employer. We provide competitive pay, health benefits, safety gear, and rapid advancement paths.
               </div>
             </div>

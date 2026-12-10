@@ -5,6 +5,7 @@ import {
   PHONE_HREF,
   PHONE_NUMBER,
   COMPANY_NAME,
+  COMPANY_ADDRESS,
   LICENSE_NUMBER,
   GOOGLE_REVIEWS_URL,
   YELP_REVIEWS_URL,
@@ -201,7 +202,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
             <address className="not-italic space-y-2.5 mt-4 text-xs sm:text-sm text-[#C8DDF0] tabular-nums">
               <p className="flex items-start gap-2.5">
                 <Icon name="map-pin" className="w-4 h-4 text-[#2F9FE3] mt-0.5 shrink-0" />
-                <span>2182 S El Camino Real, Oceanside, CA 92054</span>
+                <span>{COMPANY_ADDRESS}</span>
               </p>
 
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">

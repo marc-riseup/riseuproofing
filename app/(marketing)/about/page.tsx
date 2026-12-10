@@ -5,7 +5,7 @@ import { buildMetadata } from '@/lib/seo/metadata';
 import { Section } from '@/components/shared/Container';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
-import { COMPANY_NAME, LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
+import { COMPANY_NAME, COMPANY_ADDRESS, LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { getReviewStats } from '@/lib/reviews-server';
 
 export const revalidate = 3600;
@@ -83,9 +83,15 @@ export default async function AboutPage() {
           </div>
 
           <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
-              <Icon name="check-circle" className="w-4 h-4 text-emerald-600" />
-              <span>CA License #{LICENSE_NUMBER} • Fully Bonded</span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs font-semibold text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-2">
+                <Icon name="check-circle" className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>CA License #{LICENSE_NUMBER} • Fully Bonded</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="map-pin" className="w-4 h-4 text-brand-blue shrink-0" />
+                <span>{COMPANY_ADDRESS}</span>
+              </span>
             </div>
             <div className="flex items-center gap-3">
               <Link href="/contact">

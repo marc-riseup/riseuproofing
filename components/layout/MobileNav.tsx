@@ -7,7 +7,7 @@ import { BRAND_ASSETS, PROJEKTS_CREDITS } from '@/lib/branding';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
-import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER } from '@/lib/utils';
+import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER, COMPANY_ADDRESS } from '@/lib/utils';
 import { SERVICES_NAV, TOP_CITIES } from '@/lib/data/navigation';
 import type { ReviewStats } from '@/lib/reviews-server';
 
@@ -295,6 +295,10 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
 
           {/* Drawer Footer Strip */}
           <div className="px-5 py-4 border-t border-white/12 bg-[#0B1B2B] space-y-2 text-xs text-[#C8DDF0] shrink-0 tabular-nums">
+            <p className="flex items-center gap-1.5 font-semibold text-[#FFFFFF]">
+              <Icon name="map-pin" className="w-3.5 h-3.5 text-[#2F9FE3] shrink-0" />
+              <span>{COMPANY_ADDRESS}</span>
+            </p>
             <p className="font-semibold text-[#C8DDF0]">
               CA Lic #{LICENSE_NUMBER} · OC Preferred #247226 · 25-Yr Warranty
             </p>
