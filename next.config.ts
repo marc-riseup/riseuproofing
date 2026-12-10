@@ -46,6 +46,17 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: '/email/:path*',
+        headers: [
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+          },
+        ],
+      },
     ];
   },
   async redirects() {
