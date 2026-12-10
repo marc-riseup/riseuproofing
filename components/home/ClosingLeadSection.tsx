@@ -5,7 +5,7 @@ import { ClosingLeadForm } from '@/components/home/ClosingLeadForm';
 import { LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 
 const PROMISE_ROWS = [
-  '15-minute callback during business hours',
+  'Fast 15-minute estimator callback',
   '100% in-house W-2 crews — zero subcontractors',
   '25-year non-prorated system warranty & itemized written scope',
 ] as const;
@@ -56,7 +56,7 @@ export function ClosingLeadSection() {
                   <span>{PHONE_NUMBER}</span>
                 </a>
                 <p className="mt-1.5 text-xs text-[#C8DDF0] tabular-nums">
-                  Mon–Fri 7:00 AM – 6:00 PM · Sat 8:00 AM – 2:00 PM · 24/7 Emergency Leak Dispatch
+                  Open 24 hours · 7 Days a Week · 24/7 Emergency Leak Dispatch
                 </p>
               </div>
 

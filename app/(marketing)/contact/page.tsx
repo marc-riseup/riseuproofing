@@ -86,8 +86,8 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Operating Hours</p>
-                  <p className="text-sm font-bold text-[var(--text-primary)]">Mon–Fri 7am–6pm, Sat 8am–2pm</p>
-                  <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">24/7 Storm Leak Dispatch</p>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">Open 24 hours</p>
+                  <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">Mon–Sun · 24/7 Dispatch &amp; Estimates</p>
                 </div>
               </div>
             </div>

@@ -252,4 +252,6 @@ test('extractVisionSummaryAndCleanText and prompt include RiseUp codes and short
   assert.match(prompt, /#247226/);
   assert.match(prompt, /CRC R908/);
   assert.match(prompt, /NO Orange County/i);
+  assert.match(prompt, /Open 24 hours/i);
+  assert.match(prompt, /2182 S El Camino Real, Oceanside, CA 92054/);
 });

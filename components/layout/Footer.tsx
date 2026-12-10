@@ -228,9 +228,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
 
               <p className="flex items-start gap-2.5 text-xs text-[#C8DDF0]">
                 <Icon name="clock" className="w-4 h-4 text-[#2F9FE3] mt-0.5 shrink-0" />
-                <span>
-                  Estimator Desk: Mon–Fri 7:00 AM – 6:00 PM &middot; Sat 8:00 AM – 2:00 PM
-                </span>
+                <span>Open 24 hours (Mon–Sun)</span>
               </p>
 
               <p className="flex items-center gap-2.5 text-xs font-semibold text-[#10B981]">
