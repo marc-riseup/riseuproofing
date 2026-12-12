@@ -98,7 +98,7 @@ test('vision helpers validate MIME/size and scale images <= 1568px', () => {
   );
 });
 
-test('calculate_roof_ballpark matches HeroBallparkBar math and rejects Orange County', async () => {
+test('calculate_roof_ballpark matches HeroBallparkBar math, serves Orange County, and rejects outside ZIPs', async () => {
   const ctx = { backendUrl: null, visionUsed: false, lastBallpark: null };
   const out = await executePantherTool(
     'calculate_roof_ballpark',
@@ -113,12 +113,21 @@ test('calculate_roof_ballpark matches HeroBallparkBar math and rejects Orange Co
 
   const ocOut = await executePantherTool(
     'calculate_roof_ballpark',
-    { service: 'replacement', home_size: '1500-2500', zip: '92660' },
+    { service: 'replacement', home_size: '1500-2500', zip: '92618' },
     ctx,
   );
   const parsedOc = JSON.parse(ocOut.resultJson);
-  assert.equal(parsedOc.served, false);
-  assert.match(parsedOc.message, /outside/i);
+  assert.equal(parsedOc.served, true);
+  assert.equal(ocOut.ballparkCard?.city, 'Irvine');
+
+  const outsideOut = await executePantherTool(
+    'calculate_roof_ballpark',
+    { service: 'replacement', home_size: '1500-2500', zip: '90210' },
+    ctx,
+  );
+  const parsedOutside = JSON.parse(outsideOut.resultJson);
+  assert.equal(parsedOutside.served, false);
+  assert.match(parsedOutside.message, /outside/i);
 });
 
 test('capture_riseup_lead validates NANP phone and generates spam-safe structured intake brief', async () => {
@@ -251,7 +260,8 @@ test('extractVisionSummaryAndCleanText and prompt include RiseUp codes and short
   assert.match(prompt, /CSLB #1096492/);
   assert.match(prompt, /#247226/);
   assert.match(prompt, /CRC R908/);
-  assert.match(prompt, /NO Orange County/i);
+  assert.match(prompt, /Orange County/i);
+  assert.doesNotMatch(prompt, /NO Orange County/i);
   assert.match(prompt, /Open 24 hours/i);
   assert.match(prompt, /2182 S El Camino Real, Oceanside, CA 92054/);
 });

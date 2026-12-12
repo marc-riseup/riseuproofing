@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Icon } from '@/components/shared/Icon';
+import { SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import type { MapPinSpec } from './ServiceMapCanvas';
 
 const ServiceMapCanvas = dynamic(() => import('./ServiceMapCanvas'), { ssr: false });
@@ -90,6 +91,16 @@ const SERVICE_MAP_PINS: MapPinSpec[] = [
     lat: 33.4936,
     lng: -117.1484,
   },
+  {
+    id: 'irvine-oc',
+    city: 'Irvine',
+    citySlug: 'irvine',
+    projectSlug: 'carlsbad-tile-relayment',
+    label: 'Orange County HOA Cool-Roof & Tile Relay',
+    spec: 'Title 24 Cool Roof · Dual-Ply Synthetic & Solar Reset',
+    lat: 33.6846,
+    lng: -117.8265,
+  },
 ];
 
 export function LazyServiceMap() {
@@ -126,7 +137,7 @@ export function LazyServiceMap() {
       <div className="px-5 py-3.5 border-b border-[#0B1B2B]/12 bg-[#FFFFFF] flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-bold text-[#0B1B2B] tabular-nums">
           <span className="h-2.5 w-2.5 rounded-full bg-[#C92D20]" aria-hidden="true" />
-          <span>Oceanside Dispatch HQ · 32 Served Cities</span>
+          <span>Oceanside Dispatch HQ · {SERVED_CITY_COUNT} Served Cities</span>
         </div>
         <span className="text-xs font-semibold text-[#3E5871] tabular-nums">
           33.1812° N, 117.3395° W
@@ -152,8 +163,8 @@ export function LazyServiceMap() {
                 2182 S El Camino Real, Oceanside, CA 92054
               </p>
               <p className="mt-2 text-xs sm:text-sm text-[#233B53] leading-relaxed max-w-[44ch]">
-                Direct W-2 crew dispatch across Coastal North County, Inland Valleys, San Diego
-                Metro, East County Foothills, plus Temecula &amp; Murrieta.
+                Direct W-2 crew dispatch across San Diego County, Orange County (Irvine, San
+                Clemente, Mission Viejo, Anaheim), and Riverside County (Temecula &amp; Murrieta).
               </p>
             </div>
 

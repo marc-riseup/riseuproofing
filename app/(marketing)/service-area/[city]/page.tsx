@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Icon } from '@/components/shared/Icon';
-import { getServiceAreaBySlug, getAllServiceAreaSlugs, getNearbyServiceAreas } from '@/lib/data/serviceAreas';
+import { getServiceAreaBySlug, getAllServiceAreaSlugs, getNearbyServiceAreas, SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import { services } from '@/lib/data/services';
 import { buildMetadata, buildFAQJsonLd, buildOrganizationRef, serializeJsonLd } from '@/lib/seo/metadata';
 import { Section } from '@/components/shared/Container';
@@ -54,7 +54,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     url: `https://riseuprac.com/service-area/${area.slug}`,
     provider: buildOrganizationRef(stats),
     areaServed: {
-      '@type': 'City',
+      '@type': area.isCountyHub ? 'AdministrativeArea' : 'City',
       name: area.name,
       containedInPlace: { '@type': 'State', name: 'California' },
     },
@@ -90,7 +90,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 border border-amber-500/20 text-amber-900">
               <Icon name="star" className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
               <span>
-                {stats?.averageRating ? stats.averageRating.toFixed(1) : '5.0'}/5.0 Google Rating ({stats?.totalCount || 9} Verified Reviews)
+                {(stats?.googleRating || 5.0).toFixed(1)}/5.0 Google Rating ({stats?.totalCount || 9} Verified Reviews)
               </span>
             </div>
           </div>
@@ -159,7 +159,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             </h2>
             <div className="space-y-4 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
               <p>
-                As a local San Diego County contractor with over 25 years of combined experience, we understand the specific environmental factors affecting {area.name} properties — including coastal salt fog, morning moisture, UV exposure, and Santa Ana winds.
+                As a local {area.county} County contractor with over 25 years of combined experience, we understand the specific environmental factors affecting {area.name} properties — including coastal salt fog, morning moisture, UV exposure, and Santa Ana winds.
               </p>
               <p>
                 With California Contractor&apos;s License #{LICENSE_NUMBER}, we are fully licensed, bonded, and insured for both roofing (C-39) and general construction (B). As an Owens Corning Preferred Contractor, we install roofing systems to exact manufacturer specifications, ensuring full warranty protection and peerless build quality.
@@ -179,13 +179,13 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-brand-blue">Local Proof</span>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)]">
-                  Verified Client Reviews in {area.name} &amp; San Diego County
+                  Verified Client Reviews in {area.name}{area.isCountyHub ? '' : ` & ${area.county} County`}
                 </h2>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs font-bold w-fit">
                 <Icon name="star" className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 <span>
-                  {stats?.averageRating ? stats.averageRating.toFixed(1) : '5.0'} / 5.0 Star Rated ({stats?.totalCount || 9} Verified Reviews)
+                  {(stats?.googleRating || 5.0).toFixed(1)} / 5.0 Star Rated ({stats?.totalCount || 9} Verified Reviews)
                 </span>
               </div>
             </div>
@@ -257,7 +257,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                   href="/service-area"
                   className="text-xs font-bold text-brand-blue hover:text-[#1C88DD] transition-colors inline-flex items-center gap-1"
                 >
-                  <span>All 30+ Service Areas</span>
+                  <span>All {SERVED_CITY_COUNT} Service Areas</span>
                   <Icon name="arrow-right" className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -299,7 +299,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
               Get a Free Roofing Estimate in {area.name}
             </h3>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
-              Contact our licensed San Diego specialists today for an itemized, no-obligation roof proposal.
+              Contact our licensed {area.county} County specialists today for an itemized, no-obligation roof proposal.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/contact">

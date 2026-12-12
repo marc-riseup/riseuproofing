@@ -1347,7 +1347,7 @@ Dual C-39 and Class B licensing keeps framing carpenters and C-39 roofers mobili
     ],
     relatedServices: [
       { name: 'Residential Roofing', slug: 'residential' },
-      { name: 'Gutter & Fascia Installation', slug: 'gutter-downspout-installation' },
+      { name: 'Rain Gutters & Seamless Downspouts', slug: 'gutters' },
       { name: 'General Construction & Remodeling', slug: 'construction' },
       { name: 'Certified Roof Inspection', slug: 'roof-inspection' },
     ],

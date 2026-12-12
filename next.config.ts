@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: https://lh3.googleusercontent.com https://s3-media0.fl.yelpcdn.com https://s3-media1.fl.yelpcdn.com https://s3-media2.fl.yelpcdn.com https://cdn.weatherapi.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://*.tile.openstreetmap.fr https://server.arcgisonline.com https://services.arcgisonline.com https://*.basemaps.cartocdn.com https://basemaps.cartocdn.com",
               "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://server.arcgisonline.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org",
               "frame-src 'self'",
-              "frame-ancestors 'none'",
+              "frame-ancestors 'self'",
               "base-uri 'self'",
               "form-action 'self'",
             ].join('; '),
@@ -134,6 +134,11 @@ const nextConfig: NextConfig = {
       {
         source: '/deck-builder',
         destination: '/services/deck-builder',
+        permanent: true,
+      },
+      {
+        source: '/services/gutter-downspout-installation',
+        destination: '/services/gutters',
         permanent: true,
       },
     ];

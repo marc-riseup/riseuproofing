@@ -5,14 +5,35 @@ import { Icon } from '@/components/shared/Icon';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { formatPhone, getPageAttribution, isValidUsPhone } from '@/lib/ballpark';
 import { useLeadSubmission } from '@/lib/leadSubmission';
+import { services } from '@/lib/data/services';
 import CustomSelect from '@/components/shared/CustomSelect';
+
+const CATEGORY_BADGES: Record<string, { label: string; color: 'sky' | 'rose' | 'emerald' | 'gold' | 'slate' }> = {
+  residential: { label: 'Roofing', color: 'sky' },
+  repairs: { label: 'Repair', color: 'rose' },
+  solar: { label: 'Solar', color: 'gold' },
+  commercial: { label: 'Commercial', color: 'slate' },
+  construction: { label: 'Class B', color: 'emerald' },
+};
+
+const SERVICE_DROPDOWN_OPTIONS = [
+  ...services.map((s) => {
+    const meta = s.category ? CATEGORY_BADGES[s.category] : undefined;
+    return {
+      value: s.slug,
+      label: s.name,
+      ...(meta ? { badge: meta.label, badgeColor: meta.color } : {}),
+    };
+  }),
+  { value: 'other', label: 'Other Roofing or Construction Inquiry' },
+];
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
-  const [serviceType, setServiceType] = useState('residential');
+  const [serviceType, setServiceType] = useState('roof-replacement');
 
 
 
@@ -191,14 +212,7 @@ export function ContactForm() {
                 name="serviceType"
                 value={serviceType}
                 onChange={setServiceType}
-                options={[
-                  { value: 'residential', label: 'Residential Tile / Shingle' },
-                  { value: 'repair', label: 'Leak Diagnostic & Repair' },
-                  { value: 'commercial', label: 'Commercial Flat / TPO' },
-                  { value: 'solar', label: 'Solar Roofing Integration' },
-                  { value: 'construction', label: 'General Construction / Dry Rot' },
-                  { value: 'other', label: 'Other Inquiry' },
-                ]}
+                options={SERVICE_DROPDOWN_OPTIONS}
                 triggerClassName="glass-input rounded-xl text-sm font-medium py-2.5"
               />
             </div>

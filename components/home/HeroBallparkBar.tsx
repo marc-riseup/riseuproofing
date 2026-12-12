@@ -156,7 +156,7 @@ export function HeroBallparkBar() {
       if (next.zip) {
         missing.push(
           zipRes.state === 'outside'
-            ? 'a San Diego County, Temecula, or Murrieta ZIP code'
+            ? 'a San Diego, Orange, or Riverside County ZIP code'
             : 'a valid 5-digit California ZIP code',
         );
       }

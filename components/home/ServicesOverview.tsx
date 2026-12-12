@@ -2,26 +2,13 @@ import Link from 'next/link';
 import { Container } from '@/components/shared/Container';
 import { Icon } from '@/components/shared/Icon';
 import { ServiceBallparkButton } from '@/components/home/ServiceBallparkButton';
+import { services } from '@/lib/data/services';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 
-const ALL_SERVICE_SCOPES = [
-  { href: '/services/residential', label: 'Residential Shingle Reroofing' },
-  { href: '/services/tile-roofing', label: 'Concrete & Clay Tile Relay' },
-  { href: '/services/metal-roofing', label: 'Standing Seam Metal Roofing' },
-  { href: '/services/roof-repair', label: '24/7 Emergency Leak Repair' },
-  { href: '/services/roof-inspection', label: 'Drone & FLIR Roof Inspection' },
-  { href: '/services/solar-roofing', label: 'Solar Panel Detach & Reset' },
-  { href: '/services/commercial-roofing', label: 'Commercial Flat & TPO Roofing' },
-  { href: '/services/roof-coating', label: 'Silicone Roof Coatings' },
-  { href: '/services/modified-bitumen', label: 'Modified Bitumen & BUR' },
-  { href: '/services/industrial-roofing', label: 'Industrial & Warehouse Roofing' },
-  { href: '/services/commercial-roof-inspection', label: 'Commercial Infrared Audits' },
-  { href: '/services/deck-builder', label: 'Custom Trex & View Decks' },
-  { href: '/services/siding', label: 'James Hardie Fiber-Cement Siding' },
-  { href: '/services/adu-construction', label: 'Permitted ADU Construction' },
-  { href: '/services/home-additions', label: 'Room & Second-Story Additions' },
-  { href: '/services/construction', label: 'Class B Exterior Construction' },
-] as const;
+const ALL_SERVICE_SCOPES = services.map((service) => ({
+  href: `/services/${service.slug}`,
+  label: service.name,
+}));
 
 export function ServicesOverview() {
   return (
@@ -44,7 +31,7 @@ export function ServicesOverview() {
             href="/services"
             className="inline-flex items-center gap-2 text-sm font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4 shrink-0 tabular-nums"
           >
-            <span>All 16 Services</span>
+            <span>All {ALL_SERVICE_SCOPES.length} Services</span>
             <Icon name="arrow-right" className="w-4 h-4" />
           </Link>
         </div>
@@ -149,7 +136,16 @@ export function ServicesOverview() {
                 <ul className="mt-5 space-y-2.5 text-sm">
                   <li>
                     <Link prefetch={false}
-                      href="/services/residential"
+                      href="/services/roof-replacement"
+                      className="inline-flex items-center gap-2 font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
+                    >
+                      <span>Complete Roof Replacement &amp; Installation</span>
+                      <Icon name="arrow-right" className="w-3.5 h-3.5" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link prefetch={false}
+                      href="/services/shingle-roofing"
                       className="inline-flex items-center gap-2 font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
                     >
                       <span>Owens Corning Shingle Roof Replacement</span>
@@ -321,7 +317,7 @@ export function ServicesOverview() {
 
               <div className="mt-6 pt-4 border-t border-[#0B1B2B]/12 flex flex-wrap items-center justify-between gap-3">
                 <Link prefetch={false}
-                  href="/services/solar-roofing"
+                  href="/services/solar-detach-reset"
                   className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
                 >
                   <span>Solar Detach, Reroof &amp; Reset</span>
@@ -445,10 +441,24 @@ export function ServicesOverview() {
                     <Icon name="arrow-right" className="w-3.5 h-3.5" />
                   </Link>
                   <Link prefetch={false}
+                    href="/services/patio-covers-pergolas"
+                    className="inline-flex items-center gap-1.5 font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
+                  >
+                    <span>Patio Covers &amp; Pergolas</span>
+                    <Icon name="arrow-right" className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link prefetch={false}
                     href="/services/adu-construction"
                     className="inline-flex items-center gap-1.5 font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
                   >
                     <span>Permitted ADUs</span>
+                    <Icon name="arrow-right" className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link prefetch={false}
+                    href="/services/gutters"
+                    className="inline-flex items-center gap-1.5 font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
+                  >
+                    <span>Seamless Rain Gutters</span>
                     <Icon name="arrow-right" className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -465,11 +475,11 @@ export function ServicesOverview() {
           </div>
         </article>
 
-        {/* Progressive-Disclosure Drawer Linking All 16/16 Licensed Service Scopes */}
+        {/* Progressive-Disclosure Drawer Linking All Licensed Service Scopes */}
         <details className="group mt-8 border-y border-[#0B1B2B]/14 py-4">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-bold text-[#0B1B2B] [&::-webkit-details-marker]:hidden">
             <span className="tabular-nums">
-              Browse All 16 Licensed Roofing, Solar &amp; Construction Scopes · CSLB #1096492
+              Browse All {ALL_SERVICE_SCOPES.length} Licensed Roofing, Solar &amp; Construction Scopes · CSLB #1096492
             </span>
             <Icon
               name="chevron-down"

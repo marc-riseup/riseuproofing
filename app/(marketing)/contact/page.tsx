@@ -9,7 +9,7 @@ import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER, COMPANY_ADDRESS } from '@/lib
 
 export const metadata: Metadata = buildMetadata({
   title: 'Contact Us | Free Roofing Estimate',
-  description: `Contact Rise Up Roofing & Construction at ${COMPANY_ADDRESS}. Free roofing estimates across San Diego County. Call (760) 622-1230.`,
+  description: `Contact Rise Up Roofing & Construction at ${COMPANY_ADDRESS}. Free roofing estimates across San Diego, Orange & Riverside Counties. Call (760) 622-1230.`,
   path: '/contact',
 });
 
@@ -75,7 +75,7 @@ export default function ContactPage() {
                     {COMPANY_ADDRESS}
                   </address>
                   <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                    Serving San Diego County, Temecula &amp; Murrieta
+                    Serving San Diego, Orange &amp; Riverside Counties
                   </p>
                 </div>
               </div>

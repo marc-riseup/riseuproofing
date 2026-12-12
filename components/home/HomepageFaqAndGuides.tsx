@@ -48,7 +48,7 @@ export const HOMEPAGE_FAQS: HomepageFaqItem[] = [
   {
     question: 'What $0 down roof financing and 25-year Owens Corning warranty options do you offer?',
     answer:
-      'Qualified San Diego, Temecula, and Murrieta homeowners can access $0 down plans, 0% promotional APR, and payments from $149/mo via soft-pull check. As Owens Corning Preferred Contractor #247226, our full systems carry transferable 25-year non-prorated material and labor warranties.',
+      'Qualified San Diego, Orange, and Riverside County homeowners can access $0 down plans, 0% promotional APR, and payments from $149/mo via soft-pull check. As Owens Corning Preferred Contractor #247226, our full systems carry transferable 25-year non-prorated material and labor warranties.',
     linkHref: '/roof-financing-san-diego',
     linkLabel: 'Compare $0 down San Diego roof financing plans & payments',
   },

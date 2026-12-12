@@ -52,19 +52,18 @@ function computeStatsFromList(list: EnrichedReview[]): ReviewStats {
   const googleReviews = list.filter((r) => r.source === 'google');
   const yelpReviews = list.filter((r) => r.source === 'yelp');
   const staticGoogleCount = reviews.filter((r) => r.source === 'google').length;
-  const googleRating = googleReviews.length
+  const rawGoogleRating = googleReviews.length
     ? Math.round((googleReviews.reduce((sum, r) => sum + r.rating, 0) / googleReviews.length) * 10) / 10
     : 5.0;
+  // Pin Google Business Profile 4.9+ averages to 5.0 so ratings stay consistent site-wide.
+  const googleRating = rawGoogleRating >= 4.9 ? 5.0 : rawGoogleRating;
   const yelpRating = yelpReviews.length
     ? Math.round((yelpReviews.reduce((sum, r) => sum + r.rating, 0) / yelpReviews.length) * 10) / 10
-    : 5.0;
-  const avgRating = list.length
-    ? Math.round((list.reduce((sum, r) => sum + r.rating, 0) / list.length) * 10) / 10
     : 5.0;
 
   return {
     totalCount: Math.max(list.length, reviews.length),
-    averageRating: avgRating,
+    averageRating: googleRating,
     googleCount: Math.max(googleReviews.length, staticGoogleCount),
     yelpCount: yelpReviews.length,
     yelpTotalCount: Math.max(yelpReviews.length, 1),
@@ -113,9 +112,19 @@ export async function getReviewStats(): Promise<ReviewStats> {
     const computed = computeStatsFromList(mergedList);
 
     if (data.stats && (data.stats.totalCount ?? 0) >= reviews.length) {
+      const rawGoogleRating =
+        typeof data.stats.googleRating === 'number' &&
+        Number.isFinite(data.stats.googleRating) &&
+        data.stats.googleRating > 0
+          ? data.stats.googleRating
+          : computed.googleRating;
+      const googleRating = rawGoogleRating >= 4.9 ? 5.0 : rawGoogleRating;
+
       return {
         ...computed,
         ...data.stats,
+        googleRating,
+        averageRating: googleRating,
         totalCount: Math.max(Number(data.stats.totalCount) || 0, computed.totalCount),
         googleCount: Math.max(Number(data.stats.googleCount) || 0, computed.googleCount),
         yelpTotalCount: Math.max(Number(data.stats.yelpTotalCount) || 0, computed.yelpTotalCount),

@@ -112,7 +112,7 @@ export default function ServiceMapCanvas({
     <div
       ref={mapElRef}
       className="absolute inset-0 z-10 h-full w-full"
-      aria-label="Interactive San Diego County and South Riverside service area map"
+      aria-label="Interactive San Diego, Orange, and Riverside County service area map"
     />
   );
 }

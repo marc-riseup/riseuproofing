@@ -85,7 +85,7 @@ export const PANTHER_TOOL_DEFINITIONS = [
   {
     name: 'check_service_area',
     description:
-      'Verify whether a 5-digit ZIP code or Southern California city is inside Rise Up Roofing & Construction service territory (San Diego County + Temecula/Murrieta).',
+      'Verify whether a 5-digit ZIP code or Southern California city is inside Rise Up Roofing & Construction service territory (San Diego County, Orange County, and Riverside County: Temecula & Murrieta).',
     input_schema: {
       type: 'object',
       properties: {
@@ -116,7 +116,7 @@ export const PANTHER_TOOL_DEFINITIONS = [
         },
         zip: {
           type: 'string',
-          description: '5-digit ZIP code in San Diego County or Temecula/Murrieta.',
+          description: '5-digit ZIP code in San Diego County, Orange County, or Riverside County (Temecula/Murrieta).',
         },
       },
       required: ['service'],
@@ -293,11 +293,12 @@ function executeServiceAreaTool(zipOrCity: string): string {
       message: `Yes, Rise Up serves ${matched.name} (${matched.county} County).`,
     });
   }
-  if (/orange county|irvine|anaheim|santa ana|newport|huntington|san clemente|dana point|laguna|mission viejo/i.test(lower)) {
+  if (/orange county|irvine|san clemente|mission viejo|anaheim|dana point|laguna|newport|tustin|santa ana|huntington/i.test(lower)) {
     return JSON.stringify({
-      served: false,
+      served: true,
       city: clean,
-      message: `${clean} is in Orange County, which is outside Rise Up's San Diego County & Temecula/Murrieta territory.`,
+      county: 'Orange',
+      message: `Yes, Rise Up serves ${clean} (Orange County).`,
     });
   }
   return JSON.stringify({

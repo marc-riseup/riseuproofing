@@ -1,6 +1,8 @@
 import type { Service } from '@/types/service';
+import { WAVE_ROOFING_SOLAR_SERVICES } from './services-wave-roofing-solar';
+import { WAVE_CONSTRUCTION_SERVICES } from './services-wave-construction';
 
-export const services: Service[] = [
+const CORE_SERVICES: Service[] = [
   {
     slug: 'roof-inspection',
     name: 'Roof Inspection & Diagnostics',
@@ -124,7 +126,7 @@ export const services: Service[] = [
       { question: 'What is the process for a new roof installation in San Diego County?', answer: 'Our new roof installation protocol begins with a 12-point drone inspection, followed by complete removal of aged materials down to raw wood sheathing, structural plywood repair, high-temp synthetic membrane installation, precision flashing, and city permit sign-off.' },
       { question: 'Do you offer affordable roofing financing options in San Diego County?', answer: 'Yes. We provide zero-down roof financing with monthly payments starting as low as $299/month across multiple loan terms with fast pre-approvals so your family never delays critical roof protection.' },
       { question: 'What makes your roof installers different from other roofers in San Diego?', answer: 'Our roof installers are Owens Corning Preferred Contractors trained in SureNail® wind-resistance engineering and Title 24 cool-roof installations, and our crews maintain clean, magnetically swept job sites every day.' },
-      { question: 'How long does residential roofing installation take?', answer: 'Most residential roofing installation projects in San Diego County take between 1 and 3 business days, while delicate concrete or Spanish clay tile relayments generally require 3 to 5 business days.' },
+      { question: 'How long does residential roofing installation take?', answer: 'Most residential roofing installation projects in San Diego, Orange, and Riverside Counties take between 2–4 days, while delicate concrete or Spanish clay tile relayments generally require 3 to 5 business days. Explore full options on our Roof Replacement (/services/roof-replacement) and Shingle Roofing (/services/shingle-roofing) pages.' },
     ],
 
     relatedProjectSlugs: ['oceanside-shingle-replacement', 'carlsbad-tile-relayment'],
@@ -184,7 +186,7 @@ export const services: Service[] = [
       ],
     },
     faqs: [
-      { question: 'How much does roof repair cost in San Diego?', answer: 'The cost of roof repair in San Diego typically ranges from $350 to $1,800 depending on the roof type, pitch accessibility, and the extent of underlayment, flashing, or fascia rot damage. Minor pipe flashing or cracked tile swaps fall on the lower end, while multi-layer valley repairs or structural plywood replacement require more intensive labor. Rise Up Roofing provides upfront, itemized estimates with zero hidden fees before any work begins.' },
+      { question: 'How much does roof repair cost in San Diego?', answer: 'The cost of roof repair typically ranges from $350 to $2,500 depending on the roof type, pitch accessibility, and the extent of underlayment, flashing, or fascia rot damage. Minor pipe flashing or cracked tile swaps fall on the lower end, while multi-layer valley repairs or structural plywood replacement require more intensive labor. Rise Up Roofing provides upfront, itemized estimates with zero hidden fees before any work begins.' },
       { question: 'What is the difference between scheduled roof repair and emergency storm tarping?', answer: 'Scheduled roof repair covers non-active or intermittent leaks, cracked tile replacement, chimney/skylight flashing restoration, pipe-boot swaps, and fascia dry-rot remediation once weather is dry. If rainwater is actively entering your home during a storm, our 24/7 Emergency Roof Leak Repair & Storm Tarping crew provides weighted breathable tarping and live containment first.' },
       { question: 'Can a leaking roof be repaired without replacing the whole roof?', answer: 'Yes. In most cases, a properly diagnosed roof leak can be permanently repaired without replacing the entire roof. If the surrounding shingles or tiles and general underlayment retain good tensile strength and life expectancy, a localized section repair—replacing damaged decking, installing new synthetic underlayment, and resealing flashings—will completely resolve the issue for years to come.' },
       { question: 'What causes most roof leaks in Southern California homes?', answer: 'In San Diego, the leading causes of roof leaks are deteriorated organic felt underlayment under concrete or terracotta tile roofs, dried-out rubber neoprene pipe jack boots, cracked mortar on ridge caps, debris buildup in valleys, and unsealed solar panel mounting penetrations. Intense summer UV rays bake waterproofing membranes, which then crack and fail when winter rains arrive.' },
@@ -1254,12 +1256,12 @@ export const services: Service[] = [
     relatedProjectSlugs: ['sd-patio-cover', 'oceanside-siding'],
   },
   {
-    slug: 'gutter-downspout-installation',
-    name: 'Seamless Gutter, Downspout & Fascia Installation',
-    seoTitle: 'Gutter & Fascia Installation San Diego | Rise Up',
-    seoDescription: 'San Diego 5-inch & 6-inch seamless aluminum & copper gutters, micro-mesh guards, CRC R908 drip-edge & Class B fascia rot repair. (760) 622-1230.',
-    shortDescription: 'Roll-formed 5-inch and 6-inch seamless aluminum and copper gutters, micro-mesh leaf guards, CRC R908 drip-edge aprons, and Class B dry-rot fascia replacement across San Diego.',
-    heroImage: '/images/services/siding.jpg',
+    slug: 'gutters',
+    name: 'Rain Gutters & Seamless Downspouts',
+    seoTitle: 'Rain Gutters & Fascia Installation | Rise Up Roofing',
+    seoDescription: '5-inch & 6-inch seamless aluminum & copper rain gutters, micro-mesh guards, CRC R908 drip-edge & Class B fascia rot repair. Call (760) 622-1230.',
+    shortDescription: 'Roll-formed 5-inch and 6-inch seamless aluminum and copper rain gutters, micro-mesh leaf guards, CRC R908 drip-edge aprons, and Class B dry-rot fascia replacement.',
+    heroImage: '/images/services/gutters.jpg',
     icon: 'Hammer',
     highlightBadge: 'Dual C-39 + Class B Gutter & Fascia',
     warranty: '10-Year Workmanship / 25-Year Structural Gutter & Fascia Protection',
@@ -1315,6 +1317,12 @@ export const services: Service[] = [
     ],
     relatedProjectSlugs: ['oceanside-siding', 'oceanside-shingle-replacement', 'sd-patio-cover'],
   },
+];
+
+export const services: Service[] = [
+  ...CORE_SERVICES,
+  ...WAVE_ROOFING_SOLAR_SERVICES,
+  ...WAVE_CONSTRUCTION_SERVICES,
 ];
 
 export function getServiceBySlug(slug: string): Service | undefined {

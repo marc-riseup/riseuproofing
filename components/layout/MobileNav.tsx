@@ -9,6 +9,7 @@ import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
 import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER, COMPANY_ADDRESS } from '@/lib/utils';
 import { SERVICES_NAV, TOP_CITIES } from '@/lib/data/navigation';
+import { SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import type { ReviewStats } from '@/lib/reviews-server';
 
 export function MobileNav({ stats }: { stats?: ReviewStats }) {
@@ -43,7 +44,7 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
     };
   }, [open]);
 
-  const ratingLabel = stats?.averageRating ? stats.averageRating.toFixed(1) : '5.0';
+  const ratingLabel = stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0';
 
   const rowClass = (active: boolean) =>
     cn(
@@ -224,7 +225,7 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
                       onClick={() => setOpen(false)}
                       className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-[#2F9FE3] hover:text-[#FFFFFF] transition-colors tabular-nums"
                     >
-                      <span>All 32 Cities &amp; Coverage Map</span>
+                      <span>All {SERVED_CITY_COUNT} Cities &amp; Coverage Map</span>
                       <Icon name="arrow-right" className="w-3.5 h-3.5" />
                     </Link>
                   </div>

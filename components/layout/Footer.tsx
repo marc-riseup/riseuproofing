@@ -11,27 +11,47 @@ import {
   YELP_REVIEWS_URL,
 } from '@/lib/utils';
 import { Container } from '@/components/shared/Container';
+import { SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import type { ReviewStats } from '@/lib/reviews-server';
 
 const ROOFING_SOLAR_SCOPES = [
-  { label: 'Residential Shingle Reroofing', href: '/services/residential' },
+  { label: 'Roof Replacement & Installation', href: '/services/roof-replacement' },
+  { label: 'Residential Roofing Systems', href: '/services/residential' },
+  { label: 'Owens Corning Shingle Roofing', href: '/services/shingle-roofing' },
   { label: 'Clay & Concrete Tile Relay', href: '/services/tile-roofing' },
-  { label: '24/7 Emergency Leak Repair', href: '/services/roof-repair' },
+  { label: 'Tile Underlayment Replacement', href: '/services/tile-roof-underlayment-replacement' },
+  { label: 'Spanish Clay & Mission Tile', href: '/services/spanish-tile-roofing' },
   { label: 'Standing Seam Metal Roofing', href: '/services/metal-roofing' },
-  { label: 'Solar Panel Detach & Reset', href: '/services/solar-roofing' },
-  { label: '21-Point Roof Inspection', href: '/services/roof-inspection' },
-  { label: 'Commercial Flat & TPO Roofing', href: '/services/commercial-roofing' },
+  { label: 'Flat & Low-Slope Roofing', href: '/services/flat-roof-repair-replacement' },
+  { label: 'Roof & General Leak Repair', href: '/services/roof-repair' },
+  { label: '24/7 Emergency Leak Tarping', href: '/services/emergency-roof-leak-repair' },
+  { label: 'Storm Damage & Insurance Claims', href: '/services/storm-damage-roof-repair' },
+  { label: 'Roof Maintenance & Cleaning', href: '/services/roof-maintenance-cleaning' },
+  { label: 'Drone & FLIR Roof Inspection', href: '/services/roof-inspection' },
+  { label: 'Escrow Roof Certification', href: '/services/roof-certification' },
+  { label: 'Solar Roofing & Integration', href: '/services/solar-roofing' },
+  { label: 'Solar Panel Detach & Reset', href: '/services/solar-detach-reset' },
+  { label: 'Solar Battery Storage (Powerwall)', href: '/services/solar-battery-storage' },
+  { label: 'Commercial Flat & TPO', href: '/services/commercial-roofing' },
   { label: 'Commercial Infrared Audits', href: '/services/commercial-roof-inspection' },
-  { label: 'High-Solids Silicone Coatings', href: '/services/roof-coating' },
+  { label: 'Silicone Roof Coatings', href: '/services/roof-coating' },
   { label: 'Modified Bitumen & BUR', href: '/services/modified-bitumen' },
   { label: 'Industrial & Warehouse Roofing', href: '/services/industrial-roofing' },
 ];
 
 const CONSTRUCTION_HUB_LINKS = [
+  { label: 'Rain Gutters & Downspouts', href: '/services/gutters' },
+  { label: 'Fascia, Soffit & Dry Rot Repair', href: '/services/fascia-soffit-dry-rot-repair' },
+  { label: 'Stucco Repair & Texture Match', href: '/services/stucco-repair' },
+  { label: 'James Hardie Siding Install', href: '/services/siding' },
+  { label: 'Siding Repair & Profile Match', href: '/services/siding-repair' },
+  { label: 'Patio Covers & Pergolas', href: '/services/patio-covers-pergolas' },
   { label: 'Custom Trex & View Decks', href: '/services/deck-builder' },
-  { label: 'James Hardie Siding', href: '/services/siding' },
+  { label: 'Garage Conversions & JADUs', href: '/services/garage-conversions' },
   { label: 'Permitted ADU Construction', href: '/services/adu-construction' },
   { label: 'Room & Second-Story Additions', href: '/services/home-additions' },
+  { label: 'Kitchen Remodeling', href: '/services/kitchen-remodeling' },
+  { label: 'Bathroom & Accessible Remodels', href: '/services/bathroom-remodeling' },
   { label: 'General Construction & Framing', href: '/services/construction' },
   { label: '$0 Down Roof Financing', href: '/roof-financing-san-diego' },
   { label: 'CRC R908 Bare-Deck Tear-Off', href: '/about/roof-tear-off-process' },
@@ -52,17 +72,17 @@ const COMPANY_LINKS = [
 const FOOTER_NAV_SECTIONS = [
   {
     id: 'footer-nav-roofing',
-    title: 'Roofing & Solar Scopes',
+    title: 'Roofing & Solar Capabilities',
     links: ROOFING_SOLAR_SCOPES,
-    colClass: 'md:col-span-4 lg:col-span-3',
-    listClass: 'md:block md:space-y-2',
+    colClass: 'md:col-span-6 lg:col-span-4',
+    listClass: 'md:grid md:grid-cols-2 md:gap-x-3 md:gap-y-1.5 md:space-y-0',
   },
   {
     id: 'footer-nav-construction',
-    title: 'Construction & Homeowner Hub',
+    title: 'Construction & Remodeling Capabilities',
     links: CONSTRUCTION_HUB_LINKS,
-    colClass: 'md:col-span-3 lg:col-span-3',
-    listClass: 'md:block md:space-y-2',
+    colClass: 'md:col-span-6 lg:col-span-3',
+    listClass: 'md:grid md:grid-cols-2 md:gap-x-3 md:gap-y-1.5 md:space-y-0',
   },
   {
     id: 'footer-nav-company',
@@ -78,13 +98,16 @@ const PRIORITY_SERVICE_AREAS = [
   { slug: 'oceanside', name: 'Oceanside' },
   { slug: 'carlsbad', name: 'Carlsbad' },
   { slug: 'encinitas', name: 'Encinitas' },
-  { slug: 'vista', name: 'Vista' },
-  { slug: 'san-marcos', name: 'San Marcos' },
-  { slug: 'escondido', name: 'Escondido' },
   { slug: 'san-diego', name: 'San Diego' },
-  { slug: 'rancho-san-diego', name: 'Rancho San Diego' },
-  { slug: 'poway', name: 'Poway' },
+  { slug: 'escondido', name: 'Escondido' },
   { slug: 'la-jolla', name: 'La Jolla' },
+  { slug: 'orange-county', name: 'Orange County' },
+  { slug: 'irvine', name: 'Irvine' },
+  { slug: 'san-clemente', name: 'San Clemente' },
+  { slug: 'mission-viejo', name: 'Mission Viejo' },
+  { slug: 'anaheim', name: 'Anaheim' },
+  { slug: 'temecula', name: 'Temecula' },
+  { slug: 'murrieta', name: 'Murrieta' },
 ];
 
 const OWENS_CORNING_PROFILE_URL =
@@ -118,7 +141,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
             </Link>
             <p className="mt-3 text-xs sm:text-sm text-[#C8DDF0] leading-relaxed max-w-md">
               Dual-licensed C-39 Roofing &amp; Class B General Building contractor serving San Diego
-              County, Temecula, and Murrieta.
+              County, Orange County, and Riverside County.
             </p>
           </div>
 
@@ -194,7 +217,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
         {/* Row 2 — 12-Column Architectural Directory & Full Local SEO NAP */}
         <div className="py-10 lg:py-12 border-b border-white/12 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
           {/* Col 1: Oceanside HQ & Direct Dispatch (NAP) */}
-          <div className="md:col-span-5 lg:col-span-4">
+          <div className="md:col-span-12 lg:col-span-3">
             <p className="font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.05em] text-[#FFFFFF]">
               Oceanside Headquarters &amp; Dispatch
             </p>
@@ -339,20 +362,20 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
           </div>
         </div>
 
-        {/* Row 3 — Compact Priority Service Areas Strip (Top 10 Cities + Hub Link) */}
+        {/* Row 3 — Compact Priority Service Areas Strip */}
         <div className="py-5 border-b border-white/12">
           <div className="border border-white/14 rounded-[10px] bg-[#0B1B2B] px-4 py-4 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="inline-flex items-center gap-2 text-xs font-bold text-[#FFFFFF] tabular-nums">
                 <Icon name="map-pin" className="w-4 h-4 text-[#2F9FE3] shrink-0" />
-                <span>Priority Service Areas &mdash; San Diego County, Temecula &amp; Murrieta</span>
+                <span>Priority Service Areas &mdash; San Diego County, Orange County &amp; Riverside County</span>
               </p>
               <Link
                 href="/service-area"
                 prefetch={false}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2F9FE3] hover:text-[#FFFFFF] transition-colors tabular-nums shrink-0"
               >
-                <span>View All 32 Service Areas &rarr;</span>
+                <span>View All {SERVED_CITY_COUNT} Service Areas &rarr;</span>
               </Link>
             </div>
 
@@ -364,7 +387,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
                     prefetch={false}
                     className="inline-flex items-center rounded-[6px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] px-2.5 py-1.5 text-xs text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors"
                   >
-                    {area.name}, CA
+                    {area.slug === 'orange-county' ? 'Orange County Hub' : `${area.name}, CA`}
                   </Link>
                 </li>
               ))}

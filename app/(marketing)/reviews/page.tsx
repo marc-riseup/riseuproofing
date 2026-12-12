@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Icon, GoogleIcon, YelpIcon } from '@/components/shared/Icon';
 import { buildMetadata, buildReviewJsonLd, serializeJsonLd } from '@/lib/seo/metadata';
-import { getAverageRating, getReviewCount } from '@/lib/data/reviews';
+import { getReviewCount } from '@/lib/data/reviews';
 import { getPublicReviews, getReviewStats } from '@/lib/reviews-server';
 import { Section } from '@/components/shared/Container';
 import { SectionHeading } from '@/components/shared/SectionHeading';
@@ -19,7 +19,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default async function ReviewsPage() {
   const [reviewList, stats] = await Promise.all([getPublicReviews(), getReviewStats()]);
-  const avgRating = stats.averageRating ? stats.averageRating.toFixed(1) : getAverageRating(reviewList);
+  const avgRating = stats.googleRating ? stats.googleRating.toFixed(1) : '5.0';
   const count = stats.totalCount || getReviewCount(reviewList);
   const reviewJsonLd = buildReviewJsonLd(reviewList);
 
@@ -58,7 +58,7 @@ export default async function ReviewsPage() {
                 </span>
               </p>
               <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                Top rated across Google Local, Yelp &amp; BBB
+                Top rated across Google &amp; Verified Client Reviews
               </p>
             </div>
           </div>

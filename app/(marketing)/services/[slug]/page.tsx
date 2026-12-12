@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/shared/Icon';
 import { services, getServiceBySlug, getAllServiceSlugs } from '@/lib/data/services';
+import { SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import { projects } from '@/lib/data/projects';
 import { buildMetadata, buildServiceJsonLd, buildFAQJsonLd, serializeJsonLd } from '@/lib/seo/metadata';
 import { Section, Container } from '@/components/shared/Container';
@@ -18,13 +19,18 @@ import { getReviewStats } from '@/lib/reviews-server';
 
 const SERVICE_TO_BALLPARK: Record<string, BallparkServiceId> = {
   residential: 'replacement',
+  'roof-replacement': 'replacement',
+  'shingle-roofing': 'replacement',
   'metal-roofing': 'replacement',
   'tile-roofing': 'tile-relay',
   'tile-roof-underlayment-replacement': 'tile-relay',
   'spanish-tile-roofing': 'tile-relay',
   'roof-repair': 'repair',
   'emergency-roof-leak-repair': 'repair',
+  'storm-damage-roof-repair': 'repair',
+  'roof-maintenance-cleaning': 'repair',
   'roof-inspection': 'repair',
+  'roof-certification': 'repair',
   'commercial-roofing': 'flat',
   'commercial-roof-inspection': 'flat',
   'roof-coating': 'flat',
@@ -32,17 +38,26 @@ const SERVICE_TO_BALLPARK: Record<string, BallparkServiceId> = {
   'modified-bitumen': 'flat',
   'industrial-roofing': 'flat',
   'solar-roofing': 'solar',
+  'solar-detach-reset': 'solar',
+  'solar-battery-storage': 'solar',
   construction: 'construction',
   'home-additions': 'construction',
   'adu-construction': 'construction',
+  'garage-conversions': 'construction',
+  'patio-covers-pergolas': 'construction',
+  'stucco-repair': 'construction',
+  'fascia-soffit-dry-rot-repair': 'construction',
   siding: 'construction',
+  'siding-repair': 'construction',
   'deck-builder': 'construction',
-  'gutter-downspout-installation': 'construction',
+  'kitchen-remodeling': 'construction',
+  'bathroom-remodeling': 'construction',
+  gutters: 'construction',
 };
 
 function renderInlineRouteLinks(text: string) {
-  return text.split(/(\(\/(?:services|guides)\/[a-z0-9-]+\))/g).map((part, idx) => {
-    const match = /^\((\/(?:services|guides)\/[a-z0-9-]+)\)$/.exec(part);
+  return text.split(/(\(\/(?:services|guides|about)\/[a-z0-9-]+\))/g).map((part, idx) => {
+    const match = /^\((\/(?:services|guides|about)\/[a-z0-9-]+)\)$/.exec(part);
     if (!match) return part;
     return (
       <Fragment key={idx}>
@@ -118,7 +133,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           />
 
           {/* Context-Aware Conversion Banners */}
-          {(service.slug === 'roof-repair' || service.slug === 'emergency-roof-leak-repair' || service.slug === 'roof-inspection') && (
+          {(service.slug === 'roof-repair' || service.slug === 'emergency-roof-leak-repair' || service.slug === 'storm-damage-roof-repair' || service.slug === 'roof-inspection') && (
             <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-red-950/80 border border-red-500/40 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
               <div className="flex items-center gap-3">
                 <span className="relative flex h-3.5 w-3.5 flex-shrink-0">
@@ -127,7 +142,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </span>
                 <div>
                   <p className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
-                    24/7 Active Storm Leak Dispatch • 60-Min North County Window
+                    24/7 Active Storm Leak Dispatch • 60–90 Min Window
                   </p>
                   <p className="text-[11px] sm:text-xs text-red-200/90 mt-0.5">
                     Same-day emergency tarping, infrared thermal leak tracing &amp; insurance photo documentation
@@ -258,7 +273,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <div className="flex items-center gap-2">
               <Icon name="star" className="w-4 h-4 text-amber-400 flex-shrink-0" />
               <span>
-                {stats?.averageRating ? stats.averageRating.toFixed(1) : '5.0'}/5 ({stats?.totalCount || 9} Verified Reviews)
+                {stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0'}/5 ({stats?.totalCount || 9} Verified Reviews)
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -268,6 +283,62 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+
+      {/* General Roof Repairs Section Above Leak Content (on /services/roof-repair) */}
+      {service.slug === 'roof-repair' && (
+        <Section id="general-repairs" alternate={true} className="py-12 sm:py-16">
+          <div className="max-w-5xl mx-auto">
+            <SectionHeading
+              label="General Roof Repairs"
+              title="Broken Tiles, Missing Shingles, Flashing, Vents &amp; Skylights"
+              subtitle="Many roof calls start with storm wear or hardware fatigue before water reaches a ceiling—we handle scheduled component repairs right away."
+              centered={false}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {[
+                {
+                  title: 'Broken &amp; Slipped Roof Tiles',
+                  description:
+                    'Color-matched replacement of cracked concrete S-tiles, flat tiles, and Spanish clay tiles along with ridge cap mortar repointing and weep-hole restoration.',
+                },
+                {
+                  title: 'Missing &amp; Wind-Lifted Shingles',
+                  description:
+                    'Careful shingle weave-ins matching Owens Corning Duration® and architectural shingle profiles, blown ridge caps, and corroded starter-strip fasteners.',
+                },
+                {
+                  title: 'Chimney, Wall &amp; Valley Flashing',
+                  description:
+                    'Re-bending and sealing rusted 26-gauge step flashing, chimney counter-flashing reglets, diverter crickets, and sediment-clogged roof valley pans.',
+                },
+                {
+                  title: 'Roof Vents &amp; Pipe Jack Boots',
+                  description:
+                    'Replacing UV-split neoprene plumbing boots with lead or 25-year UV-rated silicone perma-boots, plus ridge vent, off-ridge vent, and bathroom exhaust jack repairs.',
+                },
+                {
+                  title: 'Skylight Curbs &amp; Glazing Seals',
+                  description:
+                    'Resolving perimeter saddle-flashing leaks, rebuilding wet Class B wood skylight curbs, and resealing failing insulated skylight frames before interior drywall stains form.',
+                },
+              ].map((card) => (
+                <div
+                  key={card.title}
+                  className="glass-card-interactive rounded-2xl p-5 border border-slate-200/80 shadow-xs"
+                >
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1.5 flex items-center gap-2">
+                    <Icon name="wrench" className="w-4 h-4 text-brand-blue flex-shrink-0" />
+                    <span dangerouslySetInnerHTML={{ __html: card.title }} />
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    {card.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Section>
+      )}
 
       {/* Detailed Overview & Deep Dive Section (SEO & Educational Value) */}
       {service.detailedOverview && (
@@ -300,6 +371,30 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 ))}
               </div>
             )}
+          </div>
+        </Section>
+      )}
+
+      {/* Headed Siding Repair Section (on /services/siding) */}
+      {service.slug === 'siding' && (
+        <Section id="siding-repair" alternate={true} className="py-12 sm:py-14">
+          <div className="max-w-4xl mx-auto glass-card-interactive rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs">
+            <SectionHeading
+              label="Targeted Siding Repair"
+              title="Siding Repair: Termite, Dry Rot &amp; Water Damage With Profile Matching"
+              subtitle="Surgical wall restoration when only localized panels or corners are compromised."
+              centered={false}
+            />
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-5">
+              When sprinkler splash, failing deck ledgers, subterranean termites, or leaking roof-to-wall flashings damage isolated exterior sections, you do not always need a full-house re-side. Our Class B carpentry team removes rotted cladding back to sound framing, replaces compromised studs and plywood sheathing, integrates breathable DuPont&trade; Tyvek&reg; weather barrier and custom metal Z-flashing, and splices exact profile matches—including James Hardie&reg; lap siding, vertical board-and-batten, wood bevel, and T1-11 panels.
+            </p>
+            <Link
+              href="/services/siding-repair"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0F5C8C] hover:bg-[#0B1B2B] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors"
+            >
+              <span>Explore Dedicated Siding Repair Services</span>
+              <Icon name="arrow-right" className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </Section>
       )}
@@ -605,20 +700,20 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <div className="max-w-5xl mx-auto">
           <SectionHeading
             label="Service Coverage"
-            title={`${service.name} Across San Diego County`}
-            subtitle={`We provide licensed ${service.name.toLowerCase()} services across all coastal and inland North County communities.`}
+            title={`${service.name} Across San Diego, Orange & Riverside Counties`}
+            subtitle={`We provide licensed ${service.name.toLowerCase()} services across ${SERVED_CITY_COUNT} Southern California communities.`}
             centered={true}
           />
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-8">
             {[
-              { slug: 'oceanside', name: 'Oceanside', highlight: 'HQ & Rapid Dispatch' },
+              { slug: 'oceanside', name: 'Oceanside', highlight: 'Oceanside Office & Dispatch' },
               { slug: 'carlsbad', name: 'Carlsbad', highlight: 'Coastal & Aviara' },
-              { slug: 'vista', name: 'Vista', highlight: 'Shadowridge & Inland' },
               { slug: 'encinitas', name: 'Encinitas', highlight: 'Leucadia & Cardiff' },
-              { slug: 'san-marcos', name: 'San Marcos', highlight: 'Lake San Marcos' },
               { slug: 'san-diego', name: 'San Diego', highlight: 'Metro & Coastal' },
-              { slug: 'rancho-san-diego', name: 'Rancho San Diego', highlight: 'East County & Foothills' },
-              { slug: 'escondido', name: 'Escondido', highlight: 'Inland Valley' },
+              { slug: 'irvine', name: 'Irvine', highlight: 'Orange County' },
+              { slug: 'san-clemente', name: 'San Clemente', highlight: 'Orange County Coast' },
+              { slug: 'mission-viejo', name: 'Mission Viejo', highlight: 'South Orange County' },
+              { slug: 'temecula', name: 'Temecula', highlight: 'Riverside County' },
             ].map((loc) => (
               <Link
                 key={loc.slug}
@@ -640,7 +735,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               href="/service-area"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-blue hover:text-[#1C88DD] transition-colors"
             >
-              <span>View all 22+ San Diego service locations</span>
+              <span>View all {SERVED_CITY_COUNT} Southern California service locations</span>
               <Icon name="arrow-right" className="w-3.5 h-3.5" />
             </Link>
           </div>

@@ -79,7 +79,7 @@ export function PantherLeadCard({
     const zipRes = cleanZip ? checkZip(cleanZip) : ({ state: 'empty' } as const);
     if (zipRes.state === 'outside') {
       setErrorMsg(
-        `${zipRes.zip} is outside San Diego County & South Riverside. Call ${PHONE_NUMBER} to check.`,
+        `${zipRes.zip} is outside San Diego, Orange & Riverside Counties. Call ${PHONE_NUMBER} to check.`,
       );
       return;
     }

@@ -3,7 +3,7 @@ import { Container } from '@/components/shared/Container';
 import { Icon } from '@/components/shared/Icon';
 import { BeforeAfterCompare } from '@/components/home/BeforeAfterCompare';
 import { LazyServiceMap } from '@/components/home/LazyServiceMap';
-import { REGIONAL_SERVICE_AREAS, getServiceAreaBySlug } from '@/lib/data/serviceAreas';
+import { REGIONAL_SERVICE_AREAS, getServiceAreaBySlug, SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 
 const SURVEYED_CASE_STUDIES = [
   {
@@ -144,10 +144,10 @@ export function LocalProofSection() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-8">
             <div className="max-w-[70ch]">
               <h3 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0B1B2B] tabular-nums">
-                Serving Oceanside, North County &amp; 32 Southern California Communities
+                Serving Oceanside, North County &amp; {SERVED_CITY_COUNT} Southern California Communities
               </h3>
               <p className="mt-3 text-sm sm:text-base text-[#233B53] leading-relaxed max-w-[65ch] tabular-nums">
-                Dispatched from South El Camino Real in Oceanside across 30 San Diego cities plus Temecula and Murrieta.
+                Dispatched from South El Camino Real in Oceanside across San Diego County, Orange County, and Riverside County ({SERVED_CITY_COUNT} served communities).
               </p>
             </div>
 
@@ -155,7 +155,7 @@ export function LocalProofSection() {
               href="/service-area"
               className="inline-flex items-center gap-2 text-sm font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4 shrink-0 tabular-nums"
             >
-              <span>All 32 City Roofing Guides</span>
+              <span>All {SERVED_CITY_COUNT} City Roofing Guides</span>
               <Icon name="arrow-right" className="w-4 h-4" />
             </Link>
           </div>

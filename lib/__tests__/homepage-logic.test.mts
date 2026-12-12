@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { registerHooks } from 'node:module';
 import { checkZip, zipMessage } from '../zip.ts';
-import { services, getAllServiceSlugs } from '../data/services.ts';
 import { projects } from '../data/projects.ts';
 import {
   BALLPARK_SERVICES,
@@ -19,16 +18,23 @@ import {
 
 registerHooks({
   resolve(specifier, ctx, next) {
-    return next(
-      specifier.startsWith('@/') ? new URL(`../../${specifier.slice(2)}.ts`, import.meta.url).href : specifier,
-      ctx,
-    );
+    if (specifier.startsWith('@/')) {
+      return next(new URL(`../../${specifier.slice(2)}.ts`, import.meta.url).href, ctx);
+    }
+    if (specifier.startsWith('.') && !/\.[a-z]+$/i.test(specifier) && ctx.parentURL) {
+      const candidate = new URL(`${specifier}.ts`, ctx.parentURL);
+      if (fs.existsSync(candidate)) {
+        return next(candidate.href, ctx);
+      }
+    }
+    return next(specifier, ctx);
   },
 });
 
+const { services, getAllServiceSlugs } = await import('../data/services.ts');
 const { buildMetadata, serializeJsonLd, buildLocalBusinessJsonLd } = await import('../seo/metadata.ts');
 
-test('checkZip serves San Diego County, Temecula & Murrieta and rejects Orange County', () => {
+test('checkZip serves San Diego County, Orange County, Temecula & Murrieta', () => {
   assert.deepEqual(checkZip(''), { state: 'empty' });
   assert.deepEqual(checkZip('920'), { state: 'partial' });
   assert.deepEqual(checkZip('92054'), { state: 'served', zip: '92054', city: 'Oceanside' });
@@ -37,10 +43,14 @@ test('checkZip serves San Diego County, Temecula & Murrieta and rejects Orange C
   assert.deepEqual(checkZip('92101'), { state: 'served', zip: '92101', city: 'San Diego' });
   assert.deepEqual(checkZip('92562'), { state: 'served', zip: '92562', city: 'Murrieta' });
   assert.deepEqual(checkZip('92592'), { state: 'served', zip: '92592', city: 'Temecula' });
+  assert.deepEqual(checkZip('92618'), { state: 'served', zip: '92618', city: 'Irvine' });
+  assert.deepEqual(checkZip('92672'), { state: 'served', zip: '92672', city: 'San Clemente' });
+  assert.deepEqual(checkZip('92691'), { state: 'served', zip: '92691', city: 'Mission Viejo' });
+  assert.deepEqual(checkZip('92805'), { state: 'served', zip: '92805', city: 'Anaheim' });
 
-  const orangeCounty = checkZip('92672');
-  assert.deepEqual(orangeCounty, { state: 'outside', zip: '92672' });
-  assert.match(zipMessage(orangeCounty), /\(760\) 622-1230/);
+  const outsideLa = checkZip('90210');
+  assert.deepEqual(outsideLa, { state: 'outside', zip: '90210' });
+  assert.match(zipMessage(outsideLa), /\(760\) 622-1230/);
 
   assert.deepEqual(checkZip('92501'), { state: 'outside', zip: '92501' });
   assert.deepEqual(checkZip('10001'), { state: 'invalid' });
@@ -204,10 +214,13 @@ test('serializeJsonLd escapes closing script tags and buildMetadata caps unbrand
   });
   assert.equal((longMeta.title as { absolute: string }).absolute, longTitle);
 
-  // LocalBusiness global schema serves San Diego County + priority core cities (no whole-county Riverside claim)
+  // LocalBusiness global schema serves San Diego, Orange & Riverside Counties + priority core cities
   const lb = buildLocalBusinessJsonLd();
-  assert.equal(lb.areaServed.length, 9);
-  assert.ok(!lb.areaServed.some((a: { name: string }) => a.name === 'Riverside County'));
+  assert.equal(lb.areaServed.length, 15);
+  assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'San Diego County'));
+  assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'Orange County'));
+  assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'Riverside County'));
+  assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'Irvine'));
   assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'Temecula'));
   assert.ok(lb.areaServed.some((a: { name: string }) => a.name === 'Murrieta'));
 });

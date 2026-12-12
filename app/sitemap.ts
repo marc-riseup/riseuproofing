@@ -33,6 +33,11 @@ const PRIMARY_CITY_SLUGS = new Set([
   'el-cajon',
   'temecula',
   'murrieta',
+  'orange-county',
+  'irvine',
+  'san-clemente',
+  'mission-viejo',
+  'anaheim',
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {

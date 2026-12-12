@@ -127,7 +127,7 @@ export function ClosingLeadForm({
   if (!zipOk) {
     missingFields.push(
       zipCheck.state === 'outside'
-        ? 'a San Diego County, Temecula, or Murrieta ZIP code'
+        ? 'a San Diego, Orange, or Riverside County ZIP code'
         : 'a 5-digit ZIP code'
     );
   }
@@ -522,10 +522,10 @@ export function ClosingLeadForm({
         >
           {zipStatusText ||
             (touched && !zipOk
-              ? `Enter a 5-digit ${defaultCityLabel ? `${defaultCityLabel} or ` : ''}San Diego County, Temecula, or Murrieta ZIP code.`
+              ? `Enter a 5-digit ${defaultCityLabel ? `${defaultCityLabel} or ` : ''}San Diego, Orange, or Riverside County ZIP code.`
               : defaultCityLabel
-                ? `Enter your ${defaultCityLabel} ZIP code (serving all San Diego County, Temecula & Murrieta).`
-                : 'Serving all San Diego County (919xx–921xx), Temecula & Murrieta ZIP codes.')}
+                ? `Enter your ${defaultCityLabel} ZIP code (serving San Diego, Orange & Riverside Counties).`
+                : 'Serving San Diego, Orange & Riverside Counties (42 Southern California communities).')}
         </p>
 
         <button

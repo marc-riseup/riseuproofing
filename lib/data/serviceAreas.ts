@@ -2,6 +2,7 @@ export interface ServiceArea {
   slug: string;
   name: string;
   county: string;
+  isCountyHub?: boolean;
   description?: string;
   seoTitle?: string;
   seoDescription?: string;
@@ -153,14 +154,14 @@ export const serviceAreas: ServiceArea[] = [
     name: 'Oceanside',
     county: 'San Diego',
     seoTitle: 'Oceanside Roofers | HQ & 25-Yr Warranties | CSLB #1096492',
-    seoDescription: 'Hometown Oceanside roofing company (92054–92058). 60-min emergency leak dispatch, 25-yr tile relays, Title 24 shingles & CSLB #1096492. Free quote.',
+    seoDescription: 'Hometown Oceanside roofing company (92054–92058). 60–90 min emergency leak dispatch, 25-yr tile relays, Title 24 shingles & CSLB #1096492. Free quote.',
     h1: 'Premier Roofing Company in Oceanside, CA',
     intro: 'Headquartered right here in Oceanside on South El Camino Real, Rise Up Roofing & Construction is your premier hometown roofing company in Oceanside. From coastal beach bungalows in South O and historic Townsite homes to tile-roofed residences across Rancho Del Oro and Fire Mountain, our licensed craftsmen provide fast emergency leak response, 25-year synthetic tile relays, solar reroofing, and whole-home exterior additions. Licensed, bonded, and fully insured under California License #1096492.',
     neighborhoods: ['Rancho Del Oro', 'Fire Mountain', 'Oceanside Harbor', 'South Oceanside', 'Townsite / Downtown', 'Arrowood', 'Ivey Ranch', 'Ocean Hills', 'MiraCosta', 'Loma Alta'],
     faqs: [
       {
         question: 'Where is Rise Up Roofing located in Oceanside?',
-        answer: 'Our corporate office and dispatch center are located at 2182 S El Camino Real, Oceanside, CA 92054. Because we are locally based, our emergency leak triage teams can typically arrive at any Oceanside home or business in under 60 minutes during winter rainstorms.',
+        answer: 'Our corporate office and dispatch center are located at 2182 S El Camino Real, Oceanside, CA 92054. Because we are locally based, our emergency leak triage teams can typically arrive at any Oceanside home or business within 60–90 minutes during winter rainstorms.',
       },
       {
         question: 'How does Oceanside\'s coastal marine layer affect roof longevity?',
@@ -240,7 +241,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: 'How quickly can I schedule a roof inspection or leak repair in Encinitas?',
-        answer: 'Call (760) 622-1230 or request an estimate online. Our Oceanside dispatch hub is 15 minutes up I-5, enabling 60-minute emergency storm tarping and next-day 4K drone evaluations across Encinitas.',
+        answer: 'Call (760) 622-1230 or request an estimate online. Our Oceanside dispatch hub is 15 minutes up I-5, enabling 60–90 minute emergency storm tarping and next-day 4K drone evaluations across Encinitas.',
       },
     ],
   },
@@ -272,7 +273,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: 'How fast can Rise Up inspect a Leucadia roof leak or coordinate solar detach-and-reset?',
-        answer: 'Our Oceanside headquarters sits roughly ten minutes north on I-5, allowing 60-minute emergency storm tarping and next-day 4K drone scans across 92024. We also handle in-house solar panel detach-and-reset with waterproof stanchion flashings under up to 25-year manufacturer system warranties.',
+        answer: 'Our Oceanside headquarters sits roughly ten minutes north on I-5, allowing 60–90 minute emergency storm tarping and next-day 4K drone scans across 92024. We also handle in-house solar panel detach-and-reset with waterproof stanchion flashings under up to 25-year manufacturer system warranties.',
       },
     ],
   },
@@ -300,7 +301,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: 'How much does residential roof repair or replacement cost in Escondido?',
-        answer: 'Minor roof leak repairs in Escondido typically range from $450 to $1,800 depending on the scope of damage. Complete residential roof replacements average $8,000 to $16,500 for asphalt shingles and $11,000 to $24,000+ for tile relays. We offer 100% free inspections with transparent, zero-pressure proposals.',
+        answer: 'Minor roof leak repairs in Escondido typically range from $350 to $2,500 depending on the scope of damage. Complete residential roof replacements average $8,000 to $16,500 for asphalt shingles and $11,000 to $24,000+ for tile relays. We offer 100% free inspections with transparent, zero-pressure proposals.',
       },
       {
         question: 'Do you handle City of Escondido building permits and inspections?',
@@ -364,7 +365,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: 'How much does roof replacement or repair cost in Vista, CA?',
-        answer: 'Minor roof leak repairs in Vista typically range from $350 to $1,500. Complete residential roof replacements generally range between $8,500 and $17,000 for architectural shingles, and $11,500 to $25,000+ for tile roof relayment with dual synthetic underlayment. We offer 100% free drone inspections and itemized proposals.',
+        answer: 'Minor roof leak repairs in Vista typically range from $350 to $2,500. Complete residential roof replacements generally range between $8,500 and $17,000 for architectural shingles, and $11,500 to $25,000+ for tile roof relayment with dual synthetic underlayment. We offer 100% free drone inspections and itemized proposals.',
       },
       {
         question: 'Can you perform a free drone roof inspection in Vista?',
@@ -561,7 +562,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: "How quickly can emergency leak crews arrive in Solana Beach?",
-        answer: "From our Oceanside dispatch facility just north on I-5, emergency tarping and FLIR thermal leak tracing crews typically arrive in Solana Beach (92075) within 60 minutes during storm events.",
+        answer: "From our Oceanside dispatch facility just north on I-5, emergency tarping and FLIR thermal leak tracing crews typically arrive in Solana Beach (92075) within 60–90 minutes during storm events.",
       },
     ],
   },
@@ -769,7 +770,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
             "question": "How long does a roof replacement take in La Mesa?",
-            "answer": "Most residential shingle replacements take 2 to 3 business days, while full tile relays typically require 4 to 6 business days from tear-off to final cleanup."
+            "answer": "Most residential shingle replacements take 2 to 4 days, while full tile relays typically require 4 to 6 business days from tear-off to final cleanup."
       }
 ],
   },
@@ -977,7 +978,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
             "question": "How quickly can you start a roofing project in Spring Valley?",
-            "answer": "Once permits are pulled, we typically begin within 7 to 14 days and complete residential replacements in 2 to 3 days."
+            "answer": "Once permits are pulled, we typically begin within 7 to 14 days and complete residential replacements in 2 to 4 days."
       }
 ],
   },
@@ -1105,7 +1106,174 @@ export const serviceAreas: ServiceArea[] = [
       }
 ],
   },
+  {
+    slug: 'orange-county',
+    name: 'Orange County',
+    county: 'Orange',
+    isCountyHub: true,
+    seoTitle: 'Orange County Roofers | Irvine & South OC | Rise Up',
+    seoDescription: 'Licensed Orange County roofers (CSLB #1096492). Coastal clay tile relays, Irvine HOA cool roofs, 24/7 leak repair & solar reroofs with 25-year warranties.',
+    h1: 'Premier Roofing & Construction Contractor in Orange County, CA',
+    intro: 'From coastal Spanish clay tile estates in San Clemente and Laguna Niguel to master-planned HOA communities in Irvine, Mission Viejo, and Anaheim Hills, Orange County roofs face salt-laden marine air, Santa Ana wind gusts, and intense inland UV heat. Rise Up Roofing & Construction delivers residential and commercial roofing, 24/7 emergency leak repair with 60–90 minute dispatch, dual-ply tile underlayment relays, solar detach-and-reset with battery storage coordination, and structural carpentry across Orange County. We manage 100% of municipal permitting, California Title 24 Cool Roof compliance, and HOA architectural submittals—backed by California License #1096492 (C-39 & B), Owens Corning Preferred status, and up to 25-year manufacturer warranties.',
+    neighborhoods: ['Irvine', 'San Clemente', 'Mission Viejo', 'Anaheim', 'Laguna Niguel', 'Dana Point', 'Talega', 'Woodbridge', 'Lake Mission Viejo', 'Anaheim Hills', 'Portola Springs', 'Orchard Hills'],
+    faqs: [
+      {
+        question: 'How much do roof repairs and replacements cost in Orange County, CA?',
+        answer: 'Minor roof leak repairs across Orange County typically range from $350 to $2,500 depending on valley metal, pipe flashing, or tile damage. Complete residential roof replacements generally run $8,500 to $18,000 for Title 24 architectural shingles and $11,500 to $26,000+ for concrete or clay tile lift-and-resets with dual-ply synthetic underlayment. Rise Up Roofing provides free 4K drone inspections and itemized written proposals.',
+      },
+      {
+        question: 'Do you handle Irvine and South Orange County HOA cool-roof submittals?',
+        answer: 'Yes. Master-planned villages across Irvine, Mission Viejo, and Talega enforce strict architectural review rules for shingle color, tile profile, and CRRC Cool Roof reflectance. Our coordination team prepares complete HOA submittal packets with material samples, Title 24 documentation, and municipal building permits.',
+      },
+      {
+        question: 'How do you protect coastal Orange County roofs from marine salt air?',
+        answer: 'Salt fog blowing inland across San Clemente, Dana Point, and Laguna Niguel rapidly corrodes standard galvanized valleys and fasteners. We install 316 marine-grade stainless steel fasteners, 16-ounce copper or Kynar-coated flashings, and breathable dual-layer 250°F synthetic underlayments engineered for coastal humidity.',
+      },
+      {
+        question: 'How long does a residential roof replacement take in Orange County?',
+        answer: 'Most residential architectural shingle tear-offs and replacements are completed in 2 to 4 days, while full concrete or clay tile underlayment relays typically take 4 to 6 business days. For active storm leaks, our crews provide 60–90 minute emergency dispatch across Orange County.',
+      },
+      {
+        question: 'Can you manage solar detach-and-reset and battery storage during an Orange County reroof?',
+        answer: 'Yes. Our in-house solar division safely detaches existing photovoltaic panels, coordinates seamlessly with whole-home battery storage systems, installs new flashed waterproof stanchion mounts, and reconnects your array so both roof and solar warranties remain protected.',
+      },
+      {
+        question: 'What warranty and licensing protections does Rise Up Roofing provide in Orange County?',
+        answer: 'Rise Up Roofing & Construction holds active California Contractor’s License #1096492 (C-39 Roofing and B General Building) with full general liability and workers’ compensation coverage. Every qualifying roof system is backed by our workmanship guarantee and up to 25-year manufacturer warranties.',
+      },
+    ],
+  },
+  {
+    slug: 'irvine',
+    name: 'Irvine',
+    county: 'Orange',
+    seoTitle: 'Irvine Roofers | HOA Cool Roofs & Tile | CSLB #1096492',
+    seoDescription: 'Trusted Irvine roofing contractor (CSLB #1096492). Village HOA cool-roof submittals, tile relays, solar & battery integration with 25-year warranties.',
+    h1: 'Premier Roofing & Solar Contractor in Irvine, CA',
+    intro: 'Across Irvine’s master-planned villages—from mid-century homes in Woodbridge and University Park to hillside estates in Turtle Rock and newer tracts in Portola Springs, Orchard Hills, and Great Park—strict HOA architectural rules meet California Title 24 Cool Roof mandates. Rise Up Roofing & Construction (CSLB #1096492, C-39 Roofing & B General Building) delivers HOA-ready concrete tile relays, Class A cool-roof replacements, solar detach-and-reset with battery storage coordination, and City of Irvine permitting backed by 25-year manufacturer warranties and itemized free drone estimates.',
+    neighborhoods: ['Woodbridge', 'Northwood', 'Turtle Rock', 'University Park', 'Portola Springs', 'Orchard Hills', 'Great Park Neighborhoods', 'Quail Hill', 'Westpark'],
+    faqs: [
+      {
+        question: 'Do you prepare Irvine HOA cool-roof and architectural submittals?',
+        answer: 'Yes. Irvine village associations require exact CRRC Cool Roof reflectance ratings, approved shingle or tile color palettes, and proof of licensing before work begins. We assemble complete HOA submittal packets and pull all City of Irvine Community Development permits on your behalf.',
+      },
+      {
+        question: 'Why are Irvine concrete tile roofs needing underlayment relays now?',
+        answer: 'Many 1980s through early-2000s homes in Woodbridge, Northwood, and Westpark still sit on original organic felt that dries out and cracks under summer heat. Our CRC R908 tile relay replaces brittle felt with dual-ply 250°F synthetic underlayment while reusing sound existing tiles.',
+      },
+      {
+        question: 'Can you coordinate solar detach-and-reset with home battery storage in Irvine?',
+        answer: 'Yes. We handle in-house solar panel detach-and-reset with flashed waterproof stanchions and coordinate cleanly around existing or planned home battery storage systems so your clean-energy setup stays protected under 25-year roof system warranties.',
+      },
+      {
+        question: 'How much do roof repairs or replacements cost in Irvine, CA?',
+        answer: 'Targeted leak and flashing repairs in Irvine generally range from $350 to $2,500. Complete residential shingle replacements average $8,500 to $18,000, while full tile relays run $11,500 to $26,000+ depending on square footage, valley metal, and wood deck condition.',
+      },
+      {
+        question: 'How fast are Irvine roof replacements and emergency leak dispatch?',
+        answer: 'Residential shingle replacements take 2 to 4 days, and tile relays typically take 4 to 6 business days from tear-off to final inspection. For active storm leaks, Rise Up provides 60–90 minute emergency dispatch across Irvine with 25-year warranty protection on full system replacements.',
+      },
+    ],
+  },
+  {
+    slug: 'san-clemente',
+    name: 'San Clemente',
+    county: 'Orange',
+    seoTitle: 'San Clemente Roofers | Spanish Tile & Coast | CSLB #1096492',
+    seoDescription: 'San Clemente coastal roofers (CSLB #1096492). Spanish clay & Mission tile relays, 316 stainless & copper flashings, 24/7 leak repair & 25-year warranties.',
+    h1: 'Coastal Spanish Tile & Roofing Specialist in San Clemente, CA',
+    intro: 'In San Clemente—the Spanish Village by the Sea—oceanfront properties around Pier Bowl and North Beach and hillside homes in Talega and Forster Ranch endure relentless marine salt air, morning coastal fog, and canyon winds. Salt spray corrodes standard galvanized valley metal and fasteners years before clay tiles wear out. Rise Up Roofing & Construction (CSLB #1096492) builds salt-resistant Spanish clay and Mission tile relays with 316 stainless fasteners and 16-ounce copper flashings backed by 25-year warranties.',
+    neighborhoods: ['Talega', 'Forster Ranch', 'Pier Bowl', 'North Beach', 'Southwest San Clemente', 'Marblehead', 'Rancho San Clemente', 'Coast District'],
+    faqs: [
+      {
+        question: 'How does marine salt air affect San Clemente Spanish clay and Mission tile roofs?',
+        answer: 'Ocean salt mist blowing across Pier Bowl, North Beach, and Coast District homes pits standard galvanized flashings, valleys, and staples. We rebuild Spanish clay and Mission tile roofs using dual-ply breathable synthetic underlayment, 316 marine-grade stainless fasteners, and 16-ounce copper or Kynar-coated flashings.',
+      },
+      {
+        question: 'Do you handle Talega and Forster Ranch HOA approvals and City of San Clemente permits?',
+        answer: 'Yes. Our team prepares HOA architectural packets matching Talega and Forster Ranch tile color and profile guidelines and coordinates all City of San Clemente Building Division permits, CRC R908 bare-deck inspections, and Title 24 Cool Roof compliance.',
+      },
+      {
+        question: 'What do roof repairs and replacements cost in San Clemente, CA?',
+        answer: 'Minor San Clemente leak, valley, or broken-tile repairs range from $350 to $2,500. Complete shingle replacements run $8,500 to $18,000, and full Spanish clay or concrete tile relays range from $12,000 to $26,000+ with itemized free estimates.',
+      },
+      {
+        question: 'How quickly can Rise Up dispatch emergency leak crews to San Clemente?',
+        answer: 'Just north on I-5 from our Oceanside dispatch hub, our crews reach San Clemente addresses within 60–90 minutes for emergency storm tarping and thermal leak tracing, and we complete shingle replacements in 2 to 4 days.',
+      },
+      {
+        question: 'Are coastal San Clemente roof installations covered by a 25-year warranty?',
+        answer: 'Yes. Every full tile relay and shingle system we install in San Clemente includes our workmanship guarantee and up to 25-year manufacturer warranties, even under demanding coastal marine exposure.',
+      },
+    ],
+  },
+  {
+    slug: 'mission-viejo',
+    name: 'Mission Viejo',
+    county: 'Orange',
+    seoTitle: 'Mission Viejo Roofers | Tile Relay & Solar | CSLB #1096492',
+    seoDescription: 'Mission Viejo roofing contractor (CSLB #1096492). Lake Mission Viejo tile relays, solar detach-and-reset, Title 24 cool roofs & 25-year warranties.',
+    h1: 'Trusted Tile Relay & Roofing Contractor in Mission Viejo, CA',
+    intro: 'Surrounding Lake Mission Viejo, Casta del Sol, and hillside neighborhoods like Pacific Hills, Madrid, and Painted Trails, classic Mediterranean tile roofs face intense inland sun, seasonal Santa Ana wind gusts, and aging single-layer asphalt felt beneath durable concrete tiles. Rise Up Roofing & Construction (CSLB #1096492, C-39 Roofing & B General Building) specializes in CRC R908 tile lift-and-resets, Title 24 cool roofs, and in-house solar detach-and-reset—handling City of Mission Viejo permitting, bare-deck inspections, and HOA submittals with 25-year warranty protection and free drone inspections.',
+    neighborhoods: ['Lake Mission Viejo', 'Casta del Sol', 'Pacific Hills', 'Madrid', 'Painted Trails', 'Aegean Hills', 'Tres Vistas', 'Highlands'],
+    faqs: [
+      {
+        question: 'When do Mission Viejo concrete tile roofs need an underlayment relay?',
+        answer: 'Most Lake Mission Viejo and Casta del Sol homes built in the 1970s through 1990s have concrete tiles that remain structurally sound while the underlying felt has baked brittle and cracked. A dual-ply 250°F synthetic tile relay with new valley metal restores waterproofing for decades.',
+      },
+      {
+        question: 'Can you perform solar detach-and-reset during a Mission Viejo reroof?',
+        answer: 'Yes. Our in-house solar crew safely removes your panels before tear-off, replaces deteriorated roof sheathing as needed, installs new waterproof flashed tile-hook stanchions over the fresh underlayment, and recommissions the array without voiding roof or solar warranties.',
+      },
+      {
+        question: 'Do your Mission Viejo roofs meet California Title 24 Cool Roof standards?',
+        answer: 'Yes. We install CRRC-rated Title 24 cool-roof shingles and radiant-barrier tile assemblies engineered to lower attic heat gain and summer cooling bills across South Orange County, managing all City of Mission Viejo Community Development permits.',
+      },
+      {
+        question: 'How much do roof repairs and replacements cost in Mission Viejo?',
+        answer: 'Targeted leak, chimney, and valley repairs typically cost $350 to $2,500. Complete residential shingle reroofs run $8,500 to $17,500, and full tile underlayment relays range from $11,500 to $25,000+ following a complimentary 4K drone and attic inspection.',
+      },
+      {
+        question: 'What is the timeline and warranty for Mission Viejo roofing projects?',
+        answer: 'Emergency leak dispatch arrives within 60–90 minutes during storms, residential shingle replacements finish in 2 to 4 days, tile relays take 4 to 6 business days, and qualifying installations carry up to 25-year manufacturer warranties.',
+      },
+    ],
+  },
+  {
+    slug: 'anaheim',
+    name: 'Anaheim',
+    county: 'Orange',
+    seoTitle: 'Anaheim Roofers | Canyon WUI, Shingles & TPO | CSLB #1096492',
+    seoDescription: 'Licensed Anaheim roofing contractor (CSLB #1096492). 2–4 day shingle replacements, Anaheim Hills WUI Class A roofs, Platinum Triangle TPO & 25-yr warranty.',
+    h1: 'Residential & Commercial Roofing Contractor in Anaheim, CA',
+    intro: 'From historic Craftsman and mid-century shingle homes in The Colony Historic District and West Anaheim to canyon estates in Anaheim Hills and commercial properties near the Platinum Triangle, Anaheim roofs face intense inland UV heat and Santa Ana canyon gusts. Rise Up Roofing & Construction (CSLB #1096492, C-39 Roofing & B General Building) delivers 2 to 4 days architectural shingle replacements, Anaheim Hills WUI Class A fire-rated tile and metal roofs, and commercial TPO membranes—handling City of Anaheim permits and HOA approvals under 25-year warranties.',
+    neighborhoods: ['Anaheim Hills', 'The Colony Historic District', 'Platinum Triangle', 'Peraltan Hills', 'West Anaheim', 'East Anaheim', 'Canyon Crest', 'Sycamore Canyon'],
+    faqs: [
+      {
+        question: 'How fast can you complete a residential shingle replacement in Anaheim?',
+        answer: 'Most residential architectural shingle tear-offs and installations across West Anaheim, East Anaheim, and The Colony Historic District are completed in 2 to 4 days, including CRC R908 bare-deck sheathing inspection, Title 24 Class A cool-roof shingles, new drip edges, and full magnetic site cleanup.',
+      },
+      {
+        question: 'What roofing systems meet Anaheim Hills and Canyon WUI Class A fire codes?',
+        answer: 'Properties in Anaheim Hills, Peraltan Hills, and Sycamore Canyon border Wildland-Urban Interface zones exposed to Santa Ana wind-driven embers. We install Class A concrete or clay tile relays with enclosed anti-ember bird stops, standing seam metal, and impact-rated cool shingles.',
+      },
+      {
+        question: 'Do you install commercial TPO flat roofs near the Platinum Triangle?',
+        answer: 'Yes. We install energy-saving 60-mil heat-welded TPO single-ply membranes, tapered polyiso drainage systems, and high-solids silicone roof coatings for retail plazas, office buildings, and industrial warehouses around the Platinum Triangle and Anaheim industrial corridors.',
+      },
+      {
+        question: 'How much do roof repairs and replacements cost in Anaheim, CA?',
+        answer: 'Minor leak, flashing, and pipe-boot repairs in Anaheim generally run $350 to $2,500. Full residential shingle replacements average $8,500 to $17,500, while concrete tile relays range from $11,500 to $25,000+ with complimentary 4K drone inspections and itemized proposals.',
+      },
+      {
+        question: 'What emergency dispatch and warranty coverage do Anaheim property owners receive?',
+        answer: 'Our 24/7 dispatch reaches Anaheim properties within 60–90 minutes for emergency storm tarping and leak tracing, and all qualifying residential systems include our workmanship guarantee plus up to 25-year manufacturer warranties.',
+      },
+    ],
+  },
 ];
+
+export const SERVED_CITY_COUNT = serviceAreas.filter((a) => !a.isCountyHub).length;
 
 export function getServiceAreaBySlug(slug: string): ServiceArea | undefined {
   return serviceAreas.find((sa) => sa.slug === slug);
@@ -1148,9 +1316,15 @@ export const REGIONAL_SERVICE_AREAS: RegionCategory[] = [
     slugs: ['el-cajon', 'la-mesa', 'santee', 'lakeside', 'alpine', 'spring-valley', 'rancho-san-diego', 'lemon-grove'],
   },
   {
-    id: 'south-riverside',
-    name: 'South Riverside Adjacent',
-    description: 'Residential tile lift-and-reset & solar roofing',
+    id: 'orange-county',
+    name: 'Orange County',
+    description: 'Coastal tile relays, HOA cool roofs, solar & battery systems',
+    slugs: ['orange-county', 'irvine', 'san-clemente', 'mission-viejo', 'anaheim'],
+  },
+  {
+    id: 'riverside-county',
+    name: 'Riverside County',
+    description: 'Inland heat-rated tile lift-and-reset, cool shingles & solar roofing',
     slugs: ['temecula', 'murrieta'],
   },
 ];

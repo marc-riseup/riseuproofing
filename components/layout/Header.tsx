@@ -8,6 +8,7 @@ import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
 import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER } from '@/lib/utils';
 import { SERVICES_MEGA_MENU, TOP_CITIES } from '@/lib/data/navigation';
+import { SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import type { ReviewStats } from '@/lib/reviews-server';
 import { MobileNav } from './MobileNav';
 
@@ -180,7 +181,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
     }, 150);
   };
 
-  const ratingLabel = stats?.averageRating ? stats.averageRating.toFixed(1) : '5.0';
+  const ratingLabel = stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0';
   const reviewCount = Math.max(stats?.totalCount ?? 9, 9);
 
   return (
@@ -427,7 +428,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
               >
                 <div className="bg-[#FFFFFF] rounded-[14px] border border-[#0B1B2B]/14 shadow-[0_24px_54px_-12px_rgba(11,27,43,0.22)] overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-[#0B1B2B]/10 text-xs font-bold uppercase tracking-[0.05em] text-[#3D566E]">
-                    San Diego &amp; North County Hubs
+                    San Diego, Orange &amp; Riverside Hubs
                   </div>
 
                   <div className="grid grid-cols-2 gap-0.5 p-2.5">
@@ -449,7 +450,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
                       prefetch={false}
                       className="flex items-center justify-between text-xs font-bold text-[#0F5C8C] hover:text-[#0B1B2B] transition-colors tabular-nums"
                     >
-                      <span>All 32 Cities &amp; Coverage Map</span>
+                      <span>All {SERVED_CITY_COUNT} Cities &amp; Coverage Map</span>
                       <Icon name="arrow-right" className="w-3.5 h-3.5" />
                     </Link>
                   </div>
