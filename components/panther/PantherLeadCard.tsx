@@ -146,6 +146,7 @@ export function PantherLeadCard({
   return (
     <form
       onSubmit={handleSubmit}
+      data-lead-form="ai_panther"
 
       className="mx-3 mb-2.5 rounded-xl border border-[#0B1B2B]/15 bg-white p-3.5 shadow-[0_8px_24px_-10px_rgba(11,27,43,0.14)]"
     >

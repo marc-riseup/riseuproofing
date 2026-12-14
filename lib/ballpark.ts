@@ -22,10 +22,23 @@ export interface PageAttribution {
 declare global {
   interface Window {
     __ruGetAttribution?: () => PageAttribution;
-    __ruTrackConversion?: (
-      eventName: string,
-      params?: Record<string, string | number | boolean | undefined>,
-    ) => void;
+    __ruTrackGoogleEvent?: (eventName: string, params?: Record<string, string | undefined>) => void;
+  }
+}
+
+type InquiryForm = 'contact_form' | 'estimate' | 'estimator_full' | 'inspection' | 'ai_panther';
+const reportedReceipts = new Set<string>();
+
+export function trackGoogleInquiry(submissionId: string, form: InquiryForm) {
+  if (typeof window === 'undefined' || !submissionId || reportedReceipts.has(submissionId)) return;
+  const track = window.__ruTrackGoogleEvent;
+  if (!track) return;
+
+  try {
+    track('inquiry_received', { form_id: form });
+    reportedReceipts.add(submissionId);
+  } catch {
+    // Analytics must never interrupt a successfully received inquiry.
   }
 }
 
@@ -270,6 +283,13 @@ export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): 
     throw new Error('We could not confirm your request was received. Please retry or call the team.');
   }
   if (typeof window !== 'undefined') window.__ruTrackEvent?.('inquiry_received', { form_id: input.formType || 'estimate' });
+  let form: InquiryForm = 'estimate';
+  if (input.formType === 'ai_panther' || input.formType === 'estimator_full') {
+    form = input.formType;
+  } else if (input.leadSource === 'website_inspection') {
+    form = 'inspection';
+  }
+  trackGoogleInquiry(saved.submissionId, form);
   return saved;
 }
 

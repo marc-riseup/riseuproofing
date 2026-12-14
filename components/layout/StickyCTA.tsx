@@ -131,6 +131,7 @@ export function StickyCTA() {
           prefetch={false}
           onClick={handleEstimateClick}
           aria-label="Get Free Estimate"
+          data-estimate-cta="sticky_nav"
           className={cn(
             'shrink-0 min-h-[48px] px-3.5 py-2.5 rounded-[16px] bg-[#C92D20] hover:opacity-95 flex items-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(201,45,32,0.5)] transition-opacity',
             isContact && 'ring-2 ring-white/50'

@@ -154,6 +154,7 @@ export function DroneInspectionBand() {
               <a
                 href="#inspect"
                 data-lead-intent="inspection"
+                data-estimate-cta="inspection_section"
                 className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg bg-[#FFC700] hover:bg-[#F0B800] px-5 py-3 text-sm font-extrabold text-[#0B1B2B] tracking-[-0.01em] transition-colors shadow-[0_10px_24px_-6px_rgba(255,199,0,0.3)] tabular-nums"
               >
                 <span>Book My Free 21-Point Inspection</span>

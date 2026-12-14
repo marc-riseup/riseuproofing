@@ -233,7 +233,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </p>
 
           <div className="flex flex-wrap items-center gap-3 mb-8">
-            <Link href="/contact">
+            <Link href="/contact" data-estimate-cta="service_hero">
               <span className="inline-flex items-center gap-2 bg-[#2E9BF0] hover:bg-[#1C88DD] text-white font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl shadow-lg shadow-brand-blue/30 transition-all hover:brightness-110 active:scale-95">
                 <Icon name="clipboard-check" className="w-4 h-4" />
                 <span>Get a Free Estimate</span>

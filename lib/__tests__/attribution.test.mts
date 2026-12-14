@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getPageAttribution, submitLead, type PageAttribution } from '../ballpark.ts';
+import { getPageAttribution, submitLead, trackGoogleInquiry, type PageAttribution } from '../ballpark.ts';
 
 const SAMPLE_ATTRIBUTION: PageAttribution = {
   visitorId: 'vis_123',
@@ -39,7 +39,7 @@ function withMockBrowser(
   const conversions: Array<{ eventName: string; params?: Record<string, unknown> }> = [];
   const mockWindow = {
     __ruGetAttribution: typeof attribution === 'function' ? attribution : () => attribution,
-    __ruTrackConversion: (
+    __ruTrackGoogleEvent: (
       eventName: string,
       params?: Record<string, string | number | boolean | undefined>,
     ) => {
@@ -64,7 +64,7 @@ function withMockBrowser(
   });
 }
 
-test('submitLead forwards attribution without counting an unclassified receipt as a lead conversion', async () => {
+test('submitLead forwards attribution and reports an unclassified receipt once as a Google inquiry', async () => {
   const originalFetch = globalThis.fetch;
   let capturedBody: Record<string, unknown> | null = null;
 
@@ -89,14 +89,15 @@ test('submitLead forwards attribution without counting an unclassified receipt a
       assert.deepEqual(result, { ok: true, submissionId: 'receipt-test', status: 'received' });
       assert.ok(capturedBody);
       assert.deepEqual(capturedBody['attribution'], SAMPLE_ATTRIBUTION);
-      assert.equal(conversions.length, 0);
+      trackGoogleInquiry(result.submissionId, 'estimate');
+      assert.deepEqual(conversions, [{ eventName: 'inquiry_received', params: { form_id: 'estimate' } }]);
     });
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test('submitLead does NOT fire __ruTrackConversion on 400 or 500 errors', async () => {
+test('submitLead does not emit a Google inquiry on 400 or 500 errors', async () => {
   const originalFetch = globalThis.fetch;
 
   for (const status of [400, 500]) {

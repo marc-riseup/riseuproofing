@@ -119,6 +119,7 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
 
               <Link
                 href="/contact"
+                data-estimate-cta="mobile_menu"
                 onClick={() => setOpen(false)}
                 className="w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] bg-[#C92D20] hover:opacity-95 font-[family-name:var(--font-display)] text-xs font-extrabold uppercase tracking-[0.04em] text-[#FFFFFF] shadow-[0_8px_20px_-6px_rgba(201,45,32,0.5)] transition-opacity"
               >

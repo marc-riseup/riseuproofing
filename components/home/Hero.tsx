@@ -105,7 +105,7 @@ export function Hero({ stats }: { stats?: ReviewStats }) {
         </p>
 
         <div id="hero-ctas" className="hero__ctas">
-          <a className="hero-btn hero-btn--primary hero-btn--lg hero__cta" href="#hero-estimator">
+          <a className="hero-btn hero-btn--primary hero-btn--lg hero__cta" href="#hero-estimator" data-estimate-cta="home_hero">
             <span>Get a Free Estimate</span>
             <svg className="hero-btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 12h15m-6-6 6 6-6 6" />

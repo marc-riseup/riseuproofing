@@ -263,6 +263,7 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/contact"
+                data-estimate-cta="footer"
                 prefetch={false}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-[#C92D20] hover:opacity-95 px-4 py-2.5 font-[family-name:var(--font-display)] text-xs font-extrabold uppercase tracking-[0.04em] text-[#FFFFFF] transition-opacity"
               >

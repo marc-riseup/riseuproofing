@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Icon } from '@/components/shared/Icon';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
-import { formatPhone, getPageAttribution, isValidUsPhone } from '@/lib/ballpark';
+import { formatPhone, getPageAttribution, isValidUsPhone, trackGoogleInquiry } from '@/lib/ballpark';
 import { useLeadSubmission } from '@/lib/leadSubmission';
 import { services } from '@/lib/data/services';
 import CustomSelect from '@/components/shared/CustomSelect';
@@ -77,6 +77,7 @@ export function ContactForm() {
       const receipt = await res.json() as { ok?: boolean; submissionId?: string };
       if (!receipt.ok || !receipt.submissionId) throw new Error('We could not confirm your request was received. Please retry.');
       window.__ruTrackEvent?.('inquiry_received', { form_id: 'contact_form' });
+      trackGoogleInquiry(receipt.submissionId, 'contact_form');
       resetSubmissionKey();
       setSubmitted(true);
     } catch (err: unknown) {
@@ -134,7 +135,7 @@ export function ContactForm() {
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit}  className="space-y-4 sm:space-y-5">
+        <form onSubmit={handleSubmit} data-lead-form="contact_form" className="space-y-4 sm:space-y-5">
           {errorMessage && (
             <div
               role="alert"

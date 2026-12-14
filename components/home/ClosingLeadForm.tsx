@@ -304,6 +304,7 @@ export function ClosingLeadForm({
 
       <form
         onSubmit={handleSubmit}
+        data-lead-form={intent === 'inspection' ? 'inspection' : 'estimate'}
         noValidate
         aria-label={
           intent === 'price'

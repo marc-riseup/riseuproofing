@@ -259,15 +259,6 @@
         /* ignore */
       }
     };
-    window.__ruTrackConversion = function (eventName, params) {
-      try {
-        if (typeof window.gtag === 'function' && eventName) {
-          window.gtag('event', eventName, params || {});
-        }
-      } catch {
-        /* ignore */
-      }
-    };
 
     // ── Send helper ──────────────────────────────────────────────────────────
     function send(payload) {
@@ -316,6 +307,17 @@
     // ── Session start time & scroll state ────────────────────────────────────
     var sessionStart = Date.now();
     var reported = {};
+    var leadFormsStarted = new Set();
+
+    function trackGoogleEvent(name, params) {
+      try {
+        if (!window.__ruTrackGoogleEvent) return false;
+        window.__ruTrackGoogleEvent(name, params);
+        return true;
+      } catch {
+        return false;
+      }
+    }
 
     // ── SPA route-change tracking (Next.js App Router) ───────────────────────
     var lastPath = location.pathname;
@@ -323,6 +325,7 @@
       if (location.pathname !== lastPath) {
         lastPath = location.pathname;
         reported = {};
+        leadFormsStarted.clear();
         sessionStart = Date.now();
         send({ eventType: 'pageview' });
       }
@@ -343,6 +346,13 @@
     document.addEventListener(
       'click',
       function (e) {
+        var estimateCta = e.target.closest?.('[data-estimate-cta]');
+        if (estimateCta) {
+          trackGoogleEvent('estimate_cta_click', {
+            placement: estimateCta.getAttribute('data-estimate-cta'),
+            page_path: location.pathname,
+          });
+        }
         var el = e.target;
         // Walk up 3 levels to find meaningful element
         for (var i = 0; i < 3; i++) {
@@ -385,10 +395,10 @@
             .slice(0, 80);
           send({ eventType: 'call', label: callText || 'Phone Call', element: 'a[tel]' });
           try {
-            if (typeof window.gtag === 'function') {
+            if (typeof window.__ruTrackGoogleEvent === 'function') {
               var lt = lastTouch || {};
               var ft = firstTouch || {};
-              window.gtag('event', 'phone_click', {
+              window.__ruTrackGoogleEvent('phone_click', {
                 link_url: anchor.href || '',
                 channel_source:
                   lt.utmSource ||
@@ -489,6 +499,12 @@
       function (e) {
         var form = e.target && e.target.closest ? e.target.closest('form') : null;
         if (!form) return;
+        var leadForm = form.getAttribute('data-lead-form');
+        var isLeadField = e.target.matches('input:not([type="hidden"]):not([type="submit"]), textarea, select, button[aria-haspopup="listbox"]');
+        if (leadForm && isLeadField && !leadFormsStarted.has(leadForm) &&
+            trackGoogleEvent('lead_form_start', { form_id: leadForm, page_path: location.pathname })) {
+          leadFormsStarted.add(leadForm);
+        }
         var fid =
           form.id ||
           form.getAttribute('name') ||

@@ -365,6 +365,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
                     </p>
                     <Link
                       href="/contact"
+                      data-estimate-cta="desktop_menu"
                       prefetch={false}
                       className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFC700] hover:opacity-95 px-3.5 py-2 text-xs font-extrabold uppercase tracking-[0.04em] text-[#0B1B2B] transition-opacity shrink-0 tabular-nums"
                     >
@@ -517,6 +518,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
 
             <Link
               href="/contact"
+              data-estimate-cta="header"
               prefetch={false}
               className="hidden sm:inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] bg-[#C92D20] hover:opacity-95 px-4 py-2 font-[family-name:var(--font-display)] text-xs font-extrabold uppercase tracking-[0.04em] text-[#FFFFFF] shadow-[0_2px_4px_rgba(201,45,32,0.28),0_10px_22px_-6px_rgba(201,45,32,0.45)] transition-opacity whitespace-nowrap"
             >

@@ -11,7 +11,7 @@ import {
   prepareVisionImage,
   type PantherVisionAttachment,
 } from '@/lib/panther/vision';
-import { getPageAttribution } from '@/lib/ballpark';
+import { getPageAttribution, trackGoogleInquiry } from '@/lib/ballpark';
 import { PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 import { PantherLeadCard } from './PantherLeadCard';
 import { PantherMessageList, type UiPantherMessage } from './PantherMessageList';
@@ -242,6 +242,7 @@ export function RiseUpPantherWidget() {
       }
       if (data.requestReceived) {
         trackPanther('inquiry_received', 'RiseUp Panther Request Received');
+        trackGoogleInquiry(data.requestReceived.submissionId, 'ai_panther');
       }
 
       setMessages((prev) => [

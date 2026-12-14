@@ -57,31 +57,33 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${Archivo.variable} ${InterLocal.variable}`} data-scroll-behavior="smooth">
       <body className="antialiased">
-        {/* Google tag (gtag.js) - active on production domains only; disabled on staging, localhost, and admin */}
-        <Script id="google-tag-gtag" strategy="lazyOnload">
+        <Script id="google-tag-gtag" strategy="afterInteractive">
           {`
-            var isStagingOrDev = (
-              window.location.hostname === 'website.riseuprac.com' ||
-              window.location.hostname.indexOf('staging') !== -1 ||
-              window.location.hostname === 'localhost' ||
-              window.location.hostname === '127.0.0.1' ||
-              window.location.pathname.startsWith('/admin') ||
-              window.location.pathname.startsWith('/proposal/')
-            );
+            (function () {
+              var measurementId = 'G-82QZ88P6TK';
+              var hostname = window.location.hostname;
+              if (hostname !== 'riseuprac.com' && hostname !== 'www.riseuprac.com') return;
 
-            if (isStagingOrDev) {
-              window['ga-disable-G-82QZ88P6TK'] = true;
-            } else {
+              function isPrivatePage() {
+                var section = window.location.pathname.split('/')[1];
+                return ['admin', 'inspection', 'proposal', 'review', 'team', 'warranty'].includes(section);
+              }
+              if (isPrivatePage()) return;
+
               window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-82QZ88P6TK');
+              window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+              window.gtag('js', new Date());
+              window.gtag('config', measurementId);
+              window.__ruTrackGoogleEvent = function (eventName, params) {
+                if (isPrivatePage()) return;
+                window.gtag('event', eventName, Object.assign({}, params, { send_to: measurementId }));
+              };
 
-              var s = document.createElement('script');
-              s.async = true;
-              s.src = 'https://www.googletagmanager.com/gtag/js?id=G-82QZ88P6TK';
-              document.head.appendChild(s);
-            }
+              var script = document.createElement('script');
+              script.async = true;
+              script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+              document.head.appendChild(script);
+            })();
           `}
         </Script>
 
