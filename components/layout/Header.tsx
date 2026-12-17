@@ -6,7 +6,7 @@ import { BRAND_ASSETS } from '@/lib/branding';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
-import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER } from '@/lib/utils';
+import { navigationPath, PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER } from '@/lib/utils';
 import { SERVICES_MEGA_MENU, TOP_CITIES } from '@/lib/data/navigation';
 import { SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import type { ReviewStats } from '@/lib/reviews-server';
@@ -90,7 +90,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
   const [openMenu, setOpenMenu] = useState<'services' | 'areas' | null>(null);
   const servicesOpen = openMenu === 'services';
   const areasOpen = openMenu === 'areas';
-  const pathname = usePathname() ?? '/';
+  const pathname = navigationPath(usePathname());
   const router = useRouter();
   const navInfo = getRouteNavInfo(pathname);
 

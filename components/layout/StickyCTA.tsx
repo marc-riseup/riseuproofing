@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
-import { PHONE_HREF } from '@/lib/utils';
+import { navigationPath, PHONE_HREF } from '@/lib/utils';
 
 export function StickyCTA() {
-  const pathname = usePathname();
+  const pathname = navigationPath(usePathname());
 
   // Suppress on admin and customer portal routes
   if (

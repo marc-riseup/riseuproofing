@@ -14,3 +14,9 @@ export const COMPANY_ADDRESS = '2182 S El Camino Real, Oceanside, CA 92054';
 export const LICENSE_NUMBER = '1096492';
 export const GOOGLE_REVIEWS_URL = 'https://www.google.com/maps/place/Rise+Up+Roofing+%26+Construction';
 export const YELP_REVIEWS_URL = 'https://www.yelp.com/biz/rise-up-roofing-and-construction-oceanside-2';
+
+// Vercel can prerender the root as /index. Keep navigation identical to the
+// browser's first render, including the mobile estimate link.
+export function navigationPath(path: string | null) {
+  return !path || path === '/index' ? '/' : path;
+}

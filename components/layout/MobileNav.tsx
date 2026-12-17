@@ -7,7 +7,7 @@ import { BRAND_ASSETS, PROJEKTS_CREDITS } from '@/lib/branding';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/shared/Icon';
 import { clsx as cn } from 'clsx';
-import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER, COMPANY_ADDRESS } from '@/lib/utils';
+import { navigationPath, PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER, COMPANY_ADDRESS } from '@/lib/utils';
 import { SERVICES_NAV, TOP_CITIES } from '@/lib/data/navigation';
 import { SERVED_CITY_COUNT } from '@/lib/data/serviceAreas';
 import type { ReviewStats } from '@/lib/reviews-server';
@@ -16,7 +16,7 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
   const [open, setOpen] = useState(false);
   const [servicesExpanded, setServicesExpanded] = useState(false);
   const [areasExpanded, setAreasExpanded] = useState(false);
-  const pathname = usePathname() ?? '/';
+  const pathname = navigationPath(usePathname());
   const [prevPathname, setPrevPathname] = useState(pathname);
 
   if (prevPathname !== pathname) {

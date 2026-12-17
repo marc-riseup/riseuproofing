@@ -239,3 +239,11 @@ test('inspection offers stay free and editorial links resolve to canonical recor
     for (const item of guide.relatedServices) assert.ok(paths.has('/services/' + item.slug), item.slug);
   }
 });
+
+test('server index alias matches the public home navigation without changing nested paths', async () => {
+  const { navigationPath } = await import('../utils.ts');
+  assert.equal(navigationPath('/index'), navigationPath('/'));
+  assert.equal(navigationPath(null), '/');
+  assert.equal(navigationPath('/guides/index'), '/guides/index');
+  assert.equal(navigationPath('/services/roof-inspection'), '/services/roof-inspection');
+});
