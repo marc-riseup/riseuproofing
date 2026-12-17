@@ -1,4 +1,5 @@
-import { Fragment } from 'react';
+import { RouteLinks } from '@/components/marketing/RouteLinks';
+import { inspectionOffers, isInspectionOffer } from '@/lib/inspection-offers';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -15,6 +16,7 @@ import { FAQAccordion } from '@/components/shared/FAQAccordion';
 import { ClosingLeadForm } from '@/components/home/ClosingLeadForm';
 import type { BallparkServiceId } from '@/lib/ballpark';
 import { COMPANY_ADDRESS, LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
+import { reviewSummary } from '@/lib/review-summary';
 import { getReviewStats } from '@/lib/reviews-server';
 
 const SERVICE_TO_BALLPARK: Record<string, BallparkServiceId> = {
@@ -55,18 +57,6 @@ const SERVICE_TO_BALLPARK: Record<string, BallparkServiceId> = {
   gutters: 'construction',
 };
 
-function renderInlineRouteLinks(text: string) {
-  return text.split(/(\(\/(?:services|guides|about)\/[a-z0-9-]+\))/g).map((part, idx) => {
-    const match = /^\((\/(?:services|guides|about)\/[a-z0-9-]+)\)$/.exec(part);
-    if (!match) return part;
-    return (
-      <Fragment key={idx}>
-        (<Link href={match[1]} className="text-brand-blue hover:underline font-medium">{match[1]}</Link>)
-      </Fragment>
-    );
-  });
-}
-
 export async function generateStaticParams() {
   return getAllServiceSlugs().map((slug) => ({ slug }));
 }
@@ -102,9 +92,11 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             slug.includes(p.category.toLowerCase())
         )
   ).slice(0, 3);
-  const serviceJsonLd = buildServiceJsonLd(service, stats);
+  const serviceJsonLd = buildServiceJsonLd(service);
   const faqJsonLd = service.faqs.length > 0 ? buildFAQJsonLd(service.faqs) : null;
   const mappedService = SERVICE_TO_BALLPARK[service.slug];
+  const offerId = isInspectionOffer(service.slug) ? service.slug : undefined;
+  const offer = offerId ? inspectionOffers[offerId] : undefined;
 
   return (
     <>
@@ -142,10 +134,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </span>
                 <div>
                   <p className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
-                    24/7 Active Storm Leak Dispatch • 60–90 Min Window
+                    {offer ? 'Free roof inspection • Photos & next steps' : '24/7 Active Storm Leak Dispatch • 60–90 Min Window'}
                   </p>
                   <p className="text-[11px] sm:text-xs text-red-200/90 mt-0.5">
-                    Same-day emergency tarping, infrared thermal leak tracing &amp; insurance photo documentation
+                    {offer ? <>We respond within a few hours. Active leak? <Link href="/services/emergency-roof-leak-repair" className="underline">Get 24/7 emergency help</Link>.</> : 'Same-day emergency tarping, infrared thermal leak tracing & insurance photo documentation'}
                   </p>
                 </div>
               </div>
@@ -155,7 +147,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                   className="w-full sm:w-auto text-center px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-red-600/40 transition-all active:scale-95 flex items-center justify-center gap-2 flex-shrink-0"
                 >
                   <Icon name="phone" className="w-4 h-4" />
-                  <span>Emergency Dispatch: (760) 622-1230</span>
+                  <span>{offer ? 'Inspection Desk' : 'Emergency Dispatch'}: (760) 622-1230</span>
                 </a>
               </div>
             </div>
@@ -233,10 +225,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </p>
 
           <div className="flex flex-wrap items-center gap-3 mb-8">
-            <Link href="/contact" data-estimate-cta="service_hero">
+            <Link href={offer ? "#inspect" : "/contact"} data-estimate-cta="service_hero">
               <span className="inline-flex items-center gap-2 bg-[#2E9BF0] hover:bg-[#1C88DD] text-white font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl shadow-lg shadow-brand-blue/30 transition-all hover:brightness-110 active:scale-95">
                 <Icon name="clipboard-check" className="w-4 h-4" />
-                <span>Get a Free Estimate</span>
+                <span>{offer?.action ?? 'Get a Free Estimate'}</span>
               </span>
             </Link>
             <a href={PHONE_HREF}>
@@ -247,7 +239,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             </a>
             <Link href="/roof-financing-san-diego">
               <span className="inline-flex items-center gap-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold text-xs uppercase tracking-wider px-4 py-3.5 rounded-xl backdrop-blur-md transition-all">
-                <span>0% APR Financing Available →</span>
+                <span>Explore Roof Financing →</span>
               </span>
             </Link>
           </div>
@@ -273,7 +265,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <div className="flex items-center gap-2">
               <Icon name="star" className="w-4 h-4 text-amber-400 flex-shrink-0" />
               <span>
-                {stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0'}/5 ({stats?.totalCount || 9} Verified Reviews)
+                {reviewSummary(stats)}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -352,7 +344,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             />
             <div className="space-y-4 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-8">
               {service.detailedOverview.paragraphs.map((para, i) => (
-                <p key={i}>{renderInlineRouteLinks(para)}</p>
+                <p key={i}><RouteLinks text={para} /></p>
               ))}
             </div>
 
@@ -365,7 +357,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                       <span>{item.title}</span>
                     </h3>
                     <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                      {item.description}
+                      <RouteLinks text={item.description} />
                     </p>
                   </div>
                 ))}
@@ -535,19 +527,19 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             {/* Left: Range + Duration */}
             <div className="lg:col-span-3 space-y-5">
               <SectionHeading
-                label="Investment Preview"
-                title={`Typical ${service.name} Investment Range`}
-                subtitle="Transparent San Diego market pricing based on real project data. Your exact quote depends on scope, materials, and access."
+                label={offer ? 'Inspection & Documents' : 'Investment Preview'}
+                title={offer ? offer.label : `Typical ${service.name} Investment Range`}
+                subtitle={offer ? offer.detail : 'Transparent San Diego market pricing based on real project data. Your exact quote depends on scope, materials, and access.'}
                 centered={false}
               />
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex-1 min-w-[140px] rounded-2xl bg-white border border-slate-200 shadow-xs p-5 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">Starting From</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">{offer ? 'Inspection' : 'Starting From'}</p>
                   <p className="text-3xl font-extrabold text-[var(--text-primary)]">{service.investmentRange.low}</p>
                 </div>
                 <div className="text-2xl font-bold text-[var(--text-muted)]">—</div>
                 <div className="flex-1 min-w-[140px] rounded-2xl bg-white border border-slate-200 shadow-xs p-5 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">Up To</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">{offer?.secondLabel ?? 'Up To'}</p>
                   <p className="text-3xl font-extrabold text-brand-blue">{service.investmentRange.high}</p>
                 </div>
                 {service.typicalDuration && (
@@ -571,15 +563,15 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-white/60">Flexible Payment</p>
-                  <p className="text-base font-extrabold text-white">0% APR Financing Available</p>
+                  <p className="text-base font-extrabold text-white">Roof Financing Options</p>
                 </div>
               </div>
               <ul className="space-y-2.5">
                 {[
-                  '$0 down, zero interest options',
-                  'Same-as-cash 12–18 month plans',
-                  'Low monthly rate longer terms',
-                  'Approval in minutes — not days',
+                  'Compare down payments',
+                  'Ask about current rates',
+                  'Review the total cost over time',
+                  'Terms subject to lender approval',
                 ].map((point) => (
                   <li key={point} className="flex items-center gap-2 text-xs text-white/80">
                     <Icon name="check-circle" className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
@@ -746,16 +738,15 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         id="estimate"
         className="py-16 sm:py-20 bg-[#0B1B2B] text-white border-t border-white/12 scroll-mt-24"
       >
+        <span id="inspect" className="block scroll-mt-24" aria-hidden="true" />
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
               <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-[1.08] text-white">
-                Get Your Written {service.name} Estimate
+                {offer?.action ?? `Get Your Written ${service.name} Estimate`}
               </h2>
               <p className="mt-3.5 text-base text-[#C8DDF0] leading-relaxed">
-                {service.slug === 'roof-inspection'
-                  ? 'Book your $650 certified C-39 + Class B photo-documented inspection (credited 100% toward roof replacement or repair) or request a complimentary ballpark repair quote.'
-                  : 'See your instant San Diego ballpark range or book a free 21-point inspection with a licensed Rise Up estimator.'}
+                {offer?.detail ?? 'See your instant San Diego ballpark range or book a free roof inspection with a licensed Rise Up estimator.'}
               </p>
 
               <div className="mt-7 py-5 border-y border-white/14">
@@ -782,11 +773,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               <ClosingLeadForm
                 defaultService={mappedService}
                 leadSourceDetail={`Service Page (${service.name})`}
-                inspectionLabel={
-                  service.slug === 'roof-inspection'
-                    ? 'Book $650 Certified Inspection'
-                    : undefined
-                }
+                initialInspection={offerId}
               />
             </div>
           </div>

@@ -241,7 +241,6 @@ export function RiseUpPantherWidget() {
         setShowLeadCard(true);
       }
       if (data.requestReceived) {
-        trackPanther('inquiry_received', 'RiseUp Panther Request Received');
         trackGoogleInquiry(data.requestReceived.submissionId, 'ai_panther');
       }
 
@@ -387,7 +386,6 @@ export function RiseUpPantherWidget() {
               onSuccess={(captured) => {
                 void recording.refresh().catch(() => undefined);
                 setShowLeadCard(false);
-                trackPanther('inquiry_received', 'RiseUp Panther Request Received');
                 setMessages((prev) => [
                   ...prev,
                   {

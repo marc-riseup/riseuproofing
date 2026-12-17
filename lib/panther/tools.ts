@@ -386,7 +386,7 @@ export async function executePantherTool(
       resultJson: JSON.stringify({
         served: true,
         ...card,
-        note: 'Final price confirmed at your free 21-point drone & roof inspection.',
+        note: 'Final price confirmed at your free drone & roof inspection.',
       }),
       ballparkCard: card,
     };

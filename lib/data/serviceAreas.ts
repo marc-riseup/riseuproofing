@@ -18,7 +18,7 @@ export const serviceAreas: ServiceArea[] = [
     name: 'San Diego',
     county: 'San Diego',
     seoTitle: 'San Diego City Roofers | Coastal & Metro | Rise Up',
-    seoDescription: '5-star San Diego roofing contractor. Concrete tile relay, shingle replacement, 24/7 leak repairs & solar roofing with 25-yr warranties. Free estimates.',
+    seoDescription: 'Licensed San Diego roofing contractor. Concrete tile relay, shingle replacement, 24/7 leak repairs & solar roofing with 25-yr warranties. Free estimates.',
     h1: 'Premier Roofing Contractor in San Diego, CA',
     intro: 'From coastal bungalows in Pacific Beach and Point Loma to mid-century ranch homes in Clairemont and Mission Hills, San Diego properties face diverse microclimates—salt-laden marine layers along the bays, canyon Santa Ana gusts, and intense inland UV exposure. Rise Up Roofing & Construction delivers master-grade residential and commercial roofing, 24/7 emergency leak repair, dual-ply tile underlayment relays, solar detach-and-reset, and custom home additions across the City of San Diego. We handle 100% of City of San Diego Development Services Department permitting, California Title 24 Cool Roof compliance, and HOA architectural submittals—backed by California License #1096492, Owens Corning Preferred status, and up to 25-year manufacturer warranties.',
     neighborhoods: ['Pacific Beach', 'La Jolla', 'North Park', 'Point Loma', 'Ocean Beach', 'Clairemont', 'Mira Mesa', 'Fairbanks Ranch', 'Mission Hills', 'Downtown San Diego', 'Hillcrest', 'Tierrasanta', 'Del Cerro', 'Mission Valley'],
@@ -37,7 +37,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: 'What roof financing options are available in San Diego?',
-        answer: 'We provide flexible roof financing in San Diego with zero-down payment options, low monthly installments starting at $299/month, and terms up to 15 years. Whether you need an emergency repair or a complete roof replacement, our quick pre-approval process ensures your home is protected without upfront financial strain.',
+        answer: 'Ask us for a free inspection and an itemized estimate. You can compare monthly payment examples and check current terms with the lender. Financing depends on approval.',
       },
       {
         question: 'How does San Diego’s coastal climate impact roof longevity?',
@@ -209,7 +209,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: 'How quickly can you provide a roof estimate in Carlsbad?',
-        answer: 'Because our Oceanside dispatch yard sits minutes north on El Camino Real, we schedule same-day or next-day 4K drone and attic inspections across all Carlsbad ZIPs (92008–92011) with itemized pricing within 24 hours.',
+        answer: 'We respond to routine Carlsbad requests within a few hours. We’ll confirm a time for your free inspection and discuss the scope before providing an itemized estimate.',
       },
     ],
   },
@@ -283,7 +283,7 @@ export const serviceAreas: ServiceArea[] = [
     county: 'San Diego',
     seoTitle: 'Escondido Roofers | Cool Roof & Tile Relay | CSLB #1096492',
     seoDescription: 'Licensed Escondido roofing contractor (92025–92029) & Chamber member. Title 24 cool shingles, tile relays, commercial TPO & 25-yr warranties. Free quote.',
-    h1: 'Top-Rated Roofing Contractor in Escondido, CA',
+    h1: 'Residential & Commercial Roofing in Escondido, CA',
     intro: 'As an active member of the Escondido Chamber of Commerce, Rise Up Roofing & Construction is dedicated to protecting homes, agricultural facilities, and commercial buildings throughout inland North County. Inland valley temperatures in Escondido can surge past 100°F during peak summer months, placing intense thermal stress on roof membranes and drying out asphalt shingles twice as fast as coastal properties. We engineer high-albedo cool roofs, commercial TPO systems, silicone coatings, and dual-layer tile systems designed to withstand extreme thermal expansion.',
     neighborhoods: ['Historic Downtown Escondido', 'Felicita', 'Del Lago', 'Midway', 'East Grove', 'Country Club', 'Kit Carson Park', 'Hidden Meadows', 'North Broadway', 'Eureka Springs'],
     faqs: [
@@ -348,7 +348,7 @@ export const serviceAreas: ServiceArea[] = [
     seoTitle: 'Vista CA Roofers | Tile Relay & Shingles | CSLB #1096492',
     seoDescription: 'Vista roofing contractor (92081, 92083, 92084) minutes from our Oceanside HQ. 25-yr synthetic tile relays, cool shingles & 24/7 leak repair. Free quote.',
     h1: 'Premier Roofing Contractor & Roof Repair in Vista, CA',
-    intro: 'Searching for a trusted, 5-star Vista roofing company? Located just minutes away in adjacent Oceanside, Rise Up Roofing & Construction delivers master-grade residential and commercial roofing across Vista, CA. From tile roof relayments in Shadowridge and rural agricultural reroofs in Buena Creek to commercial flat roofs across the Vista Business Park, our licensed C-39 and Class B builders provide rapid leak triage, Title 24 cool-roof shingles, and comprehensive 25-year manufacturer warranties.',
+    intro: 'Searching for a local Vista roofing company? Located just minutes away in adjacent Oceanside, Rise Up Roofing & Construction delivers master-grade residential and commercial roofing across Vista, CA. From tile roof relayments in Shadowridge and rural agricultural reroofs in Buena Creek to commercial flat roofs across the Vista Business Park, our licensed C-39 and Class B builders provide rapid leak triage, Title 24 cool-roof shingles, and comprehensive 25-year manufacturer warranties.',
     neighborhoods: ['Shadowridge', 'Buena Creek', 'Breeze Hill', 'Foothill', 'Pechstein Reservoir', 'Vista Way', 'Olive', 'Lake San Marcos Border', 'Historic Downtown Vista'],
     faqs: [
       {
@@ -766,7 +766,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
             "question": "What financing options do you offer La Mesa homeowners?",
-            "answer": "We offer flexible zero-down roof financing plans with affordable monthly payments starting at $299/mo and terms up to 15 years."
+            "answer": "Ask us about current financing options. The lender confirms eligibility, rates, down payment and monthly payments."
       },
       {
             "question": "How long does a roof replacement take in La Mesa?",
@@ -801,8 +801,8 @@ export const serviceAreas: ServiceArea[] = [
         answer: "Yes. Our licensed C-39 and Class B crew detaches existing solar panels, replaces underlying roof flashings with waterproof stanchions, and remounts the array without voiding roof warranties.",
       },
       {
-        question: "Do you pull City of Chula Vista permits and offer zero-down financing?",
-        answer: "Yes. We manage all City of Chula Vista Development Services permits, bare-deck inspections, and offer flexible 0% APR or low monthly roof financing for South Bay homeowners.",
+        question: "Do you handle Chula Vista permits and offer financing?",
+        answer: "We manage City of Chula Vista permits and coordinate inspections. Ask us about financing options and confirm terms with your lender.",
       },
     ],
   },
@@ -906,7 +906,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
         question: "Do you manage City of Santee building permits and offer financing?",
-        answer: "Yes. We pull all City of Santee Development Services reroof permits, coordinate bare-deck and final cool-roof inspections, and offer zero-down monthly financing options—call (760) 622-1230 for a free itemized quote.",
+        answer: "Yes. We pull all City of Santee Development Services reroof permits, coordinate bare-deck and final cool-roof inspections, and can discuss payment options—call (760) 622-1230 for a free itemized quote.",
       },
     ],
   },
@@ -974,7 +974,7 @@ export const serviceAreas: ServiceArea[] = [
       },
       {
             "question": "Can I finance my roof replacement in Spring Valley?",
-            "answer": "Yes, we offer zero-down financing options with affordable monthly payments starting at $299/mo."
+            "answer": "We can discuss financing once you have a project estimate. The lender confirms eligibility and available terms."
       },
       {
             "question": "How quickly can you start a roofing project in Spring Valley?",

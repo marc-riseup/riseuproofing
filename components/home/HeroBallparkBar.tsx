@@ -266,7 +266,7 @@ export function HeroBallparkBar() {
               {svcLabel} · {szLabel} · ZIP {zip} · Est. {usd(low)} to {usd(high)}
             </p>
             <p className="est__talk">
-              Your request has been received. Rise Up will review your inquiry and follow up. Need immediate dispatch? Call{' '}
+              Your request has been received. We’ll respond within a few hours. Need immediate dispatch? Call{' '}
               <a className="est__tel-link" href={PHONE_HREF}>
                 {PHONE_NUMBER}
               </a>
@@ -467,7 +467,7 @@ export function HeroBallparkBar() {
                 </div>
                 <p className="est__note">
                   Includes tear-off, coastal underlayment &amp; cleanup. Final itemized quote
-                  confirmed at your free 21-point inspection.
+                  confirmed at your free inspection.
                 </p>
               </div>
 

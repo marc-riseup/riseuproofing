@@ -1,3 +1,4 @@
+import { RouteLinks } from '@/components/marketing/RouteLinks';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -9,6 +10,7 @@ import { Section } from '@/components/shared/Container';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
 import { FAQAccordion } from '@/components/shared/FAQAccordion';
 import { COMPANY_NAME, PHONE_NUMBER, PHONE_HREF, LICENSE_NUMBER } from '@/lib/utils';
+import { reviewsForCity, reviewSummary } from '@/lib/review-summary';
 import { getReviewStats, getPublicReviews } from '@/lib/reviews-server';
 
 export async function generateStaticParams() {
@@ -36,11 +38,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
 
   const [stats, allReviews] = await Promise.all([getReviewStats(), getPublicReviews()]);
 
-  const localReviews = allReviews.filter(
-    (r) =>
-      r.location.toLowerCase().includes(area.name.toLowerCase()) ||
-      (r.neighborhood && r.neighborhood.toLowerCase().includes(area.name.toLowerCase()))
-  );
+  const localReviews = reviewsForCity(allReviews, area.name);
   const displayReviews = localReviews.length > 0 ? localReviews : allReviews.slice(0, 2);
 
   const faqs = area.faqs || [];
@@ -52,7 +50,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
     '@id': `https://riseuprac.com/service-area/${area.slug}#service`,
     name: `Roofing & Construction Services in ${area.name}, CA`,
     url: `https://riseuprac.com/service-area/${area.slug}`,
-    provider: buildOrganizationRef(stats),
+    provider: buildOrganizationRef(),
     areaServed: {
       '@type': area.isCountyHub ? 'AdministrativeArea' : 'City',
       name: area.name,
@@ -90,7 +88,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 border border-amber-500/20 text-amber-900">
               <Icon name="star" className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
               <span>
-                {(stats?.googleRating || 5.0).toFixed(1)}/5.0 Google Rating ({stats?.totalCount || 9} Verified Reviews)
+                {reviewSummary(stats)}
               </span>
             </div>
           </div>
@@ -100,7 +98,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </h1>
 
           <p className="text-sm sm:text-base text-[var(--text-secondary)] mb-8 leading-relaxed">
-            {area.intro || (
+            {area.intro ? <RouteLinks text={area.intro} /> : (
               <>
                 {COMPANY_NAME} is proud to serve homeowners and commercial property managers in {area.name}, {area.county} County. 
                 Whether you need a complete roof replacement, tile relay with 2-ply underlayment, emergency leak detection, or general construction repairs, our licensed team delivers master craftsmanship backed by 25-year manufacturer warranties.
@@ -165,7 +163,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                 With California Contractor&apos;s License #{LICENSE_NUMBER}, we are fully licensed, bonded, and insured for both roofing (C-39) and general construction (B). As an Owens Corning Preferred Contractor, we install roofing systems to exact manufacturer specifications, ensuring full warranty protection and peerless build quality.
               </p>
               <p>
-                Every roofing installation in {area.name} is engineered to meet or exceed California Title 24 Cool Roof energy efficiency mandates, Class A fire-retardant standards, and local municipal wind resistance requirements. Our project coordination team manages the complete building permit process from initial submission through final municipal sign-off, giving you complete peace of mind.
+                Every roofing installation in {area.name} is engineered to meet or exceed California Title 24 Cool Roof energy efficiency mandates, Class A fire-retardant standards, and local municipal wind resistance requirements. Our project coordination team manages the complete building permit process from initial submission through final municipal sign-off.
               </p>
               <p>
                 From premium synthetic felt underlayment relays on classic concrete tile roofs to complete Owens Corning architectural shingle replacements and commercial flat roof membranes, we back our work with non-prorated manufacturer warranties and Rise Up&apos;s ironclad workmanship guarantee. We also offer certified solar detach-and-reset services so your solar investment remains protected throughout your roof project.
@@ -177,15 +175,15 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           <div className="mb-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-blue">Local Proof</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-blue">{localReviews.length ? 'Local Proof' : 'Customer Feedback'}</span>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)]">
-                  Verified Client Reviews in {area.name}{area.isCountyHub ? '' : ` & ${area.county} County`}
+                  {localReviews.length ? `Customer Reviews in ${area.name}` : 'Customer Reviews Across Our Service Area'}
                 </h2>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs font-bold w-fit">
                 <Icon name="star" className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 <span>
-                  {(stats?.googleRating || 5.0).toFixed(1)} / 5.0 Star Rated ({stats?.totalCount || 9} Verified Reviews)
+                  {reviewSummary(stats)}
                 </span>
               </div>
             </div>
@@ -216,13 +214,13 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
                         <p className="text-[11px] text-[var(--text-muted)]">{review.location}</p>
                       </div>
                       <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        Verified Google Review
+                        Customer Review
                       </span>
                     </div>
                     {review.ownerReply && (
                       <div className="mt-3 p-3 bg-slate-50/80 rounded-xl border border-slate-200/60 text-[11px] text-slate-600">
                         <p className="font-bold text-slate-800 mb-0.5 flex items-center gap-1.5">
-                          <span>Owner Response (Edith):</span>
+                          <span>Owner Response</span>
                         </p>
                         <p className="line-clamp-3">{review.ownerReply}</p>
                       </div>

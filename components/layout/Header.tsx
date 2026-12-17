@@ -181,8 +181,8 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
     }, 150);
   };
 
-  const ratingLabel = stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0';
-  const reviewCount = Math.max(stats?.totalCount ?? 9, 9);
+  const ratingLabel = stats?.totalCount ? stats.averageRating.toFixed(1) : 'Reviews';
+  const reviewCount = stats?.totalCount ?? 0;
 
   return (
     <header className="fixed top-0 inset-x-0 z-50">
@@ -215,7 +215,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
               <Icon name="star" className="w-3.5 h-3.5 text-[#FFC700] fill-[#FFC700] shrink-0" />
               <span className="font-extrabold">{ratingLabel}</span>
               <span className="hidden sm:inline text-[#C8DDF0] font-medium">
-                ({reviewCount}+ Verified Reviews)
+                {reviewCount ? `(${reviewCount} Customer Reviews)` : 'Read reviews'}
               </span>
             </Link>
 
@@ -369,7 +369,7 @@ export function Header({ stats }: { stats?: ReviewStats } = {}) {
                       prefetch={false}
                       className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFC700] hover:opacity-95 px-3.5 py-2 text-xs font-extrabold uppercase tracking-[0.04em] text-[#0B1B2B] transition-opacity shrink-0 tabular-nums"
                     >
-                      <span>Book Free 21-Point Inspection</span>
+                      <span>Book Free Inspection</span>
                       <Icon name="arrow-right" className="w-3.5 h-3.5" />
                     </Link>
                   </div>

@@ -1,3 +1,4 @@
+import { RouteLinks } from '@/components/marketing/RouteLinks';
 import { Icon } from '@/components/shared/Icon';
 import { cn } from '@/lib/utils';
 
@@ -32,7 +33,7 @@ export function FAQAccordion({ items, className }: FAQAccordionProps) {
             </div>
           </summary>
           <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm leading-relaxed border-t text-[var(--text-secondary)] border-slate-100">
-            <p className="pt-4">{item.answer}</p>
+            <p className="pt-4"><RouteLinks text={item.answer} /></p>
           </div>
         </details>
       ))}

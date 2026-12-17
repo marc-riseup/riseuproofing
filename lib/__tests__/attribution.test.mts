@@ -143,3 +143,37 @@ test('getPageAttribution safely returns undefined when window or helper throws',
     },
   );
 });
+
+test('an inspection retry carries the chosen request and emits one anonymous receipt per channel', async () => {
+  const originalFetch = globalThis.fetch;
+  const payloads: Record<string, unknown>[] = [];
+  globalThis.fetch = async (_input, init) => {
+    payloads.push(JSON.parse(String(init?.body)));
+    return Response.json({ ok: true, submissionId: 'replayed', status: 'received' });
+  };
+  try {
+    await withMockBrowser(SAMPLE_ATTRIBUTION, async (conversions) => {
+      const events: unknown[] = [];
+      Object.assign(window, { __ruTrackEvent: (...args: unknown[]) => events.push(args) });
+      const input = { name: 'Test', phone: '7605550100', service: 'repair', zip: '92054',
+        formType: 'inspection', leadSource: 'website_inspection', submissionKey: 'same-key',
+        low: 0, high: 0, inspectionType: 'Roof certificate', inspectionId: 'roof-certification' as const };
+      await submitLead(input);
+      await submitLead(input);
+      assert.equal(payloads.length, 2);
+      assert.deepEqual(payloads[0], payloads[1]);
+      assert.equal(payloads[0].serviceType, 'Roof certificate');
+      assert.equal(payloads[0].service_type, 'roof-certification');
+      assert.equal(payloads[0].estimated_value, undefined);
+      assert.doesNotMatch(String(payloads[0].notes), /Calculated Ballpark/);
+      assert.deepEqual(events, [['inquiry_received', { form_id: 'inspection' }]]);
+      assert.deepEqual(conversions, [{ eventName: 'inquiry_received', params: { form_id: 'inspection' } }]);
+      Object.assign(window, { __ruTrackEvent: () => { throw Error('blocked'); } });
+      trackGoogleInquiry('another', 'ai_panther');
+      trackGoogleInquiry('another', 'ai_panther');
+      assert.equal(conversions.length, 2);
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -1,5 +1,7 @@
 'use client';
 
+import { inspectionOffers, inspectionOptions, type InspectionOfferId } from '@/lib/inspection-offers';
+
 import { useEffect, useId, useRef, useState } from 'react';
 import { checkZip, zipMessage } from '@/lib/zip';
 import {
@@ -35,17 +37,20 @@ export interface ClosingLeadFormProps {
   defaultService?: BallparkServiceId;
   defaultCityLabel?: string;
   leadSourceDetail?: string;
-  inspectionLabel?: string;
+  initialInspection?: InspectionOfferId;
 }
 
 export function ClosingLeadForm({
   defaultService,
   defaultCityLabel,
   leadSourceDetail,
-  inspectionLabel = 'Book Free 21-Point Inspection',
+  initialInspection,
 }: ClosingLeadFormProps = {}) {
   const id = useId();
-  const [intent, setIntent] = useState<LeadIntent>('price');
+  const [intent, setIntent] = useState<LeadIntent>(initialInspection ? 'inspection' : 'price');
+  const [offerId, setOfferId] = useState<InspectionOfferId>(initialInspection ?? (defaultService === 'flat' ? 'commercial-roof-inspection' : 'roof-inspection'));
+  const { label: inspectionType, action: inspectionLabel } = inspectionOffers[offerId];
+  const inspecting = intent === 'inspection';
   const [service, setService] = useState<BallparkServiceId | ''>(defaultService ?? '');
   const [size, setSize] = useState<HomeSizeId | ''>('');
   const [name, setName] = useState('');
@@ -120,8 +125,8 @@ export function ClosingLeadForm({
   const emailOk = !email.trim() || isValidEmail(email);
 
   const missingFields: string[] = [];
-  if (!service) missingFields.push('a service');
-  if (!size) missingFields.push('your home size');
+  if (!inspecting && !service) missingFields.push('a service');
+  if (!size) missingFields.push('the approximate property size');
   if (!nameOk) missingFields.push('your full name');
   if (!phoneOk) missingFields.push('a valid 10-digit US phone number');
   if (!zipOk) {
@@ -151,11 +156,11 @@ export function ClosingLeadForm({
     setSubmitting(true);
     try {
       const city = zipCheck.state === 'served' ? zipCheck.city : null;
-      const range = await getBallpark({ service, size, zip });
+      const range = intent === 'inspection' ? { low: 0, high: 0, monthly: 0 } : await getBallpark({ service, size, zip });
 
       await submitLead({
         submissionKey: submissionKey(),
-        service,
+        service: inspecting ? (offerId === 'commercial-roof-inspection' ? 'flat' : 'repair') : service,
         size,
         zip,
         city,
@@ -165,14 +170,13 @@ export function ClosingLeadForm({
         low: range.low,
         high: range.high,
         monthly: range.monthly,
-        formType: 'estimate',
+        formType: intent === 'inspection' ? 'inspection' : 'estimate',
         leadSource: intent === 'inspection' ? 'website_inspection' : 'website_estimate',
-        leadSourceDetail:
-          leadSourceDetail ??
-          (intent === 'inspection'
-            ? '21-Point Roof Inspection Request'
-            : 'Closing Written Estimate & Ballpark Form'),
-
+        inspectionType: inspecting ? inspectionType : undefined,
+        inspectionId: inspecting ? offerId : undefined,
+        leadSourceDetail: inspecting
+          ? [inspectionType, leadSourceDetail].filter(Boolean).join(' · ')
+          : leadSourceDetail ?? 'Closing Written Estimate & Ballpark Form',
       });
 
       resetSubmissionKey();
@@ -210,24 +214,24 @@ export function ClosingLeadForm({
           <div>
             <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#0B1B2B]">
               {intent === 'inspection'
-                ? 'Inspection Request Received'
+                ? `${inspectionType} request received`
                 : `Your ${defaultCityLabel ?? 'San Diego'} Ballpark Is Ready`}
             </p>
             <p className="text-xs sm:text-sm text-[#233B53]">
-              Your request has been received. Rise Up will review your inquiry and follow up.
+              Your request has been received. We’ll respond within a few hours.
             </p>
           </div>
         </div>
 
         <div className="py-6 border-b border-[#0B1B2B]/12 tabular-nums">
           <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#3E5871]">
-            Estimated Ballpark Range{done.city ? ` · ${done.city}, CA` : ''}
+            {intent === 'inspection' ? 'Site visit' : 'Estimated Ballpark Range'}{done.city ? ` · ${done.city}, CA` : ''}
           </p>
           <p className="mt-1.5 font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#0B1B2B]">
-            {usd(done.low)} – {usd(done.high)}
+            {intent === 'inspection' ? 'Free inspection' : `${usd(done.low)} – ${usd(done.high)}`}
           </p>
           <p className="mt-1.5 text-sm font-semibold text-[#233B53]">
-            Estimated monthly financing from <strong className="text-[#0B1B2B]">{usd(done.monthly)}/mo</strong> ($0 down options available · confirmed at your free 21-point inspection).
+            {intent === 'inspection' ? 'We’ll confirm your appointment and discuss any separate paperwork or repairs before you decide.' : <>Illustrative monthly payment <strong className="text-[#0B1B2B]">{usd(done.monthly)}/mo</strong>. Rates and terms depend on lender approval.</>}
           </p>
         </div>
 
@@ -367,23 +371,37 @@ export function ClosingLeadForm({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <HeroDropdown
-            id={`${id}-service`}
-            label="Service"
-            placeholder="Choose a service"
-            defaultIcon="house"
-            value={service}
-            options={BALLPARK_SERVICES}
-            invalid={touched && !service}
-            cellClassName="field lead__field-dd"
-            variant="field"
-            onChange={(val) => setService(val)}
-          />
+          {inspecting ? (
+            <HeroDropdown
+              id={`${id}-inspection`}
+              label="Request"
+              placeholder="Choose a request"
+              defaultIcon="shield"
+              value={offerId}
+              options={inspectionOptions}
+              cellClassName="field lead__field-dd"
+              variant="field"
+              onChange={setOfferId}
+            />
+          ) : (
+            <HeroDropdown
+              id={`${id}-service`}
+              label="Service"
+              placeholder="Choose a service"
+              defaultIcon="house"
+              value={service}
+              options={BALLPARK_SERVICES}
+              invalid={touched && !service}
+              cellClassName="field lead__field-dd"
+              variant="field"
+              onChange={(val) => setService(val)}
+            />
+          )}
 
           <HeroDropdown
             id={`${id}-size`}
-            label="Home Size"
-            placeholder="Choose home size"
+            label={inspecting ? 'Property Size' : 'Home Size'}
+            placeholder={inspecting ? 'Approximate size' : 'Choose home size'}
             defaultIcon="ruler"
             value={size}
             options={HOME_SIZES}
@@ -538,7 +556,7 @@ export function ClosingLeadForm({
             {submitting
               ? 'Sending request...'
               : intent === 'inspection'
-                  ? 'Book My Free 21-Point Inspection'
+                  ? inspectionLabel
                   : 'Calculate My Ballpark & Request Written Scope'}
           </span>
           <Icon name="arrow-right" className="w-4 h-4 shrink-0" />

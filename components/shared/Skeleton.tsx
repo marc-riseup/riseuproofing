@@ -86,7 +86,7 @@ export function WebsiteHeroSkeleton() {
               { val: '25-Year', sub: 'Non-Prorated' },
               { val: '#1096492', sub: 'Licensed & Insured' },
               { val: '15+ Yrs', sub: 'San Diego Trade' },
-              { val: '5.0 ★', sub: 'Google Reviews' },
+              { val: '★', sub: 'Customer Reviews' },
             ].map((_, idx) => (
               <div key={idx} className="p-3 rounded-xl bg-slate-900/60 border border-white/5 space-y-1.5">
                 <Skeleton className="w-16 h-5" />

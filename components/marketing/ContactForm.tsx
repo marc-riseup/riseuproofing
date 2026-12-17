@@ -75,8 +75,7 @@ export function ContactForm() {
         );
       }
       const receipt = await res.json() as { ok?: boolean; submissionId?: string };
-      if (!receipt.ok || !receipt.submissionId) throw new Error('We could not confirm your request was received. Please retry.');
-      window.__ruTrackEvent?.('inquiry_received', { form_id: 'contact_form' });
+      if (!receipt.ok || typeof receipt.submissionId !== 'string' || !receipt.submissionId.trim()) throw new Error('We could not confirm your request was received. Please retry.');
       trackGoogleInquiry(receipt.submissionId, 'contact_form');
       resetSubmissionKey();
       setSubmitted(true);
@@ -105,7 +104,7 @@ export function ContactForm() {
             Request Received!
           </h2>
           <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto mb-6 leading-relaxed">
-            Thank you! Your request has been received. Rise Up will review your inquiry and follow up.
+            Thank you! Your request has been received. We’ll respond within a few hours.
           </p>
           <div className="glass-chip rounded-2xl p-4 mb-6 text-left max-w-md mx-auto">
             <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">

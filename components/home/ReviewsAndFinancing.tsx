@@ -44,7 +44,7 @@ function selectEditorialReviews(list: EnrichedReview[]): EnrichedReview[] {
   const used = new Set<string>();
 
   for (const name of preferredAuthors) {
-    const match = list.find((r) => r.author.toLowerCase() === name.toLowerCase() && r.rating >= 5);
+    const match = list.find((r) => r.author.toLowerCase() === name.toLowerCase());
     if (match) {
       picked.push(match);
       used.add(match.author.toLowerCase());
@@ -53,7 +53,7 @@ function selectEditorialReviews(list: EnrichedReview[]): EnrichedReview[] {
 
   for (const r of list) {
     if (picked.length >= 4) break;
-    if (!used.has(r.author.toLowerCase()) && r.rating >= 5 && r.text.length >= 60) {
+    if (!used.has(r.author.toLowerCase()) && r.text.length >= 60) {
       picked.push(r);
       used.add(r.author.toLowerCase());
     }
@@ -81,7 +81,7 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
   const featured = selectEditorialReviews(initialReviews);
   const leadReview = featured[0];
   const supportingReviews = featured.slice(1, 4);
-  const ratingText = (stats.averageRating || 5.0).toFixed(1);
+  const ratingText = stats.averageRating.toFixed(1);
 
   return (
     <section
@@ -92,11 +92,13 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-9 sm:pb-11 border-b border-[#4A3F31]/16">
           <div className="max-w-[70ch]">
             <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] text-[#0B1B2B] tabular-nums">
-              5-Star Rated by San Diego &amp; North County Property Owners
+              Reviews from San Diego &amp; North County Property Owners
             </h2>
             <p className="mt-3.5 text-base sm:text-lg text-[#4A3F31] leading-relaxed max-w-[65ch] tabular-nums">
-              Rated <strong className="font-bold text-[#0B1B2B]">{ratingText} out of 5.0</strong> across{' '}
-              <strong className="font-bold text-[#0B1B2B]">{stats.totalCount}+ verified reviews</strong>—personally overseen by owners Edith &amp; Luis.
+              {stats.totalCount ? (
+                <>Rated <strong className="font-bold text-[#0B1B2B]">{ratingText} out of 5</strong> across{' '}
+                <strong className="font-bold text-[#0B1B2B]">{stats.totalCount} published customer reviews</strong>.</>
+              ) : 'Read customer experiences with our roofing and construction work.'}
             </p>
           </div>
 
@@ -126,7 +128,7 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
                   </div>
 
                   <span className="text-xs font-semibold text-[#4A3F31] tabular-nums">
-                    {leadReview.projectType || 'Verified Google Review'}
+                    {leadReview.projectType || 'Customer Review'}
                     {leadReview.date ? ` · ${leadReview.date}` : ''}
                   </span>
                 </div>
@@ -182,7 +184,7 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-[#0B1B2B] hover:text-[#4A3F31] underline underline-offset-4"
               >
-                <span>Google ({ratingText})</span>
+                <span>Google Reviews</span>
                 <Icon name="external-link" className="w-3.5 h-3.5" />
               </a>
               <a
@@ -215,7 +217,7 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
             </div>
           </div>
 
-          {/* Right 5 Cols: Visual Coastal Estate 25-Year Warranty & $0 Down Financing Card */}
+          {/* Right 5 Cols: Visual Coastal Estate Warranty & Financing Card */}
           <aside className="lg:col-span-5 bg-[#FFFFFF] border border-[#4A3F31]/20 overflow-hidden shadow-[0_18px_40px_-14px_rgba(74,63,49,0.14)]">
             <picture className="block w-full border-b border-[#0B1B2B]/12 bg-[#E5EFF7]">
               <source
@@ -252,7 +254,7 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
                 />
                 <div>
                   <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-[-0.02em] leading-tight text-[#0B1B2B] tabular-nums">
-                    $0 Down Financing &amp; 25-Year Warranty
+                    Roof Financing &amp; Warranty
                   </h3>
                   <p className="mt-1 text-xs text-[#4A3F31] tabular-nums">
                     Owens Corning Preferred Contractor #247226
@@ -264,19 +266,19 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
                 <div className="py-3.5 pr-4 border-b border-r border-[#0B1B2B]/12">
                   <dt className="text-xs font-semibold text-[#4A3F31]">Upfront</dt>
                   <dd className="mt-0.5 text-sm sm:text-base font-extrabold text-[#0B1B2B]">
-                    $0 Down
+                    Ask us
                   </dd>
                 </div>
                 <div className="py-3.5 pl-4 border-b border-[#0B1B2B]/12">
-                  <dt className="text-xs font-semibold text-[#4A3F31]">Promo Interest</dt>
+                  <dt className="text-xs font-semibold text-[#4A3F31]">Interest rate</dt>
                   <dd className="mt-0.5 text-sm sm:text-base font-extrabold text-[#0B1B2B]">
-                    0% APR Plans
+                    Check terms
                   </dd>
                 </div>
                 <div className="py-3.5 pr-4 border-r border-[#0B1B2B]/12">
-                  <dt className="text-xs font-semibold text-[#4A3F31]">Monthly (OAC)</dt>
+                  <dt className="text-xs font-semibold text-[#4A3F31]">Monthly cost</dt>
                   <dd className="mt-0.5 text-sm sm:text-base font-extrabold text-[#0B1B2B]">
-                    From $149/mo
+                    Calculate
                   </dd>
                 </div>
                 <div className="py-3.5 pl-4">
@@ -288,14 +290,14 @@ export function ReviewsAndFinancing({ initialReviews, stats }: ReviewsAndFinanci
               </dl>
 
               <p className="mt-4 text-xs sm:text-sm text-[#4A3F31] leading-relaxed tabular-nums">
-                Check fixed monthly rates in 2 minutes via soft pull—zero credit impact, covering materials and labor.
+                Compare payment examples and confirm current deposit, rate and repayment terms with your lender.
               </p>
 
               <Link prefetch={false}
                 href="/roof-financing-san-diego"
                 className="mt-5 w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#0B1B2B] hover:bg-[#16304B] px-5 py-3 text-sm font-bold text-white transition-colors tabular-nums"
               >
-                <span>Explore $0 Down Financing &amp; Calculator</span>
+                <span>Explore Financing &amp; Calculator</span>
                 <Icon name="arrow-right" className="w-4 h-4 shrink-0" />
               </Link>
             </div>

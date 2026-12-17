@@ -135,7 +135,7 @@ export const reviews: EnrichedReview[] = [
 ];
 
 export function getAverageRating(reviewList: Review[] = reviews): number {
-  if (!reviewList.length) return 5.0;
+  if (!reviewList.length) return 0;
   const total = reviewList.reduce((sum, r) => sum + r.rating, 0);
   return Math.round((total / reviewList.length) * 10) / 10;
 }

@@ -39,9 +39,9 @@ export default function CareersPage() {
             <div className="glass-card-interactive rounded-2xl p-6 sm:p-7 flex flex-col justify-between w-full border border-slate-200/80 hover:border-brand-blue/40 transition-all duration-300">
               <div>
                 <div className="flex items-start justify-between gap-4 mb-3">
-                  <h3 className="text-lg font-bold text-[var(--text-primary)] group-hover:text-brand-blue transition-colors">
+                  <h2 className="text-lg font-bold text-[var(--text-primary)] group-hover:text-brand-blue transition-colors">
                     {job.title}
-                  </h3>
+                  </h2>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200">
                     {job.employmentType.replace('-', ' ')}
                   </span>

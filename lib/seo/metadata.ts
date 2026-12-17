@@ -80,65 +80,7 @@ export const BUSINESS_ADDRESS = {
   addressCountry: 'US',
 };
 
-export interface LocalBusinessStatsInput {
-  totalCount: number;
-  averageRating: number;
-}
-
-export interface LocalBusinessReviewInput {
-  author: string;
-  rating: number;
-  text: string;
-}
-
-export interface LocalBusinessJsonLdOptions {
-  stats?: LocalBusinessStatsInput;
-  reviews?: LocalBusinessReviewInput[];
-}
-
-function buildAggregateAndReviews(
-  stats?: LocalBusinessStatsInput,
-  reviews?: LocalBusinessReviewInput[]
-) {
-  const reviewCount = Math.max(stats?.totalCount ?? 0, reviews?.length ?? 0);
-  const avgRating =
-    stats && stats.totalCount > 0
-      ? stats.averageRating
-      : reviews && reviews.length > 0
-      ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
-      : 0;
-
-  return {
-    ...(reviewCount > 0 && avgRating > 0
-      ? {
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: avgRating.toFixed(1),
-            reviewCount,
-            bestRating: 5,
-            worstRating: 1,
-          },
-        }
-      : {}),
-    ...(reviews && reviews.length > 0
-      ? {
-          review: reviews.map((r) => ({
-            '@type': 'Review',
-            author: { '@type': 'Person', name: r.author },
-            reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5, worstRating: 1 },
-            reviewBody: r.text,
-          })),
-        }
-      : {}),
-  };
-}
-
-export function buildLocalBusinessJsonLd(
-  input?: LocalBusinessStatsInput | LocalBusinessJsonLdOptions
-) {
-  const stats = !input ? undefined : 'totalCount' in input ? input : input.stats;
-  const reviews = !input || 'totalCount' in input ? undefined : input.reviews;
-
+export function buildLocalBusinessJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@id': ORGANIZATION_ID,
@@ -181,7 +123,6 @@ export function buildLocalBusinessJsonLd(
       'Commercial TPO, Modified Bitumen & Silicone Roof Coatings',
       'California Title 24 Part 6 Cool Roof Compliance',
     ],
-    ...buildAggregateAndReviews(stats, reviews),
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'San Diego County' },
       { '@type': 'AdministrativeArea', name: 'Orange County' },
@@ -224,13 +165,9 @@ function buildWebsiteJsonLd() {
   };
 }
 
-export function buildOrganizationRef(
-  stats?: LocalBusinessStatsInput,
-  reviews?: LocalBusinessReviewInput[]
-) {
+export function buildOrganizationRef() {
   return {
     '@id': ORGANIZATION_ID,
-    ...buildAggregateAndReviews(stats, reviews),
   };
 }
 
@@ -243,23 +180,10 @@ export function buildRootGraphJsonLd() {
   };
 }
 
-export function buildHomepageGraphJsonLd({
-  stats,
-  reviews,
-  faqs,
-}: {
-  stats?: LocalBusinessStatsInput;
-  reviews?: LocalBusinessReviewInput[];
-  faqs: { question: string; answer: string }[];
-}) {
-  const orgRef = buildOrganizationRef(stats, reviews);
-  const hasOrgRatingsOrReviews = 'aggregateRating' in orgRef || 'review' in orgRef;
-
+export function buildHomepageGraphJsonLd({ faqs }: { faqs: { question: string; answer: string }[] }) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      // Merges aggregateRating + review onto #organization defined in RootLayout when present
-      ...(hasOrgRatingsOrReviews ? [orgRef] : []),
       {
         '@type': 'WebPage',
         '@id': `${BASE_URL}/#webpage`,
@@ -285,7 +209,7 @@ export function buildHomepageGraphJsonLd({
           name: faq.question,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: faq.answer,
+            text: faq.answer.replace(/\[([^\]]+)\]\(\/[^)]+\)/g, '$1'),
           },
         })),
       },
@@ -294,8 +218,7 @@ export function buildHomepageGraphJsonLd({
 }
 
 export function buildServiceJsonLd(
-  service: { name: string; shortDescription: string; slug: string },
-  stats?: { totalCount: number; averageRating: number }
+  service: { name: string; shortDescription: string; slug: string }
 ) {
   return {
     '@context': 'https://schema.org',
@@ -304,7 +227,7 @@ export function buildServiceJsonLd(
     name: service.name,
     description: service.shortDescription,
     url: `${BASE_URL}/services/${service.slug}`,
-    provider: buildOrganizationRef(stats),
+    provider: buildOrganizationRef(),
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'San Diego County' },
       { '@type': 'AdministrativeArea', name: 'Orange County' },
@@ -328,16 +251,9 @@ export function buildFAQJsonLd(faqs: { question: string; answer: string }[]) {
       name: faq.question,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: faq.answer,
+        text: faq.answer.replace(/\[([^\]]+)\]\(\/[^)]+\)/g, '$1'),
       },
     })),
-  };
-}
-
-export function buildReviewJsonLd(reviews: { author: string; rating: number; text: string }[]) {
-  return {
-    '@context': 'https://schema.org',
-    ...buildOrganizationRef(undefined, reviews),
   };
 }
 

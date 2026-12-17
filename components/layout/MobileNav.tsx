@@ -44,7 +44,7 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
     };
   }, [open]);
 
-  const ratingLabel = stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0';
+  const ratingLabel = stats?.totalCount ? stats.averageRating.toFixed(1) : 'Reviews';
 
   const rowClass = (active: boolean) =>
     cn(
@@ -238,7 +238,7 @@ export function MobileNav({ stats }: { stats?: ReviewStats }) {
                 onClick={() => setOpen(false)}
                 className={cn(rowClass(pathname === '/roof-financing-san-diego'), 'tabular-nums')}
               >
-                <span>$0 Down Financing</span>
+                <span>Roof Financing</span>
                 <Icon name="chevron-right" className="w-4 h-4 text-[#C8DDF0]" />
               </Link>
 

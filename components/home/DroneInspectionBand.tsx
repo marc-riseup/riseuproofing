@@ -24,7 +24,7 @@ const INSPECTION_PLATES = [
       'FLIR infrared cameras trace hidden rafter leaks, probe CDX rot, and check attic airflow.',
   },
   {
-    title: '3. Written 21-Point Photo Scope',
+    title: '3. Written Photo Scope',
     base: '/img/audit/3',
     width: 1100,
     height: 1101,
@@ -50,7 +50,7 @@ export function DroneInspectionBand() {
       <Container>
         <div className="max-w-[70ch]">
           <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] leading-[1.08] text-white tabular-nums">
-            Free 21-Point 4K Drone &amp; Thermal Roof Inspection
+            Free 4K Drone &amp; Thermal Roof Inspection
           </h2>
           <p className="mt-3.5 text-base sm:text-lg text-[#C8DDF0] leading-relaxed max-w-[64ch] tabular-nums">
             Every complimentary inspection documents all 21 structural, flashing, and underlayment failure points in writing.
@@ -157,7 +157,7 @@ export function DroneInspectionBand() {
                 data-estimate-cta="inspection_section"
                 className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg bg-[#FFC700] hover:bg-[#F0B800] px-5 py-3 text-sm font-extrabold text-[#0B1B2B] tracking-[-0.01em] transition-colors shadow-[0_10px_24px_-6px_rgba(255,199,0,0.3)] tabular-nums"
               >
-                <span>Book My Free 21-Point Inspection</span>
+                <span>Book My Free Inspection</span>
                 <Icon name="arrow-right" className="w-4 h-4" />
               </a>
 

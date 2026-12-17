@@ -27,18 +27,27 @@ declare global {
 }
 
 type InquiryForm = 'contact_form' | 'estimate' | 'estimator_full' | 'inspection' | 'ai_panther';
-const reportedReceipts = new Set<string>();
+// The same receipt can reach the widget, a form and a retry. Keep each
+// analytics channel independent so a blocked tracker cannot hide a success.
+const reportedReceipts = new Map<string, Set<string>>();
 
 export function trackGoogleInquiry(submissionId: string, form: InquiryForm) {
-  if (typeof window === 'undefined' || !submissionId || reportedReceipts.has(submissionId)) return;
-  const track = window.__ruTrackGoogleEvent;
-  if (!track) return;
-
-  try {
-    track('inquiry_received', { form_id: form });
-    reportedReceipts.add(submissionId);
-  } catch {
-    // Analytics must never interrupt a successfully received inquiry.
+  if (typeof window === 'undefined' || !submissionId?.trim()) return;
+  const trackers = [
+    ['site', window.__ruTrackEvent],
+    ['google', window.__ruTrackGoogleEvent],
+  ] as const;
+  for (const [channel, track] of trackers) {
+    if (!track) continue;
+    const seen = reportedReceipts.get(channel) ?? new Set<string>();
+    reportedReceipts.set(channel, seen);
+    if (seen.has(submissionId)) continue;
+    try {
+      track('inquiry_received', { form_id: form });
+      seen.add(submissionId);
+    } catch {
+      // An unavailable analytics sink never invalidates an acknowledged lead.
+    }
   }
 }
 
@@ -201,7 +210,7 @@ export async function getBallpark(input: BallparkInput): Promise<BallparkResult>
     low,
     high,
     monthly,
-    note: 'Final price confirmed at your free 21-point drone & roof inspection.',
+    note: 'Final price confirmed at your free roof inspection.',
   };
 }
 
@@ -220,6 +229,8 @@ export type LeadInput = {
   formType?: 'estimator_full' | 'estimate' | string;
   leadSource?: string;
   leadSourceDetail?: string;
+  inspectionType?: string;
+  inspectionId?: 'roof-inspection' | 'roof-certification' | 'commercial-roof-inspection';
   notes?: string;
   submissionKey?: string;
 };
@@ -249,11 +260,11 @@ export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): 
     zip: input.zip,
     city: input.city || undefined,
     address: resolvedAddress,
-    serviceType: serviceLabel,
-    service_type: serviceSlug,
+    serviceType: input.inspectionType ?? serviceLabel,
+    service_type: input.inspectionId ?? serviceSlug,
     roof_sqf: sqft,
-    estimated_value: midpoint,
-    notes: input.notes || defaultNotes,
+    estimated_value: input.inspectionType ? undefined : midpoint,
+    notes: input.notes || (input.inspectionType ? `${input.inspectionType}. Approximate area: ${sqft} sq ft.${input.leadSourceDetail ? ' ' + input.leadSourceDetail : ''}` : defaultNotes),
     formType: input.formType ?? 'estimator_full',
     leadSource: input.leadSource ?? 'website_estimator',
     leadSourceDetail: input.leadSourceDetail ?? 'Hero Ballpark Estimator',
@@ -279,10 +290,9 @@ export async function submitLead(input: LeadInput, endpoint = '/api/estimate'): 
   }
 
   const saved = await res.json() as { ok: boolean; submissionId: string; status: string };
-  if (!saved.ok || typeof saved.submissionId !== 'string') {
+  if (!saved.ok || typeof saved.submissionId !== 'string' || !saved.submissionId.trim()) {
     throw new Error('We could not confirm your request was received. Please retry or call the team.');
   }
-  if (typeof window !== 'undefined') window.__ruTrackEvent?.('inquiry_received', { form_id: input.formType || 'estimate' });
   let form: InquiryForm = 'estimate';
   if (input.formType === 'ai_panther' || input.formType === 'estimator_full') {
     form = input.formType;

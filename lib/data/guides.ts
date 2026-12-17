@@ -439,7 +439,7 @@ Combined with SDG&E time-of-use rate structures, homeowners in inland valleys of
     coverImage: '/images/services/home-additions.jpg',
     category: 'Home Construction',
     publishedAt: '2026-03-01T08:00:00Z',
-    updatedAt: '2026-09-05T12:00:00Z',
+    updatedAt: '2026-12-17T00:00:17Z',
     readTimeMinutes: 11,
     author: {
       name: 'Rise Up General Construction Division',
@@ -515,7 +515,7 @@ In San Diego’s rental market, a modern 1-bedroom ADU commands **$2,200 to $3,4
       {
         question: 'Can I finance my home addition or remodel project?',
         answer:
-          'Yes. We offer zero-down payment plans and low monthly financing options with terms extending up to 10 to 12 years to keep your remodeling project manageable.',
+          'Ask us to review your project estimate and financing options. Terms, eligibility and monthly payments depend on the lender and project.',
       },
     ],
     relatedServices: [
@@ -1010,11 +1010,11 @@ Rise Up provides integrated solar detach-and-reset with tile underlayment relays
     seoDescription:
       '2026–2027 San Diego roof replacement cost guide: Title 24 cool shingles, tile relays, standing seam metal, flat TPO, deck rot & free estimates.',
     summary:
-      'Itemized 2026–2027 San Diego County residential roof replacement and tile relay pricing: Title 24 cool shingles, concrete and Spanish clay tile, standing seam metal, TPO/SBS flat roofs, CRC R908 decking, DSD/PDS permits, and $0-down financing.',
+      'Itemized 2026–2027 San Diego County residential roof replacement and tile relay pricing: Title 24 cool shingles, concrete and Spanish clay tile, standing seam metal, TPO/SBS flat roofs, CRC R908 decking, DSD/PDS permits, and payment options.',
     coverImage: '/images/services/residential-roofing.jpg',
     category: 'Residential Roofing',
     publishedAt: '2026-12-01T08:00:00Z',
-    updatedAt: '2026-12-01T08:00:00Z',
+    updatedAt: '2026-12-17T00:00:17Z',
     readTimeMinutes: 8,
     author: {
       name: 'Rise Up Technical Team',
@@ -1026,7 +1026,7 @@ Rise Up provides integrated solar detach-and-reset with tile underlayment relays
       { id: 'shingle-tile-metal-flat-pricing', title: 'Cool Shingles vs. Tile Relay, Standing Seam Metal & Flat TPO' },
       { id: 'crc-r908-decking-fascia-drivers', title: 'CRC R908 Tear-Off, CDX Decking & Class B Fascia Allowances' },
       { id: 'pitch-access-permits-microclimate', title: 'Pitch, Two-Story Scaffolding, DSD/PDS Permits & Hardware' },
-      { id: 'certified-inspection-and-financing', title: '$650 Certified Inspection Credit, Estimates & $0-Down Financing' },
+      { id: 'certified-inspection-and-financing', title: 'Free Roof Inspections, Estimates & Financing' },
       { id: 'comparing-san-diego-roof-quotes', title: 'How to Audit a San Diego Roof Estimate Line by Line' },
     ],
     sections: [
@@ -1079,12 +1079,12 @@ Microclimate hardware matters too: homes within three miles of the coast require
       },
       {
         id: 'certified-inspection-and-financing',
-        title: '$650 Certified Inspection Credit, Estimates & $0-Down Financing',
-        content: `Homeowners ready to compare replacement scopes receive free satellite-assisted ballpark estimates and itemized written proposals from Rise Up.
+        title: 'Free Roof Inspections, Estimates & Financing',
+        content: `Compare roof replacement options using the same scope for tear-off, deck repairs, flashing and disposal. Ask for a free estimate and review each line before selecting a bid.
 
-When you need forensic documentation first—for real estate escrow, HOA review, or storm insurance—we perform a $650 certified C-39 + Class B photo inspection covering roof planes, valleys, flashings, fascia, and attic sheathing moisture readings. If you contract a roof replacement with Rise Up within 60 days, 100% of that $650 fee is credited toward your project total.
+Our [free roof inspection](/services/roof-inspection) helps identify areas that may affect the final scope. If a lender or insurer needs a formal certificate, share their instructions so we can confirm the paperwork and any separate document fee.
 
-To prevent winter rain from compounding deck rot, qualified homeowners can also pair replacement contracts with $0-down monthly financing or progress-billing schedules.`,
+Try the [roof financing calculator](/roof-financing-san-diego) with your written estimate. Compare the total cost over the term as well as the monthly payment.`,
       },
       {
         id: 'comparing-san-diego-roof-quotes',
@@ -1114,9 +1114,9 @@ To prevent winter rain from compounding deck rot, qualified homeowners can also 
           'An itemized estimate includes municipal permits and Title 24 inspections ($450–$950 typical) in the base price and lists transparent unit rates ($95–$145 per 4x8 CDX sheet; $1,200–$3,800 typical eave rot ranges) for hidden damage uncovered during tear-off.',
       },
       {
-        question: 'How do the $650 certified inspection credit and $0-down financing work?',
+        question: 'Is the roof inspection free if I am comparing replacement bids?',
         answer:
-          'Our $650 certified C-39 + Class B photo inspection documents roof and attic conditions for escrow, insurance, or budgeting, and 100% of the fee is credited toward a roof replacement contracted within 60 days. Qualified homeowners can also use $0-down monthly financing or progress payments.',
+          'Yes. You can request a free inspection and estimate before making a decision. Separate certificate requirements and any corrective work are confirmed with you first. Financing depends on lender approval.',
       },
     ],
     relatedServices: [
@@ -1364,13 +1364,13 @@ Dual C-39 and Class B licensing keeps framing carpenters and C-39 roofers mobili
     title: 'San Diego Home Insurance Roof Inspection & Non-Renewal Guide',
     seoTitle: 'San Diego Home Insurance Roof Inspection Guide | Rise Up',
     seoDescription:
-      'Resolve San Diego home insurance roof non-renewal & FAIR Plan audits with a $650 certified C-39 + Class B photo inspection, FLIR scan & WUI compliance.',
+      'Learn how to review an insurance notice, request a free roof inspection in San Diego and confirm the photos and documents your insurer needs.',
     summary:
-      'How San Diego homeowners respond to 60-day homeowners insurance non-renewal and California FAIR Plan roof audits—covering what drone underwriters flag across WUI and coastal zones, WUI Chapter 7A Class A requirements, and how a $650 certified C-39 + Class B inspection resolves disputes.',
+      'Check what the insurer flagged, gather the dates and photos, and confirm whether your carrier needs a signed roof certificate or evidence of completed repairs.',
     coverImage: '/images/services/roof-inspection.jpg',
     category: 'Residential Roofing',
     publishedAt: '2026-12-01T08:00:00Z',
-    updatedAt: '2026-12-01T08:00:00Z',
+    updatedAt: '2026-12-17T00:00:17Z',
     readTimeMinutes: 8,
     author: {
       name: 'Rise Up Technical Team',
@@ -1380,7 +1380,7 @@ Dual C-39 and Class B licensing keeps framing carpenters and C-39 roofers mobili
     tableOfContents: [
       { id: 'why-insurers-issue-non-renewals', title: 'Why Insurers & FAIR Plan Issue 60-Day Roof Non-Renewals' },
       { id: 'what-underwriters-flag-in-san-diego', title: 'Six Roof Defects Underwriters Flag Across San Diego Zones' },
-      { id: 'certified-650-roof-inspection-dossier', title: 'How the $650 Certified C-39 + Class B Inspection Works' },
+      { id: 'certified-650-roof-inspection-dossier', title: 'From a Free Inspection to Insurance Documentation' },
       { id: 'targeted-repairs-vs-full-relay', title: 'Corrective Repairs vs. Tile Relay or Class A Reroof' },
       { id: 'deadline-and-permit-documentation', title: 'Meeting Your 60-Day Carrier Deadline with DSD/PDS Proof' },
     ],
@@ -1410,17 +1410,17 @@ Underwriters rely on high-resolution overhead photos and third-party exterior dr
       },
       {
         id: 'certified-650-roof-inspection-dossier',
-        title: 'How the $650 Certified C-39 + Class B Inspection Works',
-        content: `Generic handyman checklists rarely satisfy insurance underwriters. To dispute an inaccurate aerial flag or document corrective repairs, carriers require formal evidence signed by an active California C-39 Roofing and Class B General Building contractor (CSLB #1096492).
+        title: 'From a Free Inspection to Insurance Documentation',
+        content: `Ask the insurer which roof areas are in question and what proof it will review. Request a [free roof inspection](/services/roof-inspection) to check visible conditions. Share the insurer’s deadline when you schedule.
 
-Rise Up's $650 certified roof inspection provides a complete underwriting dossier:
-- GPS-Stamped Close-Up Photography: Detailed photos of every roof slope, ridge cap, valley pan, plumbing flashing, and eave bird-stop—proving physical condition where grainy satellite shots failed.
-- FLIR Thermal & Attic Sheathing Audit: Interior infrared moisture scanning and CDX plywood/rafter inspection verifying dry structural framing.
-- Remaining Useful Life (RUL) & Class A Certification: Written technical assessment stating roof age indicators, Title 24 / Class A fire rating compliance, and exact repair scope if defects exist.
-- 100% Project Credit Within 60 Days: If your inspection confirms the roof needs corrective flashing repairs, a tile underlayment relay, or a full CRC R908 replacement, 100% of the $650 inspection fee is credited directly toward any work contracted with Rise Up within 60 days.`,
+If a signed document is required, ask about [roof certification for insurance](/services/roof-certification). Confirm any separate document fee and whether the insurer needs the following items.
+- Photos showing the roof slope, affected area and details such as valley flashing or displaced tiles.
+- Attic observations or moisture readings where accessible and relevant.
+- An assessment of roof condition and remaining useful life if the inspector can support it.
+- A list of necessary repairs, with proof of completion if requested. The carrier decides whether the evidence is sufficient.`,
         highlights: [
-          'Includes GPS-stamped slope/flashing photos, attic FLIR moisture scan, and Remaining Useful Life certification.',
-          '100% of the $650 certified inspection fee credits toward any contracted repair or replacement within 60 days.',
+          'Match each photo to the corresponding location or item on the notice.',
+          'Save copies of the notice, repair estimate, receipts and correspondence with the insurer.',
         ],
       },
       {
@@ -1438,14 +1438,14 @@ Conversely, when #30 felt beneath 22-year-old tiles has turned brittle or 25-yea
     ],
     faqs: [
       {
-        question: 'Can a $650 certified roof inspection overturn a San Diego insurance non-renewal notice?',
+        question: 'Can a free roof inspection help with an insurance non-renewal notice?',
         answer:
-          'Yes, when aerial imagery misreads surface moss, shadows, or isolated slipped tiles on an otherwise sound roof. Our GPS-stamped C-39 + Class B photo report, FLIR attic moisture scan, and Remaining Useful Life certification under CSLB #1096492 give underwriters the verified proof needed to clear or rescope a notice.',
+          'It can help clarify what an aerial photo shows. Check the carrier’s instructions and deadline. An inspection or certificate does not guarantee a change in the coverage decision.',
       },
       {
         question: 'What happens if the inspection shows my roof needs repairs or replacement to keep coverage?',
         answer:
-          'You receive an itemized repair or CRC R908 replacement scope immediately, and 100% of the $650 inspection fee is credited toward any contracted repair, tile relay, or roof replacement signed with Rise Up within 60 days.',
+          'We explain which issues need attention and provide an itemized estimate. Ask the insurer what evidence of completed work it needs and when that evidence is due.',
       },
       {
         question: 'What do California FAIR Plan and WUI underwriters look for on San Diego tile and shingle roofs?',
@@ -1462,7 +1462,7 @@ Conversely, when #30 felt beneath 22-year-old tiles has turned brittle or 25-yea
       { name: 'Certified Roof Inspection', slug: 'roof-inspection' },
       { name: 'Tile Underlayment Replacement', slug: 'tile-roof-underlayment-replacement' },
       { name: 'Roof Repair & Flashing', slug: 'roof-repair' },
-      { name: 'Residential Roofing', slug: 'residential' },
+      { name: 'Roof Certification', slug: 'roof-certification' },
     ],
     tags: [
       'Home Insurance Roof Inspection',

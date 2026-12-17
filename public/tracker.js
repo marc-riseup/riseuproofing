@@ -346,6 +346,23 @@
     document.addEventListener(
       'click',
       function (e) {
+        // Only editorial links in public main content. Exclude raw URLs,
+        // referrers, form fields and search parameters from analytics.
+        var link = e.target.closest?.('main a[href^="/services/"], main a[href^="/projects/"], main a[href^="/service-area/"]');
+        if (link && !link.hasAttribute('data-estimate-cta')) {
+          var source = location.pathname.match(/^\/(guides|service-area|services|projects|about)\/([a-z0-9-]+)$/);
+          var target = link.getAttribute('href').match(/^\/(services|projects|service-area)\/([a-z0-9-]+)$/);
+          if (source && target) {
+            trackGoogleEvent('service_link_click', {
+              page_path: location.pathname,
+              page_type: source[1],
+              destination_path: target[0],
+              placement: source[1] === 'guides' ? 'guide_next_step'
+                : source[1] === 'service-area' && target[1] === 'projects' ? 'city_proof'
+                : source[2] === 'roof-inspection' ? 'inspection_choice' : 'related_link',
+            });
+          }
+        }
         var estimateCta = e.target.closest?.('[data-estimate-cta]');
         if (estimateCta) {
           trackGoogleEvent('estimate_cta_click', {
@@ -399,14 +416,14 @@
               var lt = lastTouch || {};
               var ft = firstTouch || {};
               window.__ruTrackGoogleEvent('phone_click', {
-                link_url: anchor.href || '',
+                link_type: 'phone',
                 channel_source:
                   lt.utmSource ||
                   ft.utmSource ||
                   lt.clickIdType ||
                   ft.clickIdType ||
                   (lt.referrer ? 'referral' : 'direct'),
-                utm_campaign: lt.utmCampaign || ft.utmCampaign || undefined,
+                utm_campaign: (lt.utmCampaign || ft.utmCampaign) === 'gbp_oceanside' ? 'gbp_oceanside' : undefined,
                 page_path: location.pathname,
               });
             }

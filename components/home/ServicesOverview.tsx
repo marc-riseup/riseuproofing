@@ -236,7 +236,7 @@ export function ServicesOverview() {
                     href="/services/roof-inspection"
                     className="inline-flex items-center gap-2 font-bold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
                   >
-                    <span>21-Point Roof &amp; Attic Inspection</span>
+                    <span>Roof &amp; Attic Inspection</span>
                     <Icon name="arrow-right" className="w-3.5 h-3.5" />
                   </Link>
                 </div>

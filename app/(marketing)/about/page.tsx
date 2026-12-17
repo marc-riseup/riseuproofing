@@ -67,9 +67,9 @@ export default async function AboutPage() {
           <div className="inline-flex items-center gap-2 glass-chip px-3.5 py-1 rounded-full mb-4 text-xs font-bold uppercase tracking-wider text-brand-blue">
             <span>25+ Years of Roofing Experience • San Diego County</span>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-6">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-6">
             Built on Honest Relationships &amp; Master Craftsmanship
-          </h3>
+          </h2>
           <div className="space-y-4 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
             <p>
               Backed by 25+ years of roofing experience, Rise Up Roofing &amp; Construction operates with a clear mission: every homeowner deserves honest, professional roofing service at a fair price. What started as a dedicated local crew has grown into one of San Diego County&apos;s most reputable roofing and construction companies.
@@ -111,9 +111,9 @@ export default async function AboutPage() {
           <span className="glass-chip px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-brand-blue mb-3 inline-block">
             Our Principles
           </span>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]">
             Core Values That Guide Every Roof We Build
-          </h3>
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
@@ -129,7 +129,7 @@ export default async function AboutPage() {
                   <Icon name={v.icon} className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-[var(--text-primary)] mb-1.5">{v.title}</h4>
+                  <h3 className="text-base font-bold text-[var(--text-primary)] mb-1.5">{v.title}</h3>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{v.desc}</p>
                 </div>
               </div>
@@ -149,9 +149,9 @@ export default async function AboutPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-brand-blue block mb-1">
                 Engineering &amp; Code Standards
               </span>
-              <h4 className="text-base sm:text-lg font-bold text-[var(--text-primary)] mb-1">
+              <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] mb-1">
                 Explore Our Technical Roof Tear-Off &amp; Removal Guide
-              </h4>
+              </h3>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
                 Learn how we comply with California Residential Code CRC R908, detect sub-deck dry rot, and divert 100% of asphalt shingles into Caltrans road recycling.
               </p>
@@ -173,7 +173,7 @@ export default async function AboutPage() {
           {[
             { stat: '25+', label: 'Years Experience' },
             { stat: '1,000+', label: 'Roofs Protected' },
-            { stat: `${stats.averageRating ? stats.averageRating.toFixed(1) : '5.0'} / 5.0`, label: 'Client Rating' },
+            { stat: stats.totalCount ? `${stats.averageRating.toFixed(1)} / 5.0` : '—', label: 'Client Rating' },
             { stat: '100%', label: 'Licensed & Bonded' },
           ].map((item) => (
             <div key={item.label}>

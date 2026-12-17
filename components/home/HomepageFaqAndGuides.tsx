@@ -13,7 +13,7 @@ export const HOMEPAGE_FAQS: HomepageFaqItem[] = [
   {
     question: 'How much does a roof replacement cost in San Diego County?',
     answer:
-      'San Diego architectural shingle replacements typically run $9,500–$18,500, while concrete or clay tile lift-and-reset relays run $12,500–$26,000 depending on square footage, pitch, and CDX wood repairs. Standing seam metal systems start around $24,000+, quoted line-by-line after our 21-point inspection.',
+      'San Diego architectural shingle replacements typically run $9,500–$18,500, while concrete or clay tile lift-and-reset relays run $12,500–$26,000 depending on square footage, pitch, and CDX wood repairs. Standing seam metal systems start around $24,000+, quoted line-by-line after our inspection.',
     linkHref: '/services/residential',
     linkLabel: 'Compare San Diego shingle & residential replacement specs',
   },
@@ -46,11 +46,11 @@ export const HOMEPAGE_FAQS: HomepageFaqItem[] = [
     linkLabel: 'Review California CRC R908 bare-deck tear-off code rules',
   },
   {
-    question: 'What $0 down roof financing and 25-year Owens Corning warranty options do you offer?',
+    question: 'What financing and warranty options are available for a new roof?',
     answer:
-      'Qualified San Diego, Orange, and Riverside County homeowners can access $0 down plans, 0% promotional APR, and payments from $149/mo via soft-pull check. As Owens Corning Preferred Contractor #247226, our full systems carry transferable 25-year non-prorated material and labor warranties.',
+      'We can itemize your roof project and discuss financing options. Rates, deposits and repayment terms depend on lender approval. Ask whether your roofing system qualifies for a 25-year manufacturer warranty and what the separate workmanship terms cover.',
     linkHref: '/roof-financing-san-diego',
-    linkLabel: 'Compare $0 down San Diego roof financing plans & payments',
+    linkLabel: 'Compare San Diego roof financing examples',
   },
 ];
 

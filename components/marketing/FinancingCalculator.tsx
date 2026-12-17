@@ -9,15 +9,15 @@ import { calculateFinancing, type FinancingPlan, type FinancingSettings } from '
 const INITIAL_PLANS: FinancingPlan[] = [
   {
     id: 1,
-    name: '0% APR Same-As-Cash',
+    name: '12-Month Example',
     termMonths: 12,
     apr: 0,
     minDownPaymentPct: 0,
     isDefault: true,
     isActive: true,
     sortOrder: 1,
-    badgeLabel: 'Most Popular',
-    description: '12 Months zero interest with regular monthly payments. Pay off in 1 year with $0 interest.',
+    badgeLabel: 'Example',
+    description: 'Illustration using 12 equal payments.',
   },
   {
     id: 2,
@@ -29,7 +29,7 @@ const INITIAL_PLANS: FinancingPlan[] = [
     isActive: true,
     sortOrder: 2,
     badgeLabel: 'Balanced Rate',
-    description: 'Budget-friendly predictable fixed payments over 5 years. No early payoff penalty.',
+    description: 'Example using fixed payments over five years.',
   },
   {
     id: 3,
@@ -225,7 +225,7 @@ export function FinancingCalculator() {
               San Diego Roof Financing Calculator
             </h3>
             <p className="text-slate-300 text-sm mt-1">
-              Estimate your monthly investment with $0 down payment options.
+              Compare sample payments. Actual terms depend on approval.
             </p>
           </div>
           <div
@@ -314,7 +314,7 @@ export function FinancingCalculator() {
                     )}
                     <div className="font-bold text-slate-900 text-sm leading-snug">{plan.name}</div>
                     <div className="text-xs text-slate-500 mt-1 font-medium">
-                      {plan.apr === 0 ? '0% APR Fixed' : `${plan.apr}% APR Fixed`} • {plan.termMonths} Mo
+                      Example • {plan.apr}% APR • {plan.termMonths} Mo
                     </div>
                   </button>
                 );
@@ -330,7 +330,7 @@ export function FinancingCalculator() {
               Optional Down Payment
             </span>
             <span className="text-[11px] text-slate-500">
-              $0 Down available on approved credit for all residential projects.
+              Use a sample deposit or enter your own amount.
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -382,7 +382,7 @@ export function FinancingCalculator() {
           </div>
           <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
             <span className="text-[11px] text-slate-500 uppercase font-bold block">Prepayment Penalty</span>
-            <span className="text-base font-bold text-emerald-600 font-mono">$0 Penalty</span>
+            <span className="text-base font-bold text-emerald-600 font-mono">Check terms</span>
           </div>
         </div>
 
@@ -394,12 +394,10 @@ export function FinancingCalculator() {
             </div>
             <div>
               <h4 className="text-sm font-bold text-slate-900">
-                {settings.creditCheckCopyFlag ? 'Soft Credit Pre-Qualification' : 'Instant Pre-Qualification'}
+                Discuss Financing Options
               </h4>
               <p className="text-xs text-slate-600 mt-0.5">
-                {settings.creditCheckCopyFlag
-                  ? 'Checking your eligibility does not impact your credit score. Approvals in under 60 seconds.'
-                  : 'Fast and secure application with transparent terms. Approvals in under 60 seconds.'}
+                Check current rates and eligibility with the lender. These figures are examples only.
               </p>
             </div>
           </div>
@@ -408,7 +406,7 @@ export function FinancingCalculator() {
               href="#pre-qualify"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-blue hover:bg-[#1C88DD] text-white font-bold text-sm shadow-md transition-all text-center active:scale-95 cursor-pointer"
             >
-              <span>Apply in 60s</span>
+              <span>Ask About Financing</span>
               <Icon name="arrow-right" className="w-4 h-4" />
             </a>
             <a

@@ -1,3 +1,4 @@
+import { RouteLinks } from '@/components/marketing/RouteLinks';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -7,7 +8,6 @@ import {
   buildMetadata,
   buildTechArticleJsonLd,
   buildFAQJsonLd,
-  buildOrganizationRef,
   serializeJsonLd,
 } from '@/lib/seo/metadata';
 import { getGuideBySlug, getAllGuideSlugs, GUIDES } from '@/lib/data/guides';
@@ -15,7 +15,6 @@ import { Section, Container } from '@/components/shared/Container';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
 import { FAQAccordion } from '@/components/shared/FAQAccordion';
 import { PHONE_HREF, PHONE_NUMBER, BASE_URL } from '@/lib/utils';
-import { getReviewStats } from '@/lib/reviews-server';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -48,7 +47,6 @@ export default async function GuideDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const [stats] = await Promise.all([getReviewStats()]);
 
   const articleJsonLd = buildTechArticleJsonLd({
     headline: guide.title,
@@ -60,7 +58,6 @@ export default async function GuideDetailPage({ params }: PageProps) {
   });
 
   const faqJsonLd = guide.faqs.length > 0 ? buildFAQJsonLd(guide.faqs) : null;
-  const orgJsonLd = { '@context': 'https://schema.org', ...buildOrganizationRef(stats) };
 
   const otherGuides = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
 
@@ -76,10 +73,6 @@ export default async function GuideDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
         />
       )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
-      />
 
       {/* Hero Header */}
       <section className="relative pt-32 pb-16 md:pt-40 md:pb-24 bg-slate-900 text-white overflow-hidden">
@@ -215,7 +208,7 @@ export default async function GuideDetailPage({ params }: PageProps) {
                     {section.title}
                   </h2>
                   <div className="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line space-y-4">
-                    {section.content}
+                    <RouteLinks text={section.content} />
                   </div>
 
                   {section.highlights && section.highlights.length > 0 && (

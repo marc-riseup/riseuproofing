@@ -4,7 +4,7 @@ import Script from 'next/script';
 import { Archivo, InterLocal } from './fonts';
 import './globals.css';
 import { buildRootGraphJsonLd, serializeJsonLd } from '@/lib/seo/metadata';
-import { COMPANY_NAME } from '@/lib/utils';
+import { BASE_URL, COMPANY_NAME } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
   description:
     'Licensed San Diego roofing & general building contractor (CSLB #1096492). Roof replacement, tile underlayment relay, 24/7 leak repair & solar detach-reset. Free estimates.',
-  metadataBase: new URL('https://riseuprac.com'),
+  metadataBase: new URL(BASE_URL),
   keywords: [
     'san diego roofing contractor',
     'roofing company san diego',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     'solar roofing detach and reset san diego',
     'oceanside roofing contractor',
     'carlsbad roofing company',
-    'free drone roof inspection san diego',
+    'free roof inspection san diego',
     'roof financing san diego',
   ],
   authors: [{ name: COMPANY_NAME }],

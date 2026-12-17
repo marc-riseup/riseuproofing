@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Icon, GoogleIcon, YelpIcon } from '@/components/shared/Icon';
-import { buildMetadata, buildReviewJsonLd, serializeJsonLd } from '@/lib/seo/metadata';
-import { getReviewCount } from '@/lib/data/reviews';
+import { buildMetadata } from '@/lib/seo/metadata';
 import { getPublicReviews, getReviewStats } from '@/lib/reviews-server';
 import { Section } from '@/components/shared/Container';
 import { SectionHeading } from '@/components/shared/SectionHeading';
@@ -11,24 +10,19 @@ import { YELP_REVIEWS_URL, GOOGLE_REVIEWS_URL } from '@/lib/utils';
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Client Reviews | 5-Star San Diego Roofing',
+  title: 'Client Reviews | San Diego Roofing',
   description:
-    '5-star rated roofing and construction company in San Diego County. Read authentic reviews from clients across Oceanside, Carlsbad, Escondido, and surrounding areas.',
+    'Read customer experiences with roof repairs, replacements and construction by Rise Up Roofing in Oceanside and San Diego County.',
   path: '/reviews',
 });
 
 export default async function ReviewsPage() {
   const [reviewList, stats] = await Promise.all([getPublicReviews(), getReviewStats()]);
-  const avgRating = stats.googleRating ? stats.googleRating.toFixed(1) : '5.0';
-  const count = stats.totalCount || getReviewCount(reviewList);
-  const reviewJsonLd = buildReviewJsonLd(reviewList);
+  const count = stats.totalCount;
+  const avgRating = count ? stats.averageRating.toFixed(1) : '—';
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(reviewJsonLd) }}
-      />
       <Section alternate={false} className="pt-32 sm:pt-36">
         <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Reviews' }]} />
 
@@ -47,18 +41,18 @@ export default async function ReviewsPage() {
             </div>
             <div className="sm:border-l sm:border-slate-200 sm:pl-6 text-center sm:text-left">
               <div className="flex gap-1.5 justify-center sm:justify-start mb-1.5">
-                {[1, 2, 3, 4, 5].map((s) => (
+                {Array.from({ length: Math.floor(stats.averageRating) }, (_, s) => (
                   <Icon key={s} name="star" className="w-5 h-5 text-amber-400 fill-amber-400" />
                 ))}
               </div>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-semibold">
-                Based on{' '}
+                {count ? 'Based on ' : ''}
                 <span className="text-[var(--text-primary)] font-bold">
-                  {count > 0 ? `${count} Verified Client Reviews` : 'Verified 5.0 Star Client Rating'}
+                  {count > 0 ? `${count} Verified Client Reviews` : 'Read customer reviews'}
                 </span>
               </p>
               <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                Top rated across Google &amp; Verified Client Reviews
+                Published customer feedback
               </p>
             </div>
           </div>
@@ -201,7 +195,7 @@ export default async function ReviewsPage() {
                   Unbiased Reviews on Google Local &amp; Yelp
                 </h3>
                 <p>
-                  At Rise Up Roofing &amp; Construction, every review represents an authentic homeowner or commercial property manager who trusted us with their building envelope. We maintain a top-tier rating across Google Business and Yelp because we prioritize crystal-clear communication, proactive jobsite cleanliness, and engineered precision from start to finish.
+                  At Rise Up Roofing &amp; Construction, every review represents an authentic homeowner or commercial property manager who trusted us with their building envelope. The reviews published here describe how our crews communicated, protected the work area and handled cleanup. Follow the links to see the current profiles on Google and Yelp.
                 </p>
                 <p>
                   Our clients frequently highlight our dedicated project managers, daily photographic progress logs, and strict adherence to agreed project timelines. Whether replacing aging asphalt shingles in Oceanside or completing complex tile underlayment relayments in Carlsbad, our focus remains on providing a stress-free contractor experience.
@@ -231,7 +225,7 @@ export default async function ReviewsPage() {
             className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 text-[var(--text-primary)] font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-xs"
           >
             <Icon name="star" className="w-4 h-4 text-amber-400 fill-amber-400" />
-            <span>Read Google Reviews ({stats.googleRating ? stats.googleRating.toFixed(1) : '5.0'} ★)</span>
+            <span>Read Google Reviews</span>
           </a>
           <a
             href={stats.yelpUrl || YELP_REVIEWS_URL}
@@ -240,7 +234,7 @@ export default async function ReviewsPage() {
             className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 text-[var(--text-primary)] font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-xl transition-all shadow-xs"
           >
             <YelpIcon className="w-4 h-4" />
-            <span>See all {stats.yelpTotalCount} on Yelp</span>
+            <span>Read Yelp Reviews</span>
           </a>
         </div>
       </Section>

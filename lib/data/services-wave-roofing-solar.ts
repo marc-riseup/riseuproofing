@@ -1,3 +1,4 @@
+import { inspectionOffers } from '../inspection-offers';
 import type { Service } from '@/types/service';
 
 export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
@@ -92,8 +93,8 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
         'Precision bare-deck tear-off, structural wood restoration, and cool-roof installation built for San Diego, Orange, and Riverside Counties.',
       paragraphs: [
         'Whether your home needs a scheduled roof replacement after two decades of coastal marine humidity or a ground-up new roof installation on a custom build, Rise Up Roofing & Construction (CSLB #1096492) executes every project to California Residential Code CRC R908 standards. Under CRC R908.3.1.1, overlaying a third shingle layer or nailing over shakes and tile is prohibited, and overlays trap moisture against framing. Across San Diego County, Orange County, and Riverside County, our dual-licensed C-39 and Class B crews deliver lasting structural protection.',
-        'Every roof replacement follows our five-phase property armor protocol detailed in our Roof Tear-Off & Removal Guide (/about/roof-tear-off-process). Before pulling a single nail, we deploy Catch-All perimeter wall chutes, breathable garden tarps, and plywood armor over HVAC condensers and pools. We strip old materials completely to bare wood sheathing—never scraping over old tar paper—then walk the deck to replace dry-rotted CDX plywood or compromised rafters, re-nailing sheathing with 8d ring-shank seismic fasteners before sealing valleys with Ice & Water Shield and Class A synthetic underlayment.',
-        'With the structural deck sealed, homeowners choose between high-wind architectural systems in our Shingle Roofing division (/services/shingle-roofing), concrete or Spanish clay tiles lasting a half-century over modern synthetic membranes, or Kynar standing seam metal panels for Title 24 Cool Roof compliance. Review budgets in our Roof Replacement Cost Guide (/guides/roof-replacement-cost-san-diego) and Cool Roof Guide (/guides/california-title-24-cool-roof-guide). Rather than landfilling waste, we haul asphalt shingles for Caltrans Recycled Asphalt Pavement (RAP) processing, finish with dual-pass neodymium magnetic nail sweeps, and back every roof with a 25-year system warranty.',
+        'Every roof replacement follows our five-phase property armor protocol detailed in our [Roof Tear-Off & Removal Guide](/about/roof-tear-off-process). Before pulling a single nail, we deploy Catch-All perimeter wall chutes, breathable garden tarps, and plywood armor over HVAC condensers and pools. We strip old materials completely to bare wood sheathing—never scraping over old tar paper—then walk the deck to replace dry-rotted CDX plywood or compromised rafters, re-nailing sheathing with 8d ring-shank seismic fasteners before sealing valleys with Ice & Water Shield and Class A synthetic underlayment.',
+        'With the structural deck sealed, homeowners choose between high-wind architectural systems in our [Shingle Roofing division](/services/shingle-roofing), concrete or Spanish clay tiles lasting a half-century over modern synthetic membranes, or Kynar standing seam metal panels for Title 24 Cool Roof compliance. Review budgets in our [Roof Replacement Cost Guide](/guides/roof-replacement-cost-san-diego) and [Cool Roof Guide](/guides/california-title-24-cool-roof-guide). Rather than landfilling waste, we haul asphalt shingles for Caltrans Recycled Asphalt Pavement (RAP) processing, finish with dual-pass neodymium magnetic nail sweeps, and back every roof with a 25-year system warranty.',
       ],
       highlights: [
         {
@@ -242,8 +243,8 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
         'Architectural dimensional shingles and Title 24 Cool Roof assemblies engineered for 130 MPH winds by Owens Corning Preferred Contractor #247226.',
       paragraphs: [
         'Modern asphalt shingle technology has evolved far beyond brittle 3-tab strips that curl under inland summer sun or lift during afternoon coastal gusts. As an Owens Corning Preferred Contractor (#247226), Rise Up Roofing & Construction installs complete Total Protection Roofing Systems® across San Diego County, Orange County, and Riverside County. Whether upgrading a coastal bungalow in Oceanside, a ranch residence in San Clemente, or a family estate in Murrieta, our shingle installations pair structural deck integrity with crisp shadow lines and industry-leading wind resistance.',
-        'For most Southern California homeowners, our flagship choice is Owens Corning TruDefinition® Duration® and Duration® Cool shingles. Unlike standard mats where nails tear through asphalt in high winds, Duration® shingles feature the patented SureNail® Technology woven reinforcing fabric strip—delivering 2.5x better fastener pull-through resistance and a 130 MPH wind warranty. Duration® Cool adds CRRC-certified solar-reflective granules that satisfy California Title 24 Cool Roof rules (/guides/california-title-24-cool-roof-guide) while StreakGuard™ algae protection stops dark fungal streaking in humid coastal corridors.',
-        'Homeowners seeking heavyweight architectural character can step up from standard architectural dimensional shingles to Owens Corning designer luxury profiles—including Woodcrest® rustic wood-shake styling and Berkshire® thick laminated slate collections. Every shingle tier integrates ProArmor® breathable synthetic underlayment, WeatherLock® valley ice-and-water protection, and VentSure® continuous ridge ventilation to exhaust trapped attic heat. Combined with full bare-deck tear-off protocols (/services/roof-replacement) and transparent pricing insights (/guides/roof-replacement-cost-san-diego), every assembly qualifies for non-prorated 25-year manufacturer and workmanship coverage.',
+        'For most Southern California homeowners, our flagship choice is Owens Corning TruDefinition® Duration® and Duration® Cool shingles. Unlike standard mats where nails tear through asphalt in high winds, Duration® shingles feature the patented SureNail® Technology woven reinforcing fabric strip—delivering 2.5x better fastener pull-through resistance and a 130 MPH wind warranty. Duration® Cool adds CRRC-certified solar-reflective granules that satisfy [California Title 24 Cool Roof rules](/guides/california-title-24-cool-roof-guide) while StreakGuard™ algae protection stops dark fungal streaking in humid coastal corridors.',
+        'Homeowners seeking heavyweight architectural character can step up from standard architectural dimensional shingles to Owens Corning designer luxury profiles—including Woodcrest® rustic wood-shake styling and Berkshire® thick laminated slate collections. Every shingle tier integrates ProArmor® breathable synthetic underlayment, WeatherLock® valley ice-and-water protection, and VentSure® continuous ridge ventilation to exhaust trapped attic heat. Combined with full [bare-deck tear-off protocols](/services/roof-replacement) and [transparent pricing insights](/guides/roof-replacement-cost-san-diego), every assembly qualifies for non-prorated 25-year manufacturer and workmanship coverage.',
       ],
       highlights: [
         {
@@ -389,7 +390,7 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
       paragraphs: [
         'Atmospheric rivers, winter coastal squalls, and fierce Santa Ana wind corridors can strip architectural shingles, snap eucalyptus limbs onto clay barrel tiles, and drive rainwater deep into attic framing within minutes. Rise Up Roofing & Construction (CSLB #1096492) operates dedicated 24/7 storm response crews across San Diego County, Orange County, and Riverside County—reaching emergency calls within a 60–90 minute window. Rather than driving destructive nails through sound roof areas, we secure breathable, ridge-anchored containment tarps that shed torrential rain while preventing attic condensation buildup.',
         'Winning fair insurance claim approval requires forensic proof, not guesswork. Every storm dispatch includes a timestamped 4K aerial drone and macro photo report alongside calibrated FLIR infrared thermal scans and pinless moisture maps pinpointing saturated insulation and hidden wet sheathing. We package this evidence into an itemized, line-by-line repair scope formatted for property insurance adjusters—and our licensed estimators attend on-site adjuster walkthroughs to explain wind-crease fractures, tile displacement, and mandatory California CRC R908 code upgrades clearly.',
-        'As both a C-39 roofing contractor and Class B general builder, Rise Up completes permanent repairs seamlessly without juggling multiple subcontractors. Whether restoring wind-lifted roof slopes, replacing broken concrete tiles, or sistering cracked rafters and dry-rotted CDX decking, our emergency tarping fee is credited 100% toward your permanent restoration contract, backed by 25-year material warranty protection on replaced assemblies. For urgent leaks right now, see our Emergency Leak Dispatch (/services/emergency-roof-leak-repair), scheduled Roof Leak Repair (/services/roof-repair), and Emergency Leak Triage Guide (/guides/emergency-roof-leak-triage-san-diego).',
+        'As both a C-39 roofing contractor and Class B general builder, Rise Up completes permanent repairs seamlessly without juggling multiple subcontractors. Whether restoring wind-lifted roof slopes, replacing broken concrete tiles, or sistering cracked rafters and dry-rotted CDX decking, our emergency tarping fee is credited 100% toward your permanent restoration contract, backed by 25-year material warranty protection on replaced assemblies. For urgent leaks right now, see our [24/7 Emergency Leak Dispatch for active water intrusion](/services/emergency-roof-leak-repair), scheduled [Roof Leak Repair](/services/roof-repair), and [Emergency Leak Triage Guide](/guides/emergency-roof-leak-triage-san-diego).',
       ],
       highlights: [
         {
@@ -535,7 +536,7 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
       paragraphs: [
         'Most premature roof leaks in Southern California do not begin in the middle of a slope—they start quietly inside debris-choked valleys, clogged commercial scuppers, and UV-cracked rubber pipe boots. Across San Diego County, Orange County, and Riverside County, seasonal Santa Ana winds pack eucalyptus leaves and Torrey pine needles beneath lower tile courses, creating hidden dams that force winter rainwater sideways over valley metal into attic framing. Routine roof maintenance eliminates these bottlenecks for a fraction of emergency water-damage costs.',
         'When cleaning moss, lichen, or coastal salt film from concrete, Spanish clay, or reflective cool roofs, high-pressure power washing is one of the fastest ways to ruin a roof—blasting protective mineral granules off shingles and etching porous tile glazes while driving water upward beneath underlayment laps. Rise Up strictly uses low-pressure biodegradable soft-wash cleaning, gently neutralizing organic growth without mechanical abrasion. During the same visit, our technicians reset slipped tiles, patch hairline ridge-mortar fractures, and reseal pipe jacks, chimney flashings, and skylight curbs with commercial-grade ASTM C920 elastomeric sealants.',
-        'For HOA communities, retail strip centers, and industrial campuses, Rise Up designs recurring commercial and HOA preventive maintenance programs featuring scheduled biannual valley/scupper cleanouts and timestamped inspection photo logs. Documented annual upkeep satisfies property-insurance underwriting audits and preserves eligibility on 25-year manufacturer and coating warranties. Pair seasonal maintenance with our 12-point Roof Inspection (/services/roof-inspection), targeted Roof Leak Repair (/services/roof-repair), or review our Coastal Tile Underlayment Lifespan Guide (/guides/coastal-tile-roof-underlayment-lifespan) to plan smart long-term upkeep.',
+        'For HOA communities, retail strip centers, and industrial campuses, Rise Up designs recurring commercial and HOA preventive maintenance programs featuring scheduled biannual valley/scupper cleanouts and timestamped inspection photo logs. Documented annual upkeep satisfies property-insurance underwriting audits and preserves eligibility on 25-year manufacturer and coating warranties. Pair seasonal maintenance with our free [Roof Inspection](/services/roof-inspection), targeted [Roof Leak Repair](/services/roof-repair), or review our [Coastal Tile Underlayment Lifespan Guide](/guides/coastal-tile-roof-underlayment-lifespan) to plan smart long-term upkeep.',
       ],
       highlights: [
         {
@@ -598,13 +599,13 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
     name: 'Roof Certification & Escrow Inspections',
     seoTitle: 'Roof Certification & Escrow Inspections SoCal | CSLB #1096492',
     seoDescription:
-      'Written 2–3 year Roof Certifications for home escrow, refinance & insurance underwriting in San Diego, OC & Riverside. FLIR moisture check + 100% repair fee credit.',
+      'Need a San Diego roof certificate for escrow, refinance or insurance? Start with a free inspection. Confirm document requirements, cost and timing before booking.',
     shortDescription:
-      'Official written 2–3 year Roof Certifications for real estate escrow, mortgage refinance, and home insurance underwriting across San Diego, Orange, and Riverside Counties—with 100% fee credit toward repairs.',
+      'Send your lender or insurer’s requirements and deadline. We inspect the roof for free, then confirm whether we can issue the requested document and what it would cost.',
     heroImage: '/images/services/roof-certification.jpg',
     icon: 'Shield',
-    highlightBadge: 'Written 2–3 Year Certification',
-    warranty: '2–3 Year Certification + 25-Year Reroof Credit',
+    highlightBadge: 'Escrow & Insurance Documents',
+    warranty: 'Subject to Roof Condition',
     keyMaterials: [
       'Official Written Certification Form',
       'FLIR Thermal & Attic Moisture Scan',
@@ -613,22 +614,18 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
     ],
     accentColor: '#0284C7',
     category: 'residential',
-    investmentRange: {
-      low: '$350',
-      high: '$650',
-      note: 'Written 2–3 year escrow & refinance Roof Certification; certification inspection fee is credited 100% toward required repairs or reroofing.',
-    },
-    typicalDuration: '24-hour report turnaround',
+    investmentRange: inspectionOffers['roof-certification'].price,
+    typicalDuration: 'By scope',
     materialSpecs: [
       {
         name: 'Dual License Authority',
         spec: 'Issued under C-39 Roofing + Class B General Building CSLB #1096492',
-        highlight: 'Lender accepted',
+        highlight: 'Licensed review',
       },
       {
         name: '2–3 Year Certification',
         spec: 'Formal written remaining-life & leak-free certification for escrow & insurers',
-        highlight: '24-hr turnaround',
+        highlight: 'If eligible',
       },
       {
         name: 'FLIR & Attic Deck Audit',
@@ -636,20 +633,20 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
         highlight: 'Attic verified',
       },
       {
-        name: '100% Fee Credit Policy',
-        spec: 'Entire inspection/certification fee credited toward corrective repairs or reroofing',
-        highlight: 'Zero wasted fee',
+        name: 'Separate Repair Scope',
+        spec: 'Itemized findings and an estimate before corrective work begins',
+        highlight: 'Free inspection',
       },
     ],
     includes: [
-      'Formal written 2-year or 3-year Roof Certification accepted by California lenders',
+      'Review of requested certification period and recipient requirements',
       'Escrow buyer/seller, mortgage refinance, and homeowners insurance underwriting audits',
       'Licensed C-39 Roofing & Class B General Building evaluation (CSLB #1096492)',
       '4K aerial drone imaging of steep slopes, fragile tiles, ridges, and flashings',
       'Attic crawl with calibrated FLIR thermal moisture scanning and CDX deck review',
       'Itemized corrective repair punchlist separating urgent fixes from routine upkeep',
-      'Fast 24-hour digital PDF report turnaround tailored to tight escrow contingencies',
-      '100% of the certification inspection fee credited toward required repairs or reroofing',
+      'Document schedule confirmed against your escrow or renewal deadline',
+      'Free inspection and a separate cost review for any required work',
     ],
     processSteps: [
       {
@@ -668,35 +665,35 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
           'Our inspector enters the attic with FLIR infrared imaging and moisture meters to verify dry decking, intact rafters, and code ventilation.',
       },
       {
-        title: '24-Hour Report & Punchlist Delivery',
+        title: 'Report & Repair Findings',
         description:
-          'Within 24 hours, you receive either a clean signed 2–3 year Roof Certification or an itemized corrective punchlist with transparent repair pricing.',
+          'We review the findings with you and explain whether we can issue the requested certificate or need to check specific repairs first.',
       },
       {
-        title: 'Repair Execution & 100% Fee Credit',
+        title: 'Repairs & Final Review',
         description:
-          'If minor fixes are needed to qualify, we complete them promptly, issue the signed certification, and credit 100% of your inspection fee toward the work.',
+          'You decide whether to proceed with the quoted work. Once the necessary repairs are verified, we reassess eligibility and confirm the document scope.',
       },
     ],
     detailedOverview: {
       heading: 'Official Roof Certifications for Real Estate Escrow, Refinance & Insurance',
       subheading:
-        'Fast 24-hour written 2–3 year Roof Certifications backed by CSLB #1096492 across San Diego, Orange, and Riverside Counties.',
+        'Start with a free roof inspection. Confirm the document format and deadline for your San Diego, Orange or Riverside County property.',
       paragraphs: [
-        'In competitive Southern California real estate transactions and tightening California home-insurance renewals, an uncertified roof can stall escrow or trigger sudden policy non-renewals. Rise Up Roofing & Construction issues authoritative written 2–3 year Roof Certifications backed by our dual C-39 Roofing and Class B General Building license (CSLB #1096492) across San Diego County, Orange County, and Riverside County. Unlike general home inspectors who merely note visual wear from the eaves, our certified roofing specialists deliver lender- and underwriter-accepted documentation within a 24-hour report turnaround.',
-        'Every certification audit goes well beyond a surface glance. We combine 4K drone photography across fragile clay or concrete tiles with hands-on flashing inspections, calibrated FLIR thermal imaging, and an attic crawl to check CDX plywood decking and rafters for hidden moisture or dry rot. If the roof passes all waterproofing and structural benchmarks—such as healthy remaining life within a 25-year shingle or synthetic-underlayment cycle—we immediately issue your signed 2–3 year written Roof Certification for escrow, refinance, or insurance underwriting.',
-        'When minor defects like cracked tiles, split pipe boots, or weathered valley mortar prevent instant certification, we never leave buyers or sellers stuck. We deliver an itemized corrective repair punchlist with exact upfront pricing—and credit 100% of your certification inspection fee toward those repairs or a full reroof if aging felt demands replacement. Review our Home Insurance Roof Inspection Guide (/guides/san-diego-home-insurance-roof-inspection-guide), compare relay options in Tile Roof Relay vs. Replacement (/guides/tile-roof-relay-vs-replacement), or explore full diagnostic scopes on our Roof Inspection page (/services/roof-inspection).',
+        'When an escrow officer asks for a roof certificate, start with the written request. A buyer may need the estimated remaining life of the roof, while an insurer may want photos of a particular slope or proof that a leak has been addressed. Share the required form, property address, closing date and contact for the recipient before scheduling. Rise Up Roofing & Construction evaluates the roof under our California C-39 Roofing and Class B General Building license (CSLB #1096492). The recipient decides whether the finished document meets its requirements.',
+        'During the free inspection we look for defects such as cracked tiles, exposed underlayment, failed pipe flashing and moisture near roof penetrations. Where access allows, we use roof photos, drone views or attic moisture readings to clarify what we can see. Concealed areas, unsafe surfaces or a needed repair can limit what we can certify. If a lender needs a statement covering a particular period, such as two or three years, we check whether the observed condition supports that statement before we agree to issue it.',
+        'Ask us to confirm any separate document fee and delivery schedule before booking. If repairs are needed, we explain the findings and provide an itemized quote for your approval. Allow time for the work and a follow-up review when setting a closing deadline. Read our [insurance inspection guide](/guides/san-diego-home-insurance-roof-inspection-guide) for help organizing a carrier request. If you simply need to investigate a stain or check an aging roof, request a [free roof inspection](/services/roof-inspection).',
       ],
       highlights: [
         {
           title: 'CSLB #1096492 C-39 + Class B Authority',
           description:
-            'Written 2–3 year certifications accepted by mortgage lenders, escrow officers, and California property insurers.',
+            'Share the exact lender, escrow or insurer form so we can check whether the roof meets the requested conditions.',
         },
         {
-          title: '24-Hour Escrow Report Turnaround',
+          title: 'Escrow Document Scheduling',
           description:
-            'Fast inspection scheduling and next-day digital PDF delivery keep tight real estate contingency timelines on track.',
+            'Tell us your closing date so we can confirm availability and plan time for any necessary follow-up work.',
         },
         {
           title: 'FLIR Attic & Deck Verification',
@@ -704,9 +701,9 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
             'Infrared moisture scanning and physical attic framing checks catch hidden leaks before closing day.',
         },
         {
-          title: '100% Fee Credited Toward Repairs',
+          title: 'Free Inspection & Repair Estimate',
           description:
-            'Every dollar of your certification fee applies directly toward corrective punchlist repairs or a new 25-year roof.',
+            'Confirm any certificate fee before booking and review itemized repair costs before authorizing work.',
         },
       ],
     },
@@ -719,17 +716,17 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
       {
         question: 'How fast do we receive the Roof Certification report during escrow?',
         answer:
-          'We deliver your complete photo-documented report and written Roof Certification (or corrective punchlist) within 24 hours of our site visit across San Diego, Orange, and Riverside Counties.',
+          'We respond within a few hours to discuss your deadline. Report timing depends on access, the requested form and whether we need to verify repairs. We will confirm a delivery schedule with you.',
       },
       {
         question: 'What happens if the roof needs minor repairs before you can certify it?',
         answer:
-          'We issue an itemized corrective punchlist showing exact photos and transparent repair pricing. Once our crew completes those fixes, we sign off on your 2–3 year certification—and credit 100% of the certification fee toward the repair.',
+          'You receive an itemized list of findings and a repair quote. If repairs are required, we verify the completed work before deciding whether the roof qualifies for the requested certification.',
       },
       {
         question: 'Does a home insurance underwriter accept a Rise Up Roof Certification?',
         answer:
-          'Yes. Because we inspect under both C-39 Roofing and Class B General Building licenses (CSLB #1096492) and include FLIR moisture checks plus 4K roof photos, insurers routinely accept our audits to clear non-renewal or 25-year shingle-age flags.',
+          'The insurer makes that decision. Ask the underwriter what license, photos, remaining-life estimate or repair evidence they require. Send us the checklist in advance so we can confirm which items we can document.',
       },
       {
         question: 'Can your certification tell if tile roof underlayment is nearing the end of its life?',
@@ -835,7 +832,7 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
       paragraphs: [
         'Homeowners with rooftop photovoltaics hit a costly bottleneck when their shingles or tile underlayment wear out: third-party solar companies often charge inflated fees with two-to-three-month waitlists just to unbolt panels, while standard roofers refuse to touch electrical arrays—or worse, void roof warranties by cutting corners around mounts. Across San Diego County, Orange County, and Riverside County, Rise Up Roofing & Construction eliminates that finger-pointing with a single in-house crew handling both the solar detach/reset and the complete underlying roof.',
         'Our proven Carlsbad Solar Detach, Roof Replacement & Reset project (carlsbad-solar-detach-reset) illustrates this streamlined coordination in action. When an 18-year-old Carlsbad shingle roof began leaking around aging solar stanchions, the homeowner faced a three-month third-party solar delay. Our technicians performed a pre-removal baseline output test, safely decoupled AC/DC circuits, and stored all 28 modules in padded on-site racks in a single morning—allowing our roofing crew to strip the old roof, replace sun-damaged decking, install new 25-year shingles, and commission the reinstalled array in just four days.',
-        'Crucially, we never reuse old rubber gaskets, cracked lag seals, or sloppy roof mastic, and we never drill through brittle concrete or clay tiles. Every reset incorporates brand-new UL 2703 QuickMount waterproof flashed mounts and tile-replacement metal flashing hooks fastened to structural trusses, followed by torque-calibrated panel reattachment and full voltage/inverter verification. Explore full roof scopes under Roof Replacement (/services/roof-replacement), integrated builds under Solar Roofing (/services/solar-roofing), or read our Solar Detach & Reset Guide (/guides/solar-detach-and-reset-roofing-san-diego) knowing your roof and every solar penetration share one unified 25-year warranty.',
+        'Crucially, we never reuse old rubber gaskets, cracked lag seals, or sloppy roof mastic, and we never drill through brittle concrete or clay tiles. Every reset incorporates brand-new UL 2703 QuickMount waterproof flashed mounts and tile-replacement metal flashing hooks fastened to structural trusses, followed by torque-calibrated panel reattachment and full voltage/inverter verification. Explore full roof scopes under [Roof Replacement](/services/roof-replacement), integrated builds under [Solar Roofing](/services/solar-roofing), or read our [Solar Detach & Reset Guide](/guides/solar-detach-and-reset-roofing-san-diego) knowing your roof and every solar penetration share one unified 25-year warranty.',
       ],
       highlights: [
         {
@@ -985,7 +982,7 @@ export const WAVE_ROOFING_SOLAR_SERVICES: Service[] = [
       paragraphs: [
         'Under California NEM 3.0 utility tariffs, exporting midday rooftop solar electricity back to SDG&E, SCE, or local municipal grids pays roughly 75% less than it did under older net metering—while evening peak electricity between 4 PM and 9 PM climbs to punishing rates. Pairing solar with intelligent home battery storage transforms that equation. Across San Diego County, Orange County, and Riverside County, Rise Up installs UL 9540A-certified storage systems that bank free daytime solar kilowatt-hours and automatically power your home during expensive evening windows and wildfire Public Safety Power Shutoffs (PSPS).',
         'We engineer installations around the industry’s two proven lithium iron phosphate (LFP) platforms. Tesla Powerwall 3 delivers 13.5 kWh of usable LFP capacity and a massive 11.5 kW continuous output capable of starting central air conditioners and pool pumps effortlessly. Alternatively, Enphase IQ Battery 5P offers 5.0 kWh modular LFP building blocks that pair seamlessly with 25-year warranted Enphase IQ8 microinverters for zero single-point-of-failure resilience. Both systems support clean AC-coupled retrofits onto existing solar arrays without disturbing sound roofing.',
-        'Because Rise Up integrates roofing, electrical service upgrades, and storage under one roof, every exterior conduit penetration is flashed to C-39 waterproofing standards and backed by our 25-year roof/conduit workmanship warranty alongside factory battery and 25-year Enphase microinverter protection. Whether adding storage alongside a 200A main panel upgrade, pairing batteries with a new array under Solar Roofing (/services/solar-roofing), or upgrading during a Solar Detach & Reset (/services/solar-detach-reset) as detailed in our Solar Detach Guide (/guides/solar-detach-and-reset-roofing-san-diego), we handle UL 9540A permitting from start to finish.',
+        'Because Rise Up integrates roofing, electrical service upgrades, and storage under one roof, every exterior conduit penetration is flashed to C-39 waterproofing standards and backed by our 25-year roof/conduit workmanship warranty alongside factory battery and 25-year Enphase microinverter protection. Whether adding storage alongside a 200A main panel upgrade, pairing batteries with a new array under [Solar Roofing](/services/solar-roofing), or upgrading during a [Solar Detach & Reset](/services/solar-detach-reset) as detailed in our [Solar Detach Guide](/guides/solar-detach-and-reset-roofing-san-diego), we handle UL 9540A permitting from start to finish.',
       ],
       highlights: [
         {

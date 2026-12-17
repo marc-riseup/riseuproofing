@@ -15,9 +15,9 @@ import { ContactForm } from '@/components/marketing/ContactForm';
 import { COMPANY_NAME, LICENSE_NUMBER, PHONE_HREF, PHONE_NUMBER } from '@/lib/utils';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Roof Financing San Diego | 0% APR & $0 Down Payment Plans',
+  title: 'Roof Financing San Diego | Monthly Payment Calculator',
   description:
-    'Affordable roof financing in San Diego County. 0% APR for 12 months, $0 down payment plans, low monthly rates, and PACE clean energy financing. Instant approvals.',
+    'Estimate monthly payments for your San Diego roofing project. Compare example terms, request a free inspection and check current options with our local team.',
   path: '/roof-financing-san-diego',
 });
 
@@ -25,76 +25,76 @@ const FINANCING_FAQS = [
   {
     question: 'How does roof financing in San Diego work with Rise Up?',
     answer:
-      'Rise Up Roofing & Construction partners with top-rated home improvement lenders to provide zero-down, flexible roof financing for San Diego homeowners. You submit a quick 60-second online pre-qualification that performs a soft credit pull—meaning zero impact to your credit score. Once approved, you select the repayment term that fits your monthly budget (including 12 months 0% APR Same-As-Cash or fixed terms up to 120 months), and we schedule your roof installation immediately.',
+      'Start with an itemized roof estimate. Use the calculator to compare example payments, then ask for current written terms. The lender confirms eligibility, costs and repayment dates. This page does not submit a credit application.',
   },
   {
     question: 'Can I get roof financing in San Diego with zero down payment?',
     answer:
-      'Yes! 100% of our residential roofing and solar projects qualify for $0 down payment financing upon approved credit. You do not have to pay anything out of pocket upfront before your roof replacement begins.',
+      'Ask the lender whether a down payment is required for your project. Setting the calculator to zero down shows an example only. Confirm the amount due at signing before proceeding.',
   },
   {
     question: 'Will applying for roof financing hurt my credit score?',
     answer:
-      'No. The initial pre-qualification step utilizes a soft credit inquiry that allows you to review terms, monthly payments, and interest rates without lowering your credit score. A standard hard inquiry only occurs once you officially accept and execute loan documents.',
+      'The estimate form on this page asks our team to contact you. Before applying for credit, ask the lender which type of credit inquiry it uses and when it happens.',
   },
   {
     question: 'What credit score is needed for roof replacement loans in California?',
     answer:
-      'We offer financing programs accommodating a broad spectrum of credit profiles. Prime programs (such as 0% APR for 12 months) typically require a credit score of 640 or higher. However, we also offer secondary lending partnerships and California PACE (Property Assessed Clean Energy) programs that evaluate home equity rather than personal credit scores.',
+      'Requirements vary by lender and program. Ask about eligibility and documentation before applying. The example payments on this page do not establish eligibility.',
   },
   {
     question: 'Are there any prepayment penalties if I pay off my loan early?',
     answer:
-      'None of our financing programs feature prepayment penalties. If you choose a 5-year or 10-year term and decide to pay it off in full after 6 months or 2 years, you only pay interest accrued to that date, saving thousands in future finance charges.',
+      'Review the written terms for early payoff fees and ask how the lender calculates a payoff amount. Confirm the answer before signing.',
   },
   {
     question: 'Can I finance both my new roof and solar panels or battery storage together?',
     answer:
-      'Yes. As a licensed Class B general contractor and C-39 roofing company, Rise Up can package your complete roofing system, solar photovoltaic array, and battery backup storage into a single unified financing plan. In many cases, your monthly solar electrical bill savings offset a substantial portion of the financing payment.',
+      'We can itemize each part of the project. Ask the lender which items are eligible and whether the work can be included in a single agreement.',
   },
 ];
 
 const FINANCING_OPTIONS = [
   {
-    badge: 'Zero Interest',
-    title: '0% APR Same-As-Cash',
-    term: '12 to 18 Months',
-    apr: '0% Interest',
+    badge: 'Upfront costs',
+    title: 'Down Payment Options',
+    term: 'At signing',
+    apr: 'Confirm amount',
     description:
-      'Ideal for homeowners who want to keep cash in their investment accounts or are awaiting home equity proceeds, insurance claim checks, or annual bonuses. Pay zero interest if paid in full within the promo term.',
+      'Start with a free, itemized roof estimate. Ask what you would owe at signing and what costs the lender would include in the financed amount.',
     features: [
-      '$0 down payment required at signing',
-      'No interest charges if balance is cleared within term',
-      'Manageable monthly payments during promo period',
-      'Instant electronic pre-qualification in under 60 seconds',
+      'Confirm the deposit amount',
+      'Review the total project price',
+      'Check which items are included',
+      'Ask when the first payment is due',
     ],
   },
   {
-    badge: 'Budget Friendly',
-    title: 'Low Fixed Monthly Payments',
-    term: '5 to 12 Years (60–144 Mo)',
-    apr: 'Rates from 6.99% Fixed',
+    badge: 'Monthly budget',
+    title: 'Monthly Payments',
+    term: 'Compare terms',
+    apr: 'Ask for current APR',
     description:
-      'Spread your roof investment over predictable fixed monthly payments designed to seamlessly fit into your regular household budget. Enjoy low fixed APRs that never increase.',
+      'Use the same project cost when comparing repayment schedules. Ask for the monthly amount, total payments and fees for each term.',
     features: [
-      'Low monthly payments starting from under $149/mo',
-      'Fixed interest rates and fixed equal monthly payments',
-      'Zero prepayment penalties — pay down early anytime',
-      'Loans available up to $75,000 for large tile or solar projects',
+      'Compare the payment schedule',
+      'Check whether the rate can change',
+      'Ask about early payoff terms',
+      'Confirm lender eligibility criteria',
     ],
   },
   {
-    badge: 'Equity-Based',
-    title: 'California PACE Financing',
-    term: '10 to 25 Years',
-    apr: 'Fixed Assessment',
+    badge: 'Project scope',
+    title: 'Roofing & Solar Costs',
+    term: 'Itemized scope',
+    apr: 'Verify eligibility',
     description:
-      'California Property Assessed Clean Energy (PACE) financing allows homeowners to finance Title 24 cool roofs and solar arrays through their annual San Diego County property tax bill based on home equity.',
+      'Planning a reroof with solar panels? Ask for separate line items for removal, roofing and reinstallation so the lender can confirm what is covered.',
     features: [
-      'Approval based on home equity and tax history, not FICO',
-      'Repaid conveniently alongside your regular property taxes',
-      'Interest may qualify for federal tax deductions (consult CPA)',
-      'Financing stays with the property if you sell in the future',
+      'Identify roof repair costs',
+      'Separate panel removal and reset',
+      'Ask about equipment costs',
+      'Confirm the amount to finance',
     ],
   },
 ];
@@ -107,13 +107,13 @@ const STEPS = [
   },
   {
     step: '02',
-    title: '60-Second Soft Credit Check',
-    desc: 'Apply online or via smartphone. A soft credit inquiry displays customized loan offers with zero impact on your credit score.',
+    title: 'Review Your Options',
+    desc: 'Ask about eligibility, any required credit checks and upfront costs before starting a lender application.',
   },
   {
     step: '03',
     title: 'Choose Your Payment Schedule',
-    desc: 'Select the program that suits you best: 0% interest same-as-cash or low monthly payments tailored to your financial goals.',
+    desc: 'Review the written rate, repayment period, fees and total amount due with your lender.',
   },
   {
     step: '04',
@@ -155,7 +155,7 @@ export default function RoofFinancingSanDiegoPage() {
           <div className="max-w-4xl mt-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-brand-gold/20 text-brand-gold border border-brand-gold/30 mb-6">
               <Icon name="badge-percent" className="w-4 h-4" />
-              <span>0% APR & $0 Down Payment Financing Available</span>
+              <span>Compare San Diego Roof Financing Options</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
@@ -163,7 +163,7 @@ export default function RoofFinancingSanDiegoPage() {
             </h1>
 
             <p className="mt-6 text-lg sm:text-xl text-slate-300 leading-relaxed max-w-3xl">
-              Don’t let upfront replacement costs delay essential home protection. Protect your family, enhance energy efficiency, and replace your roof today with custom zero-down financing plans designed for San Diego homeowners.
+              Explore example payments for a San Diego roof project. Start with a free inspection and ask us about current options. Actual rates and terms depend on lender approval.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -186,15 +186,15 @@ export default function RoofFinancingSanDiegoPage() {
             <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-slate-800 text-xs text-slate-300 font-medium">
               <div className="flex items-center gap-2">
                 <Icon name="check-circle" className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>$0 Down Available</span>
+                <span>Free Estimate</span>
               </div>
               <div className="flex items-center gap-2">
                 <Icon name="check-circle" className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>12 Mo 0% APR Same-As-Cash</span>
+                <span>Payment Calculator</span>
               </div>
               <div className="flex items-center gap-2">
                 <Icon name="check-circle" className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>No Credit Score Impact Check</span>
+                <span>Subject to Approval</span>
               </div>
               <div className="flex items-center gap-2">
                 <Icon name="check-circle" className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -216,7 +216,7 @@ export default function RoofFinancingSanDiegoPage() {
               Calculate Your Estimated Monthly Roof Payment
             </h2>
             <p className="text-slate-600 mt-3 text-base">
-              Use our interactive estimator to test different loan sizes and terms. We offer transparent pricing with zero prepayment penalties across all programs.
+              Use this calculator to compare examples for different project costs and terms. These figures are illustrative. Check current rates, fees and eligibility with the lender.
             </p>
           </div>
 
@@ -231,8 +231,8 @@ export default function RoofFinancingSanDiegoPage() {
         <Container>
           <SectionHeading
             label="Tailored Solutions"
-            title="San Diego Roof Financing Programs"
-            subtitle="Whether you need short-term interest-free flexibility or multi-year budget stability, we offer programs for every situation."
+            title="Comparing Roof Financing Options"
+            subtitle="Use your project estimate and the written lender terms to compare upfront costs and total payments."
           />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
@@ -270,7 +270,7 @@ export default function RoofFinancingSanDiegoPage() {
                   href="#pre-qualify"
                   className="w-full text-center py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors"
                 >
-                  Apply For This Plan
+                  Ask About Financing
                 </a>
               </div>
             ))}
@@ -289,7 +289,7 @@ export default function RoofFinancingSanDiegoPage() {
               How Roof Financing Works With Rise Up
             </h2>
             <p className="text-slate-300 mt-3 text-base">
-              From free inspection to loan approval and clean installation in 4 straightforward steps.
+              From a free inspection to reviewing costs and planning your installation.
             </p>
           </div>
 
@@ -331,13 +331,13 @@ export default function RoofFinancingSanDiegoPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
               <span className="text-xs font-black uppercase tracking-widest text-brand-blue">
-                Instant Pre-Approval
+                Financing Inquiry
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                Request Your Free Roof Inspection & Financing Pre-Approval
+                Request a Free Roof Inspection & Discuss Financing
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
-                Connect with our local San Diego project team. We provide a comprehensive, complimentary roof health assessment and assist you in securing the best low-rate financing program for your property.
+                Our San Diego team can help you compare a <Link href="/services/roof-repair" className="text-brand-blue hover:underline">roof repair</Link> with a <Link href="/services/roof-replacement" className="text-brand-blue hover:underline">full replacement</Link>. Use this form to ask about your project. Applying for credit is a separate step.
               </p>
 
               <div className="space-y-4 pt-4 border-t border-slate-100">
@@ -347,7 +347,7 @@ export default function RoofFinancingSanDiegoPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">Zero Obligation & Zero Pressure</h3>
-                    <p className="text-xs text-slate-500">Quotes are 100% free and valid for 30 days.</p>
+                    <p className="text-xs text-slate-500">Inspections and estimates are free.</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -355,8 +355,8 @@ export default function RoofFinancingSanDiegoPage() {
                     <Icon name="clock" className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">Rapid 24-Hour Scheduling</h3>
-                    <p className="text-xs text-slate-500">Same-day and next-day inspection slots across San Diego County.</p>
+                    <h3 className="text-sm font-bold text-slate-900">Local Scheduling</h3>
+                    <p className="text-xs text-slate-500">We’ll respond within a few hours to arrange your visit.</p>
                   </div>
                 </div>
               </div>

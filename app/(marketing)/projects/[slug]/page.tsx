@@ -1,3 +1,5 @@
+import { getServiceBySlug } from '@/lib/data/services';
+import { serviceAreas } from '@/lib/data/serviceAreas';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -32,6 +34,21 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const project = getProjectBySlug(slug);
   if (!project) notFound();
 
+  const serviceByProject: Record<string, string> = {
+    'oceanside-shingle-replacement': 'roof-replacement',
+    'carlsbad-tile-relayment': 'tile-roof-underlayment-replacement',
+    'sd-broken-tile-repair': 'roof-repair',
+    'sd-underlayment-repair': 'tile-roof-underlayment-replacement',
+    'sd-solar-tile-repair': 'roof-repair',
+    'sd-attic-leak-repair': 'roof-repair',
+    'sd-commercial-tpo': 'flat-roof-repair-replacement',
+    'escondido-roof-coating': 'roof-coating',
+    'oceanside-siding': 'siding',
+    'sd-patio-cover': 'patio-covers-pergolas',
+    'carlsbad-solar-detach-reset': 'solar-detach-reset',
+  };
+  const service = getServiceBySlug(serviceByProject[project.slug]);
+  const area = serviceAreas.find((entry) => entry.name === project.city);
   const relatedProjects = projects
     .filter((p) => p.slug !== slug)
     .sort((a, b) => {
@@ -170,15 +187,15 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               <div className="space-y-3.5 text-xs mb-6">
                 <div className="flex justify-between items-center py-1 border-b border-slate-100">
                   <span className="text-[var(--text-muted)] font-semibold uppercase tracking-wider">Location</span>
-                  <span className="font-bold text-[var(--text-primary)]">{project.city}, CA</span>
+                  <span className="font-bold text-[var(--text-primary)]">{area ? <Link className="text-brand-blue hover:underline" href={`/service-area/${area.slug}`}>{project.city}, CA</Link> : `${project.city}, CA`}</span>
                 </div>
                 <div className="flex justify-between items-center py-1 border-b border-slate-100">
                   <span className="text-[var(--text-muted)] font-semibold uppercase tracking-wider">Category</span>
-                  <span className="font-bold text-[var(--text-primary)] capitalize">{project.category}</span>
+                  <span className="font-bold text-[var(--text-primary)] capitalize">{service ? <Link className="text-brand-blue hover:underline" href={`/services/${service.slug}`}>{service.name}</Link> : project.category}</span>
                 </div>
                 <div className="flex justify-between items-center py-1 border-b border-slate-100">
                   <span className="text-[var(--text-muted)] font-semibold uppercase tracking-wider">Warranty</span>
-                  <span className="font-bold text-emerald-700">25-Year Owens Corning</span>
+                  <span className="font-bold text-emerald-700">Confirm by system</span>
                 </div>
               </div>
 
@@ -204,7 +221,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 </p>
               </div>
 
-              <Link href="/contact" className="block">
+              <Link href="/contact" data-estimate-cta="project_detail" className="block">
                 <span className="w-full inline-flex items-center justify-center gap-2 bg-[#2E9BF0] hover:bg-[#1C88DD] text-white font-bold text-xs uppercase tracking-wider py-3.5 px-6 rounded-xl shadow-lg shadow-brand-blue/30 transition-all hover:brightness-110">
                   <Icon name="clipboard-check" className="w-4 h-4" />
                   <span>Get a Similar Estimate</span>

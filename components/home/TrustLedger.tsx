@@ -98,14 +98,14 @@ export function TrustLedger() {
             </span>
             <div className="min-w-0">
               <p className="font-[family-name:var(--font-display)] text-sm xl:text-base font-extrabold tracking-[-0.015em] text-[#0B1B2B] leading-tight tabular-nums">
-                $0 Down · 0% APR
+                Roof Financing
               </p>
               <p className="text-xs text-[#233B53] leading-snug mt-0.5 tabular-nums">
                 <Link prefetch={false}
                   href="/roof-financing-san-diego"
                   className="font-semibold text-[#0F5C8C] hover:text-[#0B1B2B] underline underline-offset-4"
                 >
-                  From $149/mo (OAC)
+                  Compare payments
                 </Link>
               </p>
             </div>

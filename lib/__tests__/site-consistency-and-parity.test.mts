@@ -193,3 +193,49 @@ test('zero stale inconsistency markers remain across codebase', () => {
     }
   }
 });
+
+test('published review summaries preserve 4.9, source counts and exact city boundaries', async () => {
+  const { reviews } = await import('../data/reviews.ts');
+  const { reviewsForCity, summarizeReviews, reviewSummary } = await import('../review-summary.ts');
+  const rows = Array.from({length: 10}, (_, index) => ({
+    ...reviews[0], rating: index ? 5 : 4, source: index ? 'google' as const : 'yelp' as const,
+    location: index ? 'Chula Vista, CA' : 'Vista, CA 92081', neighborhood: undefined,
+  }));
+  const stats = summarizeReviews(rows);
+  assert.equal(stats.averageRating, 4.9);
+  assert.equal(stats.googleCount, 9);
+  assert.equal(stats.yelpRating, 4);
+  assert.equal(reviewsForCity(rows, 'Vista').length, 1);
+  assert.equal(reviewsForCity(rows, 'Chula Vista').length, 9);
+  assert.equal(summarizeReviews(rows.slice(0, 2)).totalCount, 2);
+  assert.equal(reviewSummary(summarizeReviews([])), 'Customer reviews');
+  const { buildRootGraphJsonLd, buildHomepageGraphJsonLd } = await import('../seo/metadata.ts');
+  assert.doesNotMatch(JSON.stringify([buildRootGraphJsonLd(), buildHomepageGraphJsonLd({ faqs: [] })]), /aggregateRating|"@type":"Review"/);
+});
+
+test('inspection offers stay free and editorial links resolve to canonical records', async () => {
+  const { GUIDES } = await import('../data/guides.ts');
+  const { inspectionOffers } = await import('../inspection-offers.ts');
+  const { default: sitemap } = await import('../../app/sitemap.ts');
+  const entries = sitemap();
+  const paths = new Set(entries.map(item => new URL(item.url).pathname));
+  assert.equal(paths.size, entries.length);
+  for (const entry of entries) {
+    assert.equal(new URL(entry.url).origin, 'https://riseuprac.com');
+    if (entry.lastModified) {
+      const guide = GUIDES.find(g => entry.url.endsWith('/guides/' + g.slug));
+      assert.ok(guide);
+      assert.equal(new Date(entry.lastModified).getTime(), Date.parse(guide.updatedAt));
+    }
+  }
+  for (const [id, offer] of Object.entries(inspectionOffers)) {
+    assert.equal(offer.price.low, 'Free');
+    assert.deepEqual(services.find(s => s.slug === id)?.investmentRange, offer.price);
+  }
+  const raw = JSON.stringify([services, GUIDES, serviceAreas]);
+  assert.doesNotMatch(raw, /\$650\b|certification inspection fee|100% fee credit| \(\/(?:guides|services|about)\//i);
+  for (const [, path] of raw.matchAll(/\]\((\/[^)]+)\)/g)) assert.ok(paths.has(path), path);
+  for (const guide of GUIDES) {
+    for (const item of guide.relatedServices) assert.ok(paths.has('/services/' + item.slug), item.slug);
+  }
+});

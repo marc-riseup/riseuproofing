@@ -28,8 +28,8 @@ export function Hero({ stats }: { stats?: ReviewStats }) {
     imageSizes: HERO_SIZES,
   });
 
-  const ratingLabel = stats?.averageRating ? stats.averageRating.toFixed(1) : '5.0';
-  const reviewCount = Math.max(stats?.totalCount ?? 9, 9);
+  const ratingLabel = stats?.totalCount ? stats.averageRating.toFixed(1) : 'Reviews';
+  const reviewCount = stats?.totalCount ?? 0;
 
   return (
     <section
@@ -189,7 +189,7 @@ export function Hero({ stats }: { stats?: ReviewStats }) {
           </span>
 
           <span className="reviews__copy">
-            <strong className="reviews__headline">{reviewCount} Verified Reviews</strong>
+            <strong className="reviews__headline">{reviewCount ? `${reviewCount} Customer Reviews` : 'Customer Reviews'}</strong>
             <span className="reviews__sub">
               <span className="reviews__cta">See all reviews</span>
               <svg className="reviews__arrow" viewBox="0 0 24 24" aria-hidden="true">

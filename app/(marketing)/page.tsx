@@ -22,8 +22,6 @@ export const revalidate = 3600;
 export default async function HomePage() {
   const [reviews, stats] = await Promise.all([getPublicReviews(), getReviewStats()]);
   const homepageGraphJsonLd = buildHomepageGraphJsonLd({
-    stats,
-    reviews,
     faqs: HOMEPAGE_FAQS,
   });
 

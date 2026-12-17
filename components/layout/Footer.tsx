@@ -53,7 +53,7 @@ const CONSTRUCTION_HUB_LINKS = [
   { label: 'Kitchen Remodeling', href: '/services/kitchen-remodeling' },
   { label: 'Bathroom & Accessible Remodels', href: '/services/bathroom-remodeling' },
   { label: 'General Construction & Framing', href: '/services/construction' },
-  { label: '$0 Down Roof Financing', href: '/roof-financing-san-diego' },
+  { label: 'Roof Financing', href: '/roof-financing-san-diego' },
   { label: 'CRC R908 Bare-Deck Tear-Off', href: '/about/roof-tear-off-process' },
   { label: 'Engineering & Cost Guides', href: '/guides' },
   { label: 'Surveyed Project Case Studies', href: '/projects' },
@@ -114,8 +114,6 @@ const OWENS_CORNING_PROFILE_URL =
   'https://www.owenscorning.com/en-us/roofing/contractors/contractor-profile/247226';
 
 export function Footer({ stats }: { stats?: ReviewStats } = {}) {
-  const googleRating = stats?.googleRating ? stats.googleRating.toFixed(1) : '5.0';
-  const yelpRating = stats?.yelpRating ? stats.yelpRating.toFixed(1) : '5.0';
 
   return (
     <footer className="always-dark bg-[#071524] text-[#FFFFFF] border-t border-white/14">
@@ -273,20 +271,20 @@ export function Footer({ stats }: { stats?: ReviewStats } = {}) {
 
               <div className="inline-flex items-center gap-1.5">
                 <a
-                  href={GOOGLE_REVIEWS_URL}
+                  href={stats?.googleUrl || GOOGLE_REVIEWS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Google Business Profile — ${googleRating} out of 5 stars`}
+                  aria-label="Google Business Profile"
                   className="w-9 h-9 rounded-[10px] border border-white/14 bg-white/[0.03] hover:bg-white/[0.10] flex items-center justify-center text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors"
                 >
                   <GoogleIcon className="w-4 h-4" />
                 </a>
 
                 <a
-                  href={YELP_REVIEWS_URL}
+                  href={stats?.yelpUrl || YELP_REVIEWS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Yelp Verified Reviews — ${yelpRating} out of 5 stars`}
+                  aria-label="Yelp Reviews"
                   className="w-9 h-9 rounded-[10px] border border-white/14 bg-white/[0.03] hover:bg-white/[0.10] flex items-center justify-center text-[#C8DDF0] hover:text-[#FFFFFF] transition-colors"
                 >
                   <YelpIcon className="w-4 h-4" />

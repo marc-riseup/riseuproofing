@@ -9,7 +9,7 @@ import { PHONE_HREF, PHONE_NUMBER, LICENSE_NUMBER, COMPANY_ADDRESS } from '@/lib
 
 export const metadata: Metadata = buildMetadata({
   title: 'Contact Us | Free Roofing Estimate',
-  description: `Contact Rise Up Roofing & Construction at ${COMPANY_ADDRESS}. Free roofing estimates across San Diego, Orange & Riverside Counties. Call (760) 622-1230.`,
+  description: 'Request a free roof inspection or estimate from Rise Up Roofing in San Diego, Orange and Riverside counties. Call (760) 622-1230 for urgent leaks.',
   path: '/contact',
 });
 
@@ -22,7 +22,7 @@ export default function ContactPage() {
         as="h1"
         label="Contact Us"
         title="Get a Free Roofing Estimate"
-        subtitle="Whether you need a full tile relay, roof replacement, emergency leak diagnostics, or solar integration — our licensed team responds within 15 minutes."
+        subtitle="Request a free roof inspection or estimate. We respond to routine inquiries within a few hours. For an active leak, call our 24/7 emergency team."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[58%_42%] gap-10 lg:gap-12 max-w-6xl mx-auto">
